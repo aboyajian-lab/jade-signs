@@ -125,13 +125,16 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 .wm-navy{background:#002c3f;-webkit-mask:url(street/jade-wordmark-cream.png) left center/contain no-repeat;mask:url(street/jade-wordmark-cream.png) left center/contain no-repeat}
 @keyframes srefer-beat1{0%{transform:translateY(60px);opacity:0}6%{transform:translateY(0);opacity:1}44%{transform:translateY(0);opacity:1}50%{transform:translateY(-60px);opacity:0}100%{transform:translateY(-60px);opacity:0}}
 @keyframes srefer-beat2{0%,48%{transform:scale(1.2);opacity:0}54%{transform:scale(1);opacity:1}93%{transform:scale(1);opacity:1}100%{opacity:0}}
+/* ---- images (see imgToDiv) ---- */
+.im-jade-wordmark-nogem{background:url(street/jade-wordmark-nogem.png) center/100% 100% no-repeat}
+.im-jade-wordmark-cream{background:url(street/jade-wordmark-cream.png) center/100% 100% no-repeat}
 
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <template id="t-Logo"><div class="" style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
-  <img src="street/jade-wordmark-nogem.png" alt="The Jade" style="position: absolute; left: 57px; top: 187px; width: 889px; height: 160px; animation: slogo-wipe 8s cubic-bezier(.16,1,.3,1) infinite">
+  <div role="img" aria-label="The Jade" class="im-jade-wordmark-nogem" style="display: inline-block; flex-shrink: 0; position: absolute; left: 57px; top: 187px; width: 889px; height: 160px; animation: slogo-wipe 8s cubic-bezier(.16,1,.3,1) infinite"></div>
   <div style="position: absolute; left: 991px; top: 188px; width: 103px; height: 157px; transform-origin: 50% 50%; animation: slogo-gemmove 8s cubic-bezier(.16,1,.3,1) infinite">
     <svg viewBox="102.8 22.0 306.3 468.1" width="103" height="157" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible">
       <path class="gf" fill="#eeebe9" style="--dx: 940px; --dy: 860px; --r: 135deg; animation: slogo-gfacet 8s cubic-bezier(.16,1,.3,1) infinite both; animation-delay: 0.12s" d="M374.31,359.55l-64.46-66.14c-.71-.73-1.9-.61-2.46.24l-58.82,90.03c-.15.23-.24.49-.25.76l-6.42,98.79c-.07,1.02.83,1.830,1.84,1.66l59.2-9.88c.45-.07.84-.34,1.08-.72l70.5-112.8c.39-.62.3-1.42-.21-1.94ZM261.34,463.44c-.07,1.16-1.03,2.05-2.18,2.05-.04,0-.09,0-.13,0-1.2-.07-2.12-1.1-2.05-2.31l3.920-66.62c.07-1.2.96-2.22,2.31-2.05,1.2.07,2.12,1.1,2.05,2.31l-3.92,66.62Z"></path>
@@ -149,7 +152,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   <div style="position: absolute; left: 0; right: 0; top: 506px; text-align: center; font-size: 96px; line-height: 1; font-weight: 700; color: #f4b97d; animation: slogo-rise2 8s cubic-bezier(.16,1,.3,1) infinite">NOW LEASING</div>
 </div></template>
 <template id="t-Logo-still"><div class="still" style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
-  <img src="street/jade-wordmark-nogem.png" alt="The Jade" style="position: absolute; left: 57px; top: 187px; width: 889px; height: 160px; animation: none">
+  <div role="img" aria-label="The Jade" class="im-jade-wordmark-nogem" style="display: inline-block; flex-shrink: 0; position: absolute; left: 57px; top: 187px; width: 889px; height: 160px; animation: none"></div>
   <div style="position: absolute; left: 991px; top: 188px; width: 103px; height: 157px; transform-origin: 50% 50%; animation: none">
     <svg viewBox="102.8 22.0 306.3 468.1" width="103" height="157" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible">
       <path class="gf" fill="#eeebe9" style="--dx: 940px; --dy: 860px; --r: 135deg; animation: none; animation-delay: 0.12s" d="M374.31,359.55l-64.46-66.14c-.71-.73-1.9-.61-2.46.24l-58.82,90.03c-.15.23-.24.49-.25.76l-6.42,98.79c-.07,1.02.83,1.830,1.84,1.66l59.2-9.88c.45-.07.84-.34,1.08-.72l70.5-112.8c.39-.62.3-1.42-.21-1.94ZM261.34,463.44c-.07,1.16-1.03,2.05-2.18,2.05-.04,0-.09,0-.13,0-1.2-.07-2.12-1.1-2.05-2.31l3.920-66.62c.07-1.2.96-2.22,2.31-2.05,1.2.07,2.12,1.1,2.05,2.31l-3.92,66.62Z"></path>
@@ -170,7 +173,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   <div class="bg-pool" style="position: absolute; inset: 0; animation: smain-kb 8s ease-out infinite"></div>
   <div style="position: absolute; inset: 0; background: rgba(0, 44, 63, 0.68)"></div>
   <div style="position: absolute; left: 40px; right: 40px; top: 0; height: 768px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
-    <img src="street/jade-wordmark-cream.png" alt="The Jade" style="height: 172px; width: auto; animation: smain-grow 8s cubic-bezier(.16,1,.3,1) infinite">
+    <div role="img" aria-label="The Jade" class="im-jade-wordmark-cream" style="display: inline-block; flex-shrink: 0; height: 172px; width: 997.1px; animation: smain-grow 8s cubic-bezier(.16,1,.3,1) infinite"></div>
     <div style="margin-top: 30px; font-family: 'Cormorant', Georgia, serif; font-size: 140px; line-height: 1; font-weight: 700; white-space: nowrap; animation: smain-rise2 8s cubic-bezier(.16,1,.3,1) infinite">Your new <em style="font-style: italic; font-weight: 600">home</em></div>
     <div style="font-family: 'Cormorant', Georgia, serif; font-size: 140px; line-height: 1.02; font-weight: 700; white-space: nowrap; animation: smain-rise2 8s cubic-bezier(.16,1,.3,1) infinite">starts here.</div>
     <div style="margin-top: 24px; font-size: 74px; line-height: 1; font-weight: 600; white-space: nowrap; animation: smain-rise3 8s cubic-bezier(.16,1,.3,1) infinite">Apartments from <span style="color: #f4b97d; font-weight: 700">$1,295</span></div>
@@ -180,7 +183,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   <div class="bg-pool" style="position: absolute; inset: 0; animation: none"></div>
   <div style="position: absolute; inset: 0; background: rgba(0, 44, 63, 0.68)"></div>
   <div style="position: absolute; left: 40px; right: 40px; top: 0; height: 768px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
-    <img src="street/jade-wordmark-cream.png" alt="The Jade" style="height: 172px; width: auto; animation: none">
+    <div role="img" aria-label="The Jade" class="im-jade-wordmark-cream" style="display: inline-block; flex-shrink: 0; height: 172px; width: 997.1px; animation: none"></div>
     <div style="margin-top: 30px; font-family: 'Cormorant', Georgia, serif; font-size: 140px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">Your new <em style="font-style: italic; font-weight: 600">home</em></div>
     <div style="font-family: 'Cormorant', Georgia, serif; font-size: 140px; line-height: 1.02; font-weight: 700; white-space: nowrap; animation: none">starts here.</div>
     <div style="margin-top: 24px; font-size: 74px; line-height: 1; font-weight: 600; white-space: nowrap; animation: none">Apartments from <span style="color: #f4b97d; font-weight: 700">$1,295</span></div>
@@ -299,7 +302,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 <template id="t-Tour"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
   <div style="position: absolute; inset: 0; padding: 0 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
     <div style="display: flex; align-items: center; gap: 30px; animation: stour-fadeall 8s cubic-bezier(.16,1,.3,1) infinite">
-      <img src="street/jade-wordmark-cream.png" alt="The Jade" style="height: 74px; width: auto">
+      <div role="img" aria-label="The Jade" class="im-jade-wordmark-cream" style="display: inline-block; flex-shrink: 0; height: 74px; width: 429.0px"></div>
       <span style="font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: 0.3em; color: #bcd3e2">APARTMENTS</span>
     </div>
     <div style="margin-top: 16px; font-family: 'Cormorant', Georgia, serif; font-size: 164px; line-height: 1; font-weight: 700; white-space: nowrap; animation: stour-rise 8s cubic-bezier(.16,1,.3,1) infinite">Book a <em style="font-style: italic; font-weight: 600">tour</em></div>
@@ -331,7 +334,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 <template id="t-Tour-still"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
   <div style="position: absolute; inset: 0; padding: 0 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
     <div style="display: flex; align-items: center; gap: 30px; animation: none">
-      <img src="street/jade-wordmark-cream.png" alt="The Jade" style="height: 74px; width: auto">
+      <div role="img" aria-label="The Jade" class="im-jade-wordmark-cream" style="display: inline-block; flex-shrink: 0; height: 74px; width: 429.0px"></div>
       <span style="font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: 0.3em; color: #bcd3e2">APARTMENTS</span>
     </div>
     <div style="margin-top: 16px; font-family: 'Cormorant', Georgia, serif; font-size: 164px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">Book a <em style="font-style: italic; font-weight: 600">tour</em></div>
@@ -817,8 +820,9 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   //   ?slide=Pool           show one slide only (testing)
   //   ?date=2027-01-02      pretend it's this date (testing slide expiry)
   //   ?secs=8               seconds per slide
+  //   ?probe=60             (card copy only) seconds between checks for the live page
   // ---------------------------------------------------------------------------
-  var ROTATION = [{"f":"Logo"},{"f":"Main"},{"f":"Price1"},{"f":"Promo","until":"2026-12-31"},{"f":"Tour"},{"f":"Movies"},{"f":"Pool"},{"f":"Price2"},{"f":"Tour"},{"f":"Logo2"},{"f":"Ticker"},{"f":"Office"},{"f":"Gym"},{"f":"Pets"},{"f":"Kitchen"},{"f":"Refer"}];
+  var ROTATION = [{"f":"Logo"},{"f":"Main","priced":true},{"f":"Price1","priced":true},{"f":"Promo","until":"2026-12-31","priced":true},{"f":"Tour"},{"f":"Movies"},{"f":"Pool"},{"f":"Price2","priced":true},{"f":"Tour"},{"f":"Logo2"},{"f":"Ticker"},{"f":"Office"},{"f":"Gym"},{"f":"Pets"},{"f":"Kitchen"},{"f":"Refer"}];
   var q = new URLSearchParams(location.search);
   var SECS = Math.max(3, Number(q.get('secs') || 8));
   var STILL = q.get('still') === '1';
@@ -848,9 +852,15 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
 
+  // A date earlier than the day this page was built means the player's clock is not set
+  // (it started with no connection). Dated slides are then left out, so an expired offer never shows.
+  var BUILT = '2026-11-20';
   function playlist() {
     var d = today();
-    var list = ROTATION.filter(function (r) { return !r.until || d <= r.until; });
+    var clockOk = d >= BUILT;
+    var list = ROTATION.filter(function (r) { return !r.until || (clockOk && d <= r.until); });
+    // The copy on the player's card can be months old: leave out anything with a price or an offer.
+    if (location.protocol === 'file:') list = list.filter(function (r) { return !r.priced; });
     if (ONLY) list = list.filter(function (r) { return r.f === ONLY; });
     // never show the same slide twice in a row (e.g. Tour after an expired promo)
     return list.filter(function (r, i) { return i === 0 || r.f !== list[i - 1].f; });
@@ -863,10 +873,11 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   }
 
   // Preload every image so slides never pop in half-loaded.
-  var seen = {};
+  // The images are kept in `keep` so they stay in memory if the connection drops later.
+  var seen = {}, keep = [];
   (function () {
-    var html = document.documentElement.innerHTML, re = /street\/[\w.-]+\.(?:jpg|png)/g, m;
-    while ((m = re.exec(html))) { if (!seen[m[0]]) { seen[m[0]] = 1; new Image().src = m[0]; } }
+    var html = document.documentElement.innerHTML, re = /street\/[\w.-]+\.(?:jpg|png)/g, m, im;
+    while ((m = re.exec(html))) { if (!seen[m[0]]) { seen[m[0]] = 1; im = new Image(); im.src = m[0]; keep.push(im); } }
   })();
 
   var started = Date.now(), list = [], i = -1;
@@ -882,6 +893,17 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     i += 1;
     if (list.length) show(list[i].f);
     setTimeout(tick, SECS * 1000);
+  }
+
+  // Copy on the player's card (used when the player starts with no connection): keep checking
+  // for the live page and switch to it as soon as it answers. ?probe=60 sets the seconds between checks.
+  var LIVE = 'https://aboyajian-lab.github.io/jade-signs/street.html';
+  if (location.protocol === 'file:') {
+    setInterval(function () {
+      fetch(LIVE + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+        .then(function () { location.replace(LIVE + location.search); })
+        .catch(function () {});
+    }, Math.max(5, Number(q.get('probe') || 60)) * 1000);
   }
 
   var go = function () { if (go) { go = null; tick(); } };
