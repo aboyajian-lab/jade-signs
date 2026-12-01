@@ -56,7 +56,14 @@ FOLD = {
     "🏈 NFL Preseason":                  "nfl_preseason_at_jade",
     "Florida State at Alabama":          "florida_state_at_alabama_florida_at_auburn",
     "Florida at Auburn":                 "florida_state_at_alabama_florida_at_auburn",
+    "🏈 Championship Saturday":          "championship_saturday",
+    "🏈 College Football Playoff":       "college_football_at_jade",
+    "🎄 Christmas Day Football":         "christmas_day_at_jade",
 }
+# Themes whose rows ALSO join their shared series sign even when they have a one-shot PNG of
+# their own, so the series card (e.g. Prime Time Football) carries every Mon/Thu night and runs
+# all month. Same-time ties resolve to the one-shot in jade-sched.js. (November playlist behavior.)
+ALSO_FOLD = {"🏈 NFL Monday Night Football", "🏈 NFL Thursday Night Football"}
 # One-shot signs whose PNG was named by hand rather than slug(title).
 ALIAS = {
     "Ferris Bueller's Day Off": "ferris_bueller",
@@ -69,12 +76,17 @@ SHARED = {
     "thursday_monday_night_football_at_jade": ("Thursday & Monday Night Football @ Jade", "🏈 NFL Weekly", "Mondays & Thursdays · 8:15 PM", True),
     "nfl_preseason_at_jade": ("NFL Preseason @ Jade", "🏈 NFL Preseason", "Aug 14 & Aug 22", True),
     "florida_state_at_alabama_florida_at_auburn": ("Florida State at Alabama + Florida at Auburn", "🏈 College Gameday @ Jade", None, False),
+    "championship_saturday": ("Championship Saturday", "🏈 Championship Saturday", None, False),
+    "college_football_at_jade": ("College Football @ Jade", "🏈 College Football Playoff", "Championship Saturday · Army–Navy · The Playoff", True),
+    "christmas_day_at_jade": ("Christmas Day Football", "🎄 Christmas Day Football", None, False),
 }
 
 def kind_of(category, theme):
-    """'sports' drives the broadcast countdown variant. Anything not a Movie is sports
-    (Category 'Sports' or 'Recurring Watch Party')."""
-    return "movie" if (category or "").strip().lower() == "movie" else "sports"
+    """'sports' drives the broadcast countdown variant. Category 'Movie' -> movie,
+    'Event' (a resident event such as the holiday party) -> event (non-sport card copy),
+    anything else ('Sports', 'Recurring Watch Party') -> sports."""
+    c = (category or "").strip().lower()
+    return "movie" if c == "movie" else "event" if c == "event" else "sports"
 
 today = START
 signs, shared, skipped = [], OrderedDict(), []
@@ -93,6 +105,9 @@ if os.path.exists(CSV):
                         "start": today, "end": r["Date"]}
                 sign["at"] = at
                 signs.append(sign)
+                if r["Theme"].strip() in ALSO_FOLD:
+                    stem = FOLD.get(r["Theme"].strip())
+                    if stem: shared.setdefault((stem, at[:7]), []).append(at)
                 continue
             stem = FOLD.get(r["Title"].strip()) or FOLD.get(r["Theme"].strip())
             if not stem:
@@ -128,6 +143,7 @@ def listdir(sub):
     out = []
     for f in sorted(os.listdir(p)):
         if not f.lower().endswith(".png"): continue
+        if f in dates and dates[f].get("end", "9999") < START: continue   # season already over
         out.append({"file": f, **dates[f]} if f in dates else f)
     return out
 

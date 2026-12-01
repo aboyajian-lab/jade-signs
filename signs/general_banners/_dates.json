@@ -2,5 +2,17 @@
  "spooktober_at_the_jade_2026-10-01.png": {
   "start": "2026-10-01",
   "end": "2026-10-31"
+ },
+ "jade_christmas_2026-12-01.png": {
+  "start": "2026-12-01",
+  "end": "2026-12-17"
+ },
+ "jade_christmas_2026-12-18.png": {
+  "start": "2026-12-18",
+  "end": "2026-12-26"
+ },
+ "vote_next_month.png": {
+  "start": "2026-11-01",
+  "end": "2026-11-30"
  }
 }

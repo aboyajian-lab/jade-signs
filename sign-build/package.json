@@ -1,0 +1,10 @@
+{
+  "name": "jade-sign-build",
+  "private": true,
+  "description": "Renders the monthly courtyard signs (main 1920x1080 + side 442x1080) from data.js",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}

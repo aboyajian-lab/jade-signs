@@ -1,0 +1,9 @@
+node_modules/
+out/
+html/
+art/
+logos/
+logos_dark/
+review/
+qa_report.json
+package-lock.json

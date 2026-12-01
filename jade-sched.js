@@ -17,6 +17,8 @@
      started instance ("live" — grace = rest of the event day); else the next
      future instance (any day). Chip and countdown are BOTH derived from this
      one answer, so they can never point at different events.
+   - Same start time on two signs (a one-shot game sign and the series card
+     that also lists that night): the one-shot wins, upcoming and live alike.
    - Countdown card shows for the featured event when upcoming within
      countdown.lead_hours, or when live (the card flips to its SHOWTIME /
      GAME TIME variant with the timer hidden — see jade-screen.js).
@@ -113,7 +115,10 @@
     (signs || []).forEach(function (s) {
       timesOf(s).forEach(function (t) { out.push({ sign: s, at: t }); });
     });
-    out.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+    out.sort(function (a, b) {
+      if (a.at !== b.at) return a.at < b.at ? -1 : 1;
+      return (a.sign.at ? 0 : 1) - (b.sign.at ? 0 : 1);   /* same start: one-shot before series airing */
+    });
     return out;
   }
   function activeSigns(signs, now) {
@@ -133,7 +138,8 @@
       if (todays[i].at > now) return { sign: todays[i].sign, at: todays[i].at, state: "upcoming", today: true };
     }
     if (todays.length) {
-      var l = todays[todays.length - 1];
+      var lastAt = todays[todays.length - 1].at, l = null;
+      for (i = 0; i < todays.length && !l; i++) if (todays[i].at === lastAt) l = todays[i];   /* first sign at the latest start */
       return { sign: l.sign, at: l.at, state: "live", today: true };
     }
     for (i = 0; i < inst.length; i++) {
