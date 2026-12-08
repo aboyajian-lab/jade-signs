@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Jade lobby screen</title>
+<link rel="icon" href="favicon-32.png">
+<link rel="preload" href="lobby/fonts/cormorant-v24-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lobby/fonts/poppins-v24-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lobby/fonts/roboto-v51-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lobby/lobby.css">
+</head>
+<body>
+<div id="frame">
+  <div id="stage" aria-live="off">
+    <div id="slides"></div>
+
+    <div id="chrome">
+      <img class="wordmark" src="lobby/jade-logo-rect-cream.svg" alt="The Jade">
+      <div class="clock">
+        <div class="clock-time"><span id="clock-hm">--:--</span><span id="clock-ap"></span></div>
+        <div class="clock-date"><span id="clock-date"></span><span id="clock-temp"></span></div>
+      </div>
+    </div>
+
+    <div id="music-tile" hidden>
+      <div class="music-label">Now playing</div>
+      <div class="music-title" id="music-title"></div>
+      <div class="music-player" id="music-player"><div id="yt-player"></div></div>
+    </div>
+
+    <div id="cast-strip" hidden>
+      <div class="cast-ask">Share your screen</div>
+      <div class="cast-how">Open <span id="cast-url">jadewh.com/cast</span> and enter this code</div>
+      <div class="cast-code" id="cast-code"></div>
+    </div>
+
+    <div id="cast-layer" hidden>
+      <video id="cast-video" autoplay playsinline muted></video>
+    </div>
+
+    <div id="rest" hidden>
+      <div class="rest-drift">
+        <img class="rest-mark" src="lobby/jade-logo-rect-cream.svg" alt="">
+        <div class="rest-clock" id="rest-clock"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="lobby/lobby.js"></script>
+</body>
+</html>

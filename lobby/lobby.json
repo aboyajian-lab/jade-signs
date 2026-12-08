@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "_note": "Lobby TV config. Edit this file only; the screen re-reads it every 5 minutes. See lobby/README.md.",
+  "hours": {
+    "on": "06:00",
+    "off": "22:00"
+  },
+  "music": {
+    "playlistId": "",
+    "volume": 35,
+    "shuffle": true
+  },
+  "dwell": {
+    "reel": 9,
+    "offer": 15,
+    "bigscreen": 15,
+    "community": 12,
+    "weather": 13,
+    "visit": 12
+  },
+  "transitionSeconds": 1.4,
+  "sequence": {
+    "lobby": [
+      "reel",
+      "reel",
+      "bigscreen",
+      "reel",
+      "reel",
+      "offer",
+      "reel",
+      "reel",
+      "community",
+      "reel",
+      "weather",
+      "reel",
+      "reel",
+      "visit"
+    ],
+    "leasing": [
+      "reel:interior",
+      "offer",
+      "reel",
+      "reel:interior",
+      "visit",
+      "reel",
+      "offer",
+      "reel:interior",
+      "weather",
+      "reel",
+      "visit"
+    ],
+    "conference": [
+      "reel",
+      "reel",
+      "bigscreen",
+      "reel",
+      "community",
+      "reel",
+      "reel",
+      "weather"
+    ],
+    "coworking": [
+      "reel",
+      "reel",
+      "bigscreen",
+      "reel",
+      "community",
+      "reel",
+      "reel",
+      "weather"
+    ]
+  },
+  "reel": [
+    {
+      "id": "pool",
+      "photo": "pool.jpg",
+      "label": "Resort Pool",
+      "line": "Your resort life *starts here.*",
+      "focus": "50% 60%",
+      "drift": "left",
+      "place": "bottom-left"
+    },
+    {
+      "id": "courtyards",
+      "photo": "courtyard-aerial.jpg",
+      "label": "30+ amenities",
+      "line": "Two resort *courtyards.*",
+      "focus": "50% 45%",
+      "drift": "up",
+      "place": "top-left"
+    },
+    {
+      "id": "fire-pits",
+      "photo": "fire-pits.jpg",
+      "label": "Cabanas & Fire Pits",
+      "line": "Fire pits *under the pergola.*",
+      "focus": "50% 55%",
+      "drift": "right",
+      "place": "bottom-left"
+    },
+    {
+      "id": "theater",
+      "photo": "theater.jpg",
+      "label": "Outdoor Theater",
+      "line": "Movie nights on the *big screen.*",
+      "focus": "40% 50%",
+      "drift": "left",
+      "place": "top-left"
+    },
+    {
+      "id": "hot-tub",
+      "photo": "hot-tub.jpg",
+      "label": "Hot Tub",
+      "line": "Warm water, *open sky.*",
+      "focus": "50% 62%",
+      "drift": "up",
+      "place": "top-left"
+    },
+    {
+      "id": "pickleball",
+      "photo": "pickleball.jpg",
+      "label": "Pickleball",
+      "line": "A court just past *the pool deck.*",
+      "focus": "50% 60%",
+      "drift": "right",
+      "place": "top-left"
+    },
+    {
+      "id": "fitness",
+      "photo": "fitness.jpg",
+      "label": "24/7 Gym",
+      "line": "Open *around the clock.*",
+      "focus": "50% 55%",
+      "drift": "left",
+      "place": "bottom-left"
+    },
+    {
+      "id": "coworking",
+      "photo": "coworking.jpg",
+      "label": "Coworking Lounge",
+      "line": "Room to focus, *close to home.*",
+      "focus": "50% 60%",
+      "drift": "right",
+      "place": "bottom-left"
+    },
+    {
+      "id": "pet-park",
+      "photo": "pet-park.jpg",
+      "label": "Pet Parks & Grooming Station",
+      "line": "Two fenced *pet parks.*",
+      "focus": "50% 52%",
+      "drift": "up",
+      "place": "bottom-left"
+    },
+    {
+      "id": "lounge",
+      "photo": "lounge.jpg",
+      "label": "Resident Lounge",
+      "line": "Billiards, bar seating, *an easy evening.*",
+      "focus": "50% 55%",
+      "drift": "left",
+      "place": "bottom-left"
+    },
+    {
+      "id": "living-room",
+      "photo": "living-room.jpg",
+      "label": "Inside the homes",
+      "line": "Your door opens *from your phone.*",
+      "focus": "50% 55%",
+      "drift": "right",
+      "place": "bottom-left",
+      "tags": [
+        "interior"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "photo": "kitchen.jpg",
+      "label": "Inside the homes",
+      "line": "Stainless appliances, *soft-close cabinets.*",
+      "focus": "50% 50%",
+      "drift": "left",
+      "place": "bottom-left",
+      "tags": [
+        "interior"
+      ]
+    },
+    {
+      "id": "bedroom",
+      "photo": "bedroom.jpg",
+      "label": "Inside the homes",
+      "line": "*King-size* bedrooms.",
+      "focus": "50% 60%",
+      "drift": "up",
+      "place": "bottom-left",
+      "tags": [
+        "interior"
+      ]
+    },
+    {
+      "id": "downtown",
+      "photo": "downtown.jpg",
+      "label": "The neighborhood",
+      "line": "Downtown Winter Haven, *a short walk away.*",
+      "focus": "50% 50%",
+      "drift": "right",
+      "place": "top-left",
+      "scrim": "strong"
+    }
+  ],
+  "offer": {
+    "enabled": true,
+    "headline": "No rent *until* 2027.",
+    "sentence": "Sign your lease and move in by December 15, and the rest of 2026 is free.",
+    "terms": [
+      "Your first rent payment is due January 1, 2027.",
+      "For new residents approved under the standard application.",
+      "Applies on top of the current advertised prices.",
+      "Each lease under this offer runs through January 31, 2028.",
+      "The offer ends December 15, 2026."
+    ],
+    "endsOn": "2026-12-15",
+    "disclaimer": "*Restrictions may apply.",
+    "photo": "offer-pool.jpg",
+    "focus": "55% 50%"
+  },
+  "bigscreen": {
+    "title": "On the big screen",
+    "where": "Outdoor theater, in the courtyard",
+    "max": 6,
+    "photo": "theater.jpg",
+    "focus": "32% 50%"
+  },
+  "community": {
+    "title": "Happening at The Jade",
+    "max": 4,
+    "photo": "community-lounge.jpg",
+    "focus": "50% 60%"
+  },
+  "weather": {
+    "enabled": true,
+    "place": "Winter Haven",
+    "lat": 28.0222,
+    "lon": -81.7328,
+    "refreshMinutes": 20,
+    "staleMinutes": 90,
+    "photo": "sky-pool.jpg",
+    "focus": "50% 70%"
+  },
+  "visit": {
+    "headline": "Come see The Jade *in person.*",
+    "line": "Ask at the leasing office for a tour of the homes and the courtyards.",
+    "hours": "Leasing office open daily, 10 AM to 6 PM",
+    "phone": "(863) 789-JADE",
+    "web": "jadewh.com",
+    "closures": [],
+    "photo": "fountain.jpg",
+    "focus": "50% 45%"
+  },
+  "cast": {
+    "displayUrl": "jadewh.com/cast"
+  },
+  "_accent": "In headline lines, wrap the one italic accent in *asterisks* (brand rule: exactly one per headline). The offer sentence/terms are plain text."
+}

@@ -1,0 +1,427 @@
+{
+ "source": "The Jade Winter Haven Events (Google Calendar)",
+ "generated": "2026-12-08T17:45",
+ "timezone": "America/New_York",
+ "events": [
+  {
+   "start": "2026-12-10T18:00",
+   "end": "2026-12-10T19:00",
+   "title": "Free Twilight Yoga",
+   "kind": "community",
+   "series": null,
+   "year": null,
+   "rating": null,
+   "place": ""
+  },
+  {
+   "start": "2026-12-10T20:15",
+   "end": "2026-12-10T23:27",
+   "title": "Vikings at Patriots",
+   "kind": "sports",
+   "series": "NFL Thursday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-11T18:30",
+   "end": "2026-12-11T20:55",
+   "title": "It's a Wonderful Life",
+   "kind": "movie",
+   "series": "Jade Christmas Month",
+   "year": 1946,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-11T20:55",
+   "end": "2026-12-11T23:25",
+   "title": "The Nightmare Before Christmas",
+   "kind": "movie",
+   "series": "Jade Christmas Month",
+   "year": 1993,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-12T15:00",
+   "end": "2026-12-12T18:12",
+   "title": "Army vs Navy",
+   "kind": "sports",
+   "series": "Army–Navy Game",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-12T20:30",
+   "end": "2026-12-12T23:42",
+   "title": "Knicks at Heat",
+   "kind": "sports",
+   "series": "NBA Saturday Primetime",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-13T13:00",
+   "end": "2026-12-13T16:12",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-13T16:25",
+   "end": "2026-12-13T19:37",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-13T20:20",
+   "end": "2026-12-13T23:32",
+   "title": "Bills at Packers",
+   "kind": "sports",
+   "series": "NFL Sunday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-14T20:15",
+   "end": "2026-12-14T23:27",
+   "title": "Steelers at Jaguars",
+   "kind": "sports",
+   "series": "NFL Monday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-17T18:30",
+   "end": "2026-12-17T20:30",
+   "title": "Jade Holiday Party",
+   "kind": "community",
+   "series": "Jade Holiday Party",
+   "year": null,
+   "rating": null,
+   "place": "Resident Lounge"
+  },
+  {
+   "start": "2026-12-17T20:45",
+   "end": "2026-12-17T23:15",
+   "title": "The Christmas Chronicles",
+   "kind": "movie",
+   "series": "Jade Christmas Month",
+   "year": 2018,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-18T19:00",
+   "end": "2026-12-18T20:45",
+   "title": "Elf",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 2003,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-18T20:45",
+   "end": "2026-12-18T23:15",
+   "title": "A Christmas Story",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1983,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-19T12:00",
+   "end": "2026-12-19T15:12",
+   "title": "CFP First Round",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-19T19:00",
+   "end": "2026-12-19T20:40",
+   "title": "The Muppet Christmas Carol",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1992,
+   "rating": "G",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-19T20:40",
+   "end": "2026-12-19T23:10",
+   "title": "How the Grinch Stole Christmas",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 2000,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-20T13:00",
+   "end": "2026-12-20T16:12",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-20T16:25",
+   "end": "2026-12-20T19:37",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-20T20:20",
+   "end": "2026-12-20T23:32",
+   "title": "Lions at Vikings",
+   "kind": "sports",
+   "series": "NFL Sunday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-21T18:30",
+   "end": "2026-12-21T20:15",
+   "title": "Miracle on 34th Street",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1947,
+   "rating": "NR",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-21T20:15",
+   "end": "2026-12-21T23:27",
+   "title": "Patriots at Chiefs",
+   "kind": "sports",
+   "series": "NFL Monday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-22T19:00",
+   "end": "2026-12-22T20:45",
+   "title": "The Santa Clause",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1994,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-22T20:45",
+   "end": "2026-12-22T23:15",
+   "title": "Scrooged",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1988,
+   "rating": "PG-13",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-23T18:45",
+   "end": "2026-12-23T21:00",
+   "title": "White Christmas",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1954,
+   "rating": "NR",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-23T21:00",
+   "end": "2026-12-23T23:30",
+   "title": "Gremlins",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1984,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-24T15:45",
+   "end": "2026-12-24T17:45",
+   "title": "Home Alone",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1990,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-24T17:45",
+   "end": "2026-12-24T20:15",
+   "title": "Home Alone 2: Lost in New York",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1992,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-24T20:15",
+   "end": "2026-12-24T23:27",
+   "title": "Texans at Eagles",
+   "kind": "sports",
+   "series": "NFL Thursday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-25T13:00",
+   "end": "2026-12-25T14:45",
+   "title": "Klaus",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 2019,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-25T14:45",
+   "end": "2026-12-25T16:30",
+   "title": "Arthur Christmas",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 2011,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-25T16:30",
+   "end": "2026-12-25T19:42",
+   "title": "Bills at Broncos",
+   "kind": "sports",
+   "series": "Christmas Day Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-25T20:15",
+   "end": "2026-12-25T23:27",
+   "title": "Rams at Seahawks",
+   "kind": "sports",
+   "series": "Christmas Day Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-26T19:00",
+   "end": "2026-12-26T20:45",
+   "title": "National Lampoon's Christmas Vacation",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 1989,
+   "rating": "PG-13",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-26T20:45",
+   "end": "2026-12-26T23:15",
+   "title": "The Holiday",
+   "kind": "movie",
+   "series": "Jade Christmas Week Marathon",
+   "year": 2006,
+   "rating": "PG-13",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-27T13:00",
+   "end": "2026-12-27T16:12",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-27T16:25",
+   "end": "2026-12-27T19:37",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-27T20:20",
+   "end": "2026-12-27T23:32",
+   "title": "Jaguars at Cowboys",
+   "kind": "sports",
+   "series": "NFL Sunday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-28T20:15",
+   "end": "2026-12-28T23:27",
+   "title": "Giants at Lions",
+   "kind": "sports",
+   "series": "NFL Monday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-30T19:30",
+   "end": "2026-12-30T22:42",
+   "title": "Fiesta Bowl: CFP Quarterfinal",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2026-12-31T18:00",
+   "end": "2026-12-31T19:00",
+   "title": "Free Twilight Yoga",
+   "kind": "community",
+   "series": null,
+   "year": null,
+   "rating": null,
+   "place": ""
+  },
+  {
+   "start": "2026-12-31T20:15",
+   "end": "2026-12-31T23:27",
+   "title": "Ravens at Bengals",
+   "kind": "sports",
+   "series": "NFL Thursday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  }
+ ]
+}
