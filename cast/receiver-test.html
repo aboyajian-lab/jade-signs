@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jade screen share · TV test page</title>
+  <meta name="robots" content="noindex">
+  <!--
+    Stand-alone TV page for testing the cast receiver exactly as lobby.html will use it.
+    Open full screen on the Fire TV Stick (Fully Kiosk Browser):
+      https://aboyajian-lab.github.io/jade-signs/cast/receiver-test.html?room=conference
+    Local test: ?room=conference&signal=local   ·   ?debug=1 shows a log
+  -->
+  <style>
+    @font-face { font-family: "Cormorant"; font-weight: 500; font-style: normal; src: url("fonts/cormorant-v24-latin-500.woff2") format("woff2"); }
+    @font-face { font-family: "Cormorant"; font-weight: 500; font-style: italic; src: url("fonts/cormorant-v24-latin-500italic.woff2") format("woff2"); }
+    @font-face { font-family: "Poppins"; font-weight: 400; src: url("fonts/poppins-v24-latin-regular.woff2") format("woff2"); }
+    @font-face { font-family: "Poppins"; font-weight: 600; src: url("fonts/poppins-v24-latin-600.woff2") format("woff2"); }
+    @font-face { font-family: "Roboto"; font-weight: 500; src: url("fonts/roboto-v51-latin-500.woff2") format("woff2"); }
+    :root { --navy: #002c3f; --cream: #edeae8; --heaven: #bcd3e2; --teal: #1b6083; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--navy); color: var(--cream); cursor: none; }
+    body { font-family: Poppins, sans-serif; }
+    /* 1vh-based sizing so it reads the same on 720p and 1080p sticks */
+    .signage {
+      position: absolute; inset: 0 0 15vh 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh;
+      background: radial-gradient(120% 90% at 20% 10%, #0b4560 0%, var(--navy) 55%, #001d2a 100%);
+    }
+    .signage img { width: 34vw; height: auto; }
+    .signage .room { font: 600 1.6vh/1 Poppins, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: var(--heaven); }
+    .signage .clock { font: 500 7vh/1 Roboto, sans-serif; font-variant-numeric: tabular-nums; color: var(--cream); opacity: 0.9; }
+
+    .strip {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 15vh;
+      display: flex; align-items: center; justify-content: space-between; gap: 4vw;
+      padding: 0 5vw; box-sizing: border-box;
+      background: var(--cream); color: var(--navy);
+    }
+    .strip .lead { display: flex; flex-direction: column; gap: 0.8vh; }
+    .strip .kicker { font: 600 1.5vh/1 Poppins, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--teal); }
+    .strip .how { font: 500 4.6vh/1.05 Cormorant, serif; }
+    .strip .how em { font-style: italic; }
+    .strip .url { font-family: Poppins, sans-serif; font-weight: 600; font-size: 3.4vh; letter-spacing: 0.01em; }
+    .strip .code { font: 500 9vh/1 Roboto, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; white-space: nowrap; }
+    .strip .code .sp { display: inline-block; width: 2.2vh; }
+    .strip.offline .code, .strip.offline .how .url { opacity: 0.25; }
+    .strip .state { font: 400 2.2vh/1.3 Poppins, sans-serif; color: #5d6270; }
+
+    video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; background: #000; display: none;
+    }
+    body.live video { display: block; }
+    body.live .signage, body.live .strip { visibility: hidden; }
+
+    .toast {
+      position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%);
+      padding: 1.6vh 3vh; border-radius: 2px;
+      background: rgba(0, 44, 63, 0.88); color: var(--cream);
+      font: 400 2.2vh/1.3 Poppins, sans-serif; white-space: nowrap;
+      opacity: 0; transition: opacity 400ms ease; pointer-events: none; z-index: 5;
+    }
+    .toast.show { opacity: 1; }
+
+    #log { position: absolute; top: 1vh; left: 1vh; z-index: 9; max-width: 48vw; font: 12px/1.35 monospace; color: #bcd3e2; background: rgba(0,0,0,0.6); padding: 6px 8px; white-space: pre-wrap; display: none; }
+    body.debug #log { display: block; }
+  </style>
+</head>
+<body>
+  <div class="signage">
+    <div class="room" id="room-name">Conference Room</div>
+    <img src="jade-logo-rect-cream.svg" alt="The Jade">
+    <div class="clock" id="clock">--:--</div>
+  </div>
+
+  <div class="strip offline" id="strip">
+    <div class="lead">
+      <span class="kicker">Share your screen on this TV</span>
+      <span class="how">On your laptop, go to <span class="url" id="url">jadewh.com/cast</span></span>
+      <span class="state" id="state">Getting a code…</span>
+    </div>
+    <div class="code" id="code" aria-label="Code">––– –––</div>
+  </div>
+
+  <video id="cast-video" autoplay playsinline></video>
+  <div class="toast" id="toast">Press any button on the remote to stop sharing</div>
+  <div id="log"></div>
+
+  <script src="peerjs.min.js"></script>
+  <script src="cast-receiver.js"></script>
+  <script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var room = (params.get('room') || 'conference').toLowerCase();
+    var names = { conference: 'Conference Room', coworking: 'Coworking Room', leasing: 'Leasing Office' };
+    document.getElementById('room-name').textContent = names[room] || room;
+    if (params.get('debug') === '1') document.body.classList.add('debug');
+
+    var strip = document.getElementById('strip');
+    var codeEl = document.getElementById('code');
+    var stateEl = document.getElementById('state');
+    var toast = document.getElementById('toast');
+    var logEl = document.getElementById('log');
+    var toastTimer;
+
+    // Exposed for the automated test (cast/e2e_test.py) and for debugging on site.
+    var T = window.__castTest = { events: [], code: null, status: null, started: 0, ended: [] };
+    function note(s) {
+      T.events.push(Date.now() + ' ' + s);
+      if (T.events.length > 200) T.events.shift();
+      logEl.textContent = T.events.slice(-14).join('\n');
+    }
+
+    function clock() {
+      var d = new Date();
+      document.getElementById('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    clock(); setInterval(clock, 10000);
+
+    JadeCast.initReceiver({
+      room: room,
+      videoEl: document.getElementById('cast-video'),
+      onCode: function (code, displayUrl) {
+        T.code = code;
+        note('code ' + code);
+        codeEl.innerHTML = code.slice(0, 3) + '<span class="sp"></span>' + code.slice(3);
+        document.getElementById('url').textContent = displayUrl;
+      },
+      onStatus: function (state) {
+        T.status = state;
+        note('status ' + state);
+        strip.classList.toggle('offline', state === 'offline');
+        stateEl.textContent =
+          state === 'ready' ? 'Type this code, then choose what to share.' :
+          state === 'connecting' ? 'Connecting…' :
+          'Screen sharing is reconnecting. This can take a minute.';
+      },
+      onStart: function (meta) {
+        T.started++;
+        note('start ' + meta.startedAt);
+        document.body.classList.add('live');
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 8000);
+      },
+      onEnd: function (reason) {
+        T.ended.push(reason);
+        note('end ' + reason);
+        document.body.classList.remove('live');
+        toast.classList.remove('show');
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

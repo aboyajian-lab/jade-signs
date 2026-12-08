@@ -1,0 +1,35 @@
+{
+  "_comment": "Jade screen cast settings. Read by cast.html (laptop) and cast/cast-receiver.js (TV). See cast/README.md for every key.",
+  "displayUrl": "jadewh.com/cast",
+  "senderUrl": "https://aboyajian-lab.github.io/jade-signs/cast.html",
+  "rooms": {
+    "conference": "Conference Room",
+    "coworking": "Coworking Room",
+    "leasing": "Leasing Office"
+  },
+  "signaling": {
+    "host": "0.peerjs.com",
+    "port": 443,
+    "path": "/",
+    "secure": true,
+    "key": "peerjs",
+    "idPrefix": "jadewh-cast-"
+  },
+  "iceServers": [
+    { "urls": "stun:stun.cloudflare.com:3478" },
+    { "urls": "stun:stun.l.google.com:19302" }
+  ],
+  "turnCredentialsUrl": "",
+  "turnCredentialsTimeoutMs": 4000,
+  "iceTransportPolicy": "all",
+  "maxSessionMinutes": 240,
+  "idleCodeHours": 12,
+  "connectTimeoutSeconds": 12,
+  "dropGraceSeconds": 10,
+  "video": {
+    "maxWidth": 1920,
+    "maxHeight": 1080,
+    "frameRate": 24,
+    "maxBitrateKbps": 2500
+  }
+}

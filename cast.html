@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share your screen on the TV · The Jade</title>
+  <meta name="description" content="Put your laptop screen on the TV in a room at The Jade. Enter the code shown on the TV. No app, no account.">
+  <meta name="theme-color" content="#002c3f">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="favicon-180.png">
+  <link rel="preload" href="cast/fonts/cormorant-v24-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="cast/fonts/poppins-v24-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="cast/fonts/roboto-v51-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="cast/cast.css?v=1.0.0">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the code field</a>
+
+  <header class="top">
+    <a class="brand" href="https://thejadewh.com/" aria-label="The Jade Winter Haven home page">
+      <img src="cast/jade-logo-rect-blue.svg" alt="The Jade" width="180" height="31">
+    </a>
+    <span class="top-label">Screen share</span>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="panel" aria-labelledby="title">
+
+      <!-- Code entry -->
+      <div id="view-entry" class="view">
+        <p class="eyebrow">Room TVs at The Jade</p>
+        <h1 id="title" class="headline">Share your screen<br class="br-wide"> <em>on the TV</em></h1>
+        <p class="lede">Type the code shown on the TV, then choose what to share. Nothing to install.</p>
+
+        <form id="cast-form" class="form" novalidate autocomplete="off">
+          <label for="code" class="label">Code on the TV</label>
+          <div class="code" id="code-wrap">
+            <input id="code" name="code" class="code-input" type="text" inputmode="numeric"
+                   autocomplete="one-time-code" pattern="[0-9 ]*" spellcheck="false"
+                   aria-describedby="code-help code-status" required>
+            <div class="code-boxes" aria-hidden="true">
+              <span class="box"></span><span class="box"></span><span class="box"></span>
+              <span class="gap"></span>
+              <span class="box"></span><span class="box"></span><span class="box"></span>
+            </div>
+          </div>
+          <p id="code-help" class="help">6 digits. You'll find them along the bottom of the TV.</p>
+          <p id="code-status" class="status" role="status" aria-live="polite"></p>
+
+          <div id="alert" class="alert" role="alert" hidden>
+            <p class="alert-title" id="alert-title"></p>
+            <p class="alert-text" id="alert-text"></p>
+          </div>
+
+          <button id="share-btn" class="btn-primary" type="submit">
+            <span class="btn-label">Share my screen</span>
+          </button>
+          <p class="tip" id="entry-tip"></p>
+        </form>
+      </div>
+
+      <!-- Sharing -->
+      <div id="view-live" class="view" hidden>
+        <p class="eyebrow" id="live-room">Conference Room</p>
+        <h1 class="headline" id="live-title" tabindex="-1">You're <em>on the TV</em></h1>
+        <p class="live-state" id="live-state" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span><span id="live-state-text">Connecting to the TV…</span>
+        </p>
+
+        <div class="controls">
+          <button id="stop-btn" class="btn-primary" type="button">Stop sharing</button>
+
+          <div class="volume">
+            <div class="volume-head">
+              <label for="volume" class="label">TV volume</label>
+              <output id="volume-out" for="volume" class="numeric">100%</output>
+            </div>
+            <input id="volume" type="range" min="0" max="100" step="5" value="100" aria-describedby="sound-note">
+          </div>
+          <p class="note" id="sound-note"></p>
+          <p class="tip" id="live-tip"></p>
+        </div>
+      </div>
+
+      <!-- Phone / unsupported browser -->
+      <div id="view-unsupported" class="view" hidden>
+        <p class="eyebrow">Screen share</p>
+        <h1 class="headline" id="unsupported-title">Please use <em>a laptop</em></h1>
+        <p class="lede" id="unsupported-text">Screen sharing works from a laptop or desktop computer in Chrome, Edge, Safari or Firefox. Phones and tablets can't share their screen from a web browser.</p>
+        <p class="lede">Open <strong id="unsupported-url">jadewh.com/cast</strong> on your laptop and enter the code on the TV.</p>
+      </div>
+
+      <noscript>
+        <p class="alert alert-static">This page needs JavaScript turned on to share your screen.</p>
+      </noscript>
+    </section>
+
+    <aside class="side" aria-labelledby="how-title">
+      <h2 id="how-title" class="title">How it <em>works</em></h2>
+      <ol class="steps">
+        <li><span class="step-n numeric" aria-hidden="true">01</span>
+          <span><strong>Find the code.</strong> It's along the bottom of the TV in the room.</span></li>
+        <li><span class="step-n numeric" aria-hidden="true">02</span>
+          <span><strong>Type it here</strong> and press Share my screen.</span></li>
+        <li><span class="step-n numeric" aria-hidden="true">03</span>
+          <span><strong>Pick a tab, window or your whole screen.</strong> It appears on the TV in a few seconds.</span></li>
+      </ol>
+      <p class="privacy">Nothing is recorded or stored. The picture goes from this laptop to the TV and stops the moment you stop sharing. Anyone in the room can end a share by pressing a button on the TV remote.</p>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>The Jade · Winter Haven</span>
+    <span>Need help? Ask the leasing office.</span>
+  </footer>
+
+  <script src="cast/peerjs.min.js"></script>
+  <script src="cast/cast-sender.js?v=1.0.0"></script>
+</body>
+</html>
