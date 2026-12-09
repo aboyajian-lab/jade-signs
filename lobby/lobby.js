@@ -125,8 +125,13 @@
      Stage scaling (contain) — previews correctly at any window size
      ==================================================================== */
   function fitStage() {
-    var w = window.innerWidth, hh = window.innerHeight, s = Math.min(w / 1920, hh / 1080);
-    stage.style.transform = "translate(" + ((w - 1920 * s) / 2) + "px," + ((hh - 1080 * s) / 2) + "px) scale(" + s + ")";
+    // Near 16:9 (a TV): overfill by a few pixels so no hairline of background can show at the
+    // screen edges and the stage's own clip edge sits off-screen. Other shapes (a desktop
+    // preview window): letterbox. Offsets are whole pixels so edges never land on half pixels.
+    var w = window.innerWidth, hh = window.innerHeight, sx = w / 1920, sy = hh / 1080;
+    var near = Math.abs(sx - sy) / Math.max(sx, sy) < 0.03;
+    var s = near ? Math.max(sx, sy) * 1.006 : Math.min(sx, sy);
+    stage.style.transform = "translate(" + Math.round((w - 1920 * s) / 2) + "px," + Math.round((hh - 1080 * s) / 2) + "px) scale(" + s + ")";
   }
   window.addEventListener("resize", fitStage);
   fitStage();

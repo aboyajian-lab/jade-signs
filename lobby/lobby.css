@@ -32,7 +32,7 @@
 html, body { width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
-#frame { position: fixed; inset: 0; overflow: hidden; background: #000; }
+#frame { position: fixed; inset: 0; overflow: hidden; background: #002C3F; }
 #stage {
   position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
   background: var(--navy); color: var(--cream);
@@ -54,8 +54,8 @@ body.has-strip { --safe-b: 150px; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
 .photo img.kb { animation: kb var(--kb-dur, 12s) linear both; }
 @keyframes kb {
-  from { transform: scale(1) translate3d(0, 0, 0); }
-  to   { transform: scale(var(--kb-s, 1.08)) translate3d(var(--kb-x, 0px), var(--kb-y, 0px), 0); }
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(var(--kb-s, 1.1)) translate3d(var(--kb-x, 0px), var(--kb-y, 0px), 0); }
 }
 .still .photo img.kb { animation: none; }
 
