@@ -191,6 +191,37 @@
   }
 
   /* ======================================================================
+     Offline copy. Registers lobby-sw.js (scope: this page only), then asks
+     for every file the page uses once more so the stick stores them. After
+     that the page starts even when the Wi-Fi is not up yet (power cut).
+     Off in QA/preview modes.
+     ==================================================================== */
+  function offlineCopy() {
+    if (QA || Q.castdemo || !("serviceWorker" in navigator)) return;
+    var warmed = false;
+    function warm() {
+      if (warmed) return; warmed = true;
+      var seen = {}, urls = ["lobby.html"], i, m, re = /"([A-Za-z0-9_-]+\.jpe?g)"/g, text = "";
+      try {
+        var res = performance.getEntriesByType("resource");
+        for (i = 0; i < res.length; i++) if (res[i].name.indexOf(location.origin) === 0) urls.push(res[i].name);
+      } catch (e) {}
+      try { text = JSON.stringify(cfg || {}); } catch (e2) {}
+      while ((m = re.exec(text))) urls.push(BASE + "photos/" + m[1]);
+      for (i = 0; i < urls.length; i++) {
+        if (seen[urls[i]]) continue; seen[urls[i]] = 1;
+        fetch(urls[i]).catch(function () {});
+      }
+    }
+    navigator.serviceWorker.register("lobby-sw.js", { scope: "./lobby" }).then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      if (navigator.serviceWorker.controller) setTimeout(warm, 6000);
+      navigator.serviceWorker.addEventListener("controllerchange", function () { setTimeout(warm, 6000); });
+    }).catch(function () {});
+  }
+
+  /* ======================================================================
      Weather (Open-Meteo, free, no key). ?mock=1 uses a fixture built
      around the venue clock.
      ==================================================================== */
@@ -812,6 +843,7 @@
   function boot() {
     tickClock();
     refreshData(true).then(function () {
+      offlineCopy();
       if (!cfg) {                    // no config yet: show the rest card (never blank) and retry
         document.getElementById("rest").hidden = false;
         setTimeout(boot, 30000);

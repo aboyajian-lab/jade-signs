@@ -129,3 +129,14 @@ anything outside the 1920×1080 stage, a failed image, a console or page error, 
 WCAG AA contrast against the pixels actually behind it, an offer still showing after
 `endsOn`, a missing rest screen off hours, music in room mode, and a loop that does not
 reach every slide. Needs Python Playwright, Pillow and numpy.
+
+
+## Offline copy (added 2026-12-09)
+
+`lobby-sw.js` (repo root) keeps a copy of the page and everything it uses on the device. After a power cut the stick starts its browser before the Wi-Fi is back; with the stored copy the loop starts anyway and fresh data arrives once the connection returns.
+
+- It only covers `lobby.html` and the files that page asks for (scope `./lobby`). The courtyard and street pages are not touched.
+- The page, scripts, styles, `lobby.json` and `events.json` are fetched from the network first; the stored copy is used when the network fails or takes more than 6 seconds.
+- Photos, fonts and logos use the stored copy first. To replace a photo, give the new file a new name.
+- A device stores its copy the first time it loads the page with a working connection (give it about 20 seconds). It is off in preview/QA modes (`?mock`, `?slide`, `?at`, `?castdemo`).
+- Tested 2026-12-09 in headless Chromium: page loaded online, web server stopped, page reopened in lobby and room mode and ran from the stored copy. Not yet confirmed on a Fire Stick.
