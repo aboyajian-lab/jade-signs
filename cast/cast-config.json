@@ -1,6 +1,6 @@
 {
   "_comment": "Jade screen cast settings. Read by cast.html (laptop) and cast/cast-receiver.js (TV). See cast/README.md for every key.",
-  "displayUrl": "jadewh.com/cast",
+  "displayUrl": "aboyajian-lab.github.io/jade-signs/cast",
   "senderUrl": "https://aboyajian-lab.github.io/jade-signs/cast.html",
   "rooms": {
     "conference": "Conference Room",

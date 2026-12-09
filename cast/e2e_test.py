@@ -171,7 +171,8 @@ def main():
             check("TV registers and shows a 6-digit code", code1 and len(code1) == 6 and code1.isdigit(), str(code1))
             time.sleep(0.5)
             tv_shot(tv, "ready")
-            check("TV strip shows the short URL", "jadewh.com/cast" in tv.inner_text("#strip"))
+            shown = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cast-config.json")))["displayUrl"]
+            check("TV strip shows the address from cast-config.json", shown in tv.inner_text("#strip"), shown)
 
             # ---------------------------------------------------------- code entry
             lap = sender_page()

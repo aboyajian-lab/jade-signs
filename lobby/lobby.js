@@ -310,6 +310,20 @@
   var Music = (function () {
     var player = null, ready = false, vol = 35, pausedByUs = false, apiLoading = false;
     var errTimes = [], recreateTimes = [], lastT = -1, stallCount = 0, giveUpUntil = 0, id = "";
+    var vid = "", listId = "", listFailed = false;
+    // music.url may be any YouTube link (watch?v=...&list=..., youtu.be/..., playlist?list=...);
+    // music.playlistId still works. With a video and a list, the list plays; if the list will not
+    // load in an embedded player (YouTube "Mix" lists often will not), the one video loops instead.
+    function readSource() {
+      var m = (cfg && cfg.music) || {}, u = String(m.url || "").trim(), v = "", l = String(m.playlistId || "").trim(), x;
+      if (u) {
+        x = /[?&]v=([A-Za-z0-9_-]{6,})/.exec(u) || /youtu\.be\/([A-Za-z0-9_-]{6,})/.exec(u) || /\/embed\/([A-Za-z0-9_-]{6,})/.exec(u);
+        if (x) v = x[1];
+        x = /[?&]list=([A-Za-z0-9_-]{6,})/.exec(u);
+        if (x) l = x[1];
+      }
+      return { vid: v, list: l, key: v + "|" + l };
+    }
     var tile = document.getElementById("music-tile"), titleEl = document.getElementById("music-title");
 
     function showTile(on) {
@@ -341,17 +355,22 @@
       holder.innerHTML = '<div id="yt-player"></div>';
       ready = false; lastT = -1; stallCount = 0;
       try {
-        player = new window.YT.Player("yt-player", {
-          width: 356, height: 200,
-          playerVars: { listType: "playlist", list: id, autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1 },
-          events: {
+        var useList = listId && !listFailed;
+        var pv = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1 };
+        if (useList) { pv.listType = "playlist"; pv.list = listId; }
+        else if (vid) { pv.playlist = vid; }            // one video, looping
+        var opts = { width: 356, height: 200, playerVars: pv };
+        if (vid) opts.videoId = vid;
+        opts.events = {
             onReady: function () {
               ready = true;
               try {
                 player.setLoop(true);
                 if (!cfg.music || cfg.music.shuffle !== false) player.setShuffle(true);
                 player.setVolume(vol); player.unMute();
-                if (!resting) player.playVideoAt(0); else { pausedByUs = true; player.pauseVideo(); }
+                if (resting) { pausedByUs = true; player.pauseVideo(); }
+                else if (useList && !vid) player.playVideoAt(0);
+                else player.playVideo();
               } catch (e) {}
               showTile(true);
               setTimeout(function () {   // autoplay with sound blocked? start muted, unmute on first key/click
@@ -365,16 +384,23 @@
             onStateChange: function (ev) {
               if (ev.data === 1) {
                 try { var d = player.getVideoData(); setTitle(d && d.title); } catch (e) {}
+              } else if (ev.data === 0) {
+                setTimeout(function () { try { if (player.getPlayerState() === 0) again(); } catch (e) {} }, 1500);
               }
             },
             onError: function () { onErr(); }
-          }
-        });
+        };
+        player = new window.YT.Player("yt-player", opts);
       } catch (e) { showTile(false); }
     }
     function onErr() {
       var now = Date.now();
       errTimes.push(now); errTimes = errTimes.filter(function (t) { return now - t < 300000; });
+      if (vid && listId && !listFailed && errTimes.length >= 2) {   // the list will not play embedded: loop the one video
+        listFailed = true; errTimes = []; recreateTimes = [];
+        try { if (player && player.destroy) player.destroy(); } catch (e0) {}
+        player = null; ready = false; setTimeout(create, 1500); return;
+      }
       if (errTimes.length >= 4) { errTimes = []; recreate(); return; }
       try { player.nextVideo(); } catch (e) { recreate(); }
     }
@@ -390,6 +416,12 @@
       }
       setTimeout(create, 4000);
     }
+    function again() {   // a video ended: next one in the list, or start the one video over
+      try {
+        var pl = player.getPlaylist() || [];
+        if (pl.length > 1) player.nextVideo(); else { player.seekTo(0, true); player.playVideo(); }
+      } catch (e) {}
+    }
     function watchdog() {
       if (!player || !ready || resting || pausedByUs) return;
       try {
@@ -400,7 +432,7 @@
           if (stallCount === 3) player.nextVideo();          // ~60 s without progress
           else if (stallCount >= 6) { stallCount = 0; recreate(); }
         } else if (st === 2) { player.playVideo(); }          // paused by something else
-        else if (st === 0) { player.nextVideo(); }
+        else if (st === 0) { again(); }
       } catch (e) { recreate(); }
     }
     function start() {
@@ -414,7 +446,7 @@
         setTitle("Lobby playlist preview track with a long title that has to fit");
         return;
       }
-      id = (cfg && cfg.music && cfg.music.playlistId || "").trim();
+      var src = readSource(); id = src.key === "|" ? "" : src.key; vid = src.vid; listId = src.list; listFailed = false;
       vol = Math.max(0, Math.min(100, +(cfg && cfg.music && cfg.music.volume) || 35));
       if (!id || apiLoading) return;
       apiLoading = true;
@@ -424,14 +456,20 @@
     }
     function configChanged() {
       if (ROOM || MOCK) return;
-      var nid = (cfg && cfg.music && cfg.music.playlistId || "").trim();
+      var src = readSource(), nid = src.key === "|" ? "" : src.key;
       vol = Math.max(0, Math.min(100, +(cfg && cfg.music && cfg.music.volume) || 35));
       if (nid === id) { try { if (player && ready) player.setVolume(vol); } catch (e) {} return; }
-      id = nid;
+      id = nid; vid = src.vid; listId = src.list; listFailed = false;
       if (!id) { try { if (player) player.destroy(); } catch (e) {} player = null; showTile(false); return; }
       if (window.YT && window.YT.Player) { try { if (player) player.destroy(); } catch (e) {} create(); }
       else start();
     }
+    // Diagnostics for whoever is checking the page: what the player is doing right now.
+    window.__lobbyMusic = function () {
+      var o = { source: id, video: vid, list: listId, listFailed: listFailed, ready: ready, tile: !tile.hidden };
+      try { if (player && ready) { o.state = player.getPlayerState(); o.muted = player.isMuted(); o.volume = player.getVolume(); o.time = Math.round(player.getCurrentTime()); o.title = (player.getVideoData() || {}).title; o.listLength = (player.getPlaylist() || []).length; } } catch (e) { o.error = String(e); }
+      return o;
+    };
     return {
       start: start, configChanged: configChanged,
       pause: function () { pausedByUs = true; try { if (player && ready) player.pauseVideo(); } catch (e) {} },

@@ -6,6 +6,7 @@
     "off": "22:00"
   },
   "music": {
+    "url": "https://www.youtube.com/watch?v=IawOmKGsgo8&list=RDIawOmKGsgo8&start_radio=1",
     "playlistId": "",
     "volume": 35,
     "shuffle": true

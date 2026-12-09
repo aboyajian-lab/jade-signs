@@ -140,3 +140,8 @@ reach every slide. Needs Python Playwright, Pillow and numpy.
 - Photos, fonts and logos use the stored copy first. To replace a photo, give the new file a new name.
 - A device stores its copy the first time it loads the page with a working connection (give it about 20 seconds). It is off in preview/QA modes (`?mock`, `?slide`, `?at`, `?castdemo`).
 - Tested 2026-12-09 in headless Chromium: page loaded online, web server stopped, page reopened in lobby and room mode and ran from the stored copy. Not yet confirmed on a Fire Stick.
+
+
+## Music source (changed 2026-12-09)
+
+`music.url` in `lobby.json` takes any YouTube link (a video, a playlist, or a video opened from a list). `music.playlistId` still works. With both a video and a list in the link, the list plays; if YouTube will not play that list in an embedded player (its auto-made "Mix" lists often will not), the one video loops instead. To check what the player is doing, run `__lobbyMusic()` in the browser console on the lobby page.

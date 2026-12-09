@@ -81,7 +81,7 @@ limits it to one room; `cast.html?code=482913` pre-fills the code (useful for a 
 
 | Key | Default | Meaning |
 |---|---|---|
-| `displayUrl` | `jadewh.com/cast` | Short URL the TV tells people to open. |
+| `displayUrl` | `aboyajian-lab.github.io/jade-signs/cast` | Address the TV tells people to open. Switch to `thejadewh.com/cast` once the website has that redirect. |
 | `rooms` | conference/coworking/leasing | Room id → display name. The laptop searches these ids. |
 | `signaling.host/port/path/secure/key` | PeerJS cloud (`0.peerjs.com`, 443, `/`, true, `peerjs`) | Rendezvous server. Swap in a self-hosted PeerServer here. |
 | `signaling.idPrefix` | `jadewh-cast-` | Prefix of the TV's id. Must match on both sides. |

@@ -238,3 +238,9 @@ body.has-strip { --safe-b: 150px; }
 .reel.strong .scrim.cap-bl { background: linear-gradient(to top, rgba(var(--navy-a), .92) 0, rgba(var(--navy-a), .8) 32%, rgba(var(--navy-a), .58) 44%, rgba(var(--navy-a), .14) 60%, rgba(var(--navy-a), 0) 68%); }
 /* room mode: the cast strip covers the bottom 150px, so the caption scrims start above it */
 .reel .scrim.cap-bl, .visit .scrim.cap-bl, .weather .scrim.wxb { bottom: var(--safe-b); }
+
+/* Cast strip: the address and the instruction sit on two lines so a long address never pushes the code off screen. */
+#cast-strip .cast-ask { flex: none; }
+#cast-strip .cast-how { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+#cast-strip .cast-how-1, #cast-strip .cast-how-2 { display: block; white-space: nowrap; }
+#cast-strip .cast-code { flex: none; margin-left: auto; }
