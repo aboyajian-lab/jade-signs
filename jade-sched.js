@@ -171,12 +171,67 @@
     return ts.length ? ts[0] : null;
   }
 
+  /* ---------- holiday season layer (season.json) ----------------------------
+     Shared by the player and preview.html, like everything else in this file, so
+     the preview shows exactly what the screen has in rotation. `season` is the
+     parsed season.json (or null); dates are venue YYYY-MM-DD, inclusive. */
+  function seasonOn(season, now) {
+    if (!season || season.enabled === false) return false;
+    var d = dateOf(now);
+    return (!season.startsOn || d >= season.startsOn) && (!season.endsOn || d <= season.endsOn);
+  }
+  /* Overnight: the hearth replaces the bouncer + night cards while the season is on. */
+  function seasonHearth(season, now) {
+    return seasonOn(season, now) && !!season.overnight && season.overnight.hearth !== false;
+  }
+  function seasonLights(season, now) { return seasonOn(season, now) && season.lights !== false; }
+  var SEASON_CARD_BG = { count: "hearth-card.jpg", holidays: "card-tree.jpg", christmas: "card-window.jpg" };
+  /* Copy for one daytime greeting card on the venue date of `now`:
+       count     - days until Christmas; Christmas Eve / Merry Christmas on the day;
+                   then days until the new year; Happy New Year on Jan 1
+       holidays  - Happy Holidays (all season)
+       christmas - Merry Christmas through Dec 25, Happy New Year after */
+  function seasonCardCopy(season, variant, now) {
+    var cc = (season && season.card) || {}, d = dateOf(now), md = d.slice(5);
+    var y = +d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10);
+    var k = cc.kicker || "THE JADE · WINTER HAVEN", sub = cc.sub || "";
+    var inDec = md >= "11-01";
+    if (variant === "holidays") return { kicker: k, title: cc.after || "Happy Holidays", sub: sub };
+    if (variant === "christmas") {
+      return (inDec && md <= "12-25") ? { kicker: k, title: cc.christmas || "Merry Christmas", sub: sub }
+                                      : { kicker: k, title: cc.newyear || "Happy New Year", sub: sub };
+    }
+    if (inDec && md <= "12-23") {
+      var n = Math.round((Date.UTC(y, 11, 25) - Date.UTC(y, m - 1, dd)) / 864e5);
+      return { kicker: cc.countdown_kicker || "THE JADE · HOLIDAY COUNTDOWN", num: n,
+               label: n === 1 ? (cc.countdown_label_one || "day until Christmas") : (cc.countdown_label || "days until Christmas"),
+               sub: cc.countdown_sub || "" };
+    }
+    if (md === "12-24") return { kicker: k, title: cc.eve || "Christmas Eve", sub: cc.eve_sub || sub };
+    if (md === "12-25") return { kicker: k, title: cc.christmas || "Merry Christmas", sub: sub };
+    if (inDec) {
+      var n2 = Math.round((Date.UTC(y + 1, 0, 1) - Date.UTC(y, m - 1, dd)) / 864e5);
+      return { kicker: cc.newyear_kicker || "THE JADE · NEW YEAR COUNTDOWN", num: n2,
+               label: (n2 === 1 ? "day until " : "days until ") + (y + 1), sub: cc.countdown_sub || "" };
+    }
+    return { kicker: k, title: cc.newyear || "Happy New Year", sub: sub };
+  }
+  /* The greeting cards in the daytime rotation at `now`: [{ v, bg, kicker, title | num+label, sub }]. */
+  function seasonCards(season, now) {
+    var c = (season && season.card) || {};
+    if (!seasonOn(season, now) || c.enabled === false) return [];
+    return (c.variants || ["count", "holidays", "christmas"])
+      .filter(function (v) { return SEASON_CARD_BG[v]; })
+      .map(function (v) { var o = seasonCardCopy(season, v, now); o.v = v; o.bg = SEASON_CARD_BG[v]; return o; });
+  }
+
   var API = {
     TZ: TZ, TZ_OK: TZ_OK, EVENING_HOUR: EVENING_HOUR,
     pad: pad, parts: parts, nowWall: nowWall, nowMs: nowMs, setNow: setNow, toInstant: toInstant, dateOf: dateOf, timeOf: timeOf, hourOf: hourOf, dow: dow,
     fmtTime: fmtTime, fmtStamp: fmtStamp, dayWord: dayWord, fmtWhen: fmtWhen,
     timesOf: timesOf, instances: instances, activeSigns: activeSigns, inOvernight: inOvernight,
-    featured: featured, countdown: countdown, chip: chip, upcoming: upcoming, nextAiring: nextAiring, hoursUntil: hoursUntil
+    featured: featured, countdown: countdown, chip: chip, upcoming: upcoming, nextAiring: nextAiring, hoursUntil: hoursUntil,
+    seasonOn: seasonOn, seasonHearth: seasonHearth, seasonLights: seasonLights, seasonCards: seasonCards, seasonCardCopy: seasonCardCopy
   };
   root.JadeSched = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;

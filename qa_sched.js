@@ -139,5 +139,29 @@ pl.signs.forEach(s => { need('main_signs', s.file); need('side_banners', s.file)
 (pl.general_mains || []).forEach(g => need('general_mains', typeof g === 'string' ? g : g.file));
 (pl.general_banners || []).forEach(g => need('general_banners', typeof g === 'string' ? g : g.file));
 
+/* Holiday season layer (season.json): same module, so the preview and the screen agree. */
+try {
+  const se = JSON.parse(require('fs').readFileSync(__dirname + '/season.json', 'utf8'));
+  if (se.id === 'holidays-2026') {
+    const first = (now, v) => { const c = S.seasonCards(se, now).filter(x => x.v === v)[0]; return c ? (c.num != null ? c.num + ' ' + c.label : c.title) : null; };
+    const SE = [
+      ['on  11-30', S.seasonOn(se, '2026-11-30T14:00'), false],
+      ['on  12-01', S.seasonOn(se, '2026-12-01T00:00'), true],
+      ['hearth 12-10 night', S.seasonHearth(se, '2026-12-10T23:00'), true],
+      ['cards 12-10', S.seasonCards(se, '2026-12-10T14:00').length, 3],
+      ['count 12-10', first('2026-12-10T14:00', 'count'), '15 days until Christmas'],
+      ['count 12-24', first('2026-12-24T09:00', 'count'), 'Christmas Eve'],
+      ['count 12-25', first('2026-12-25T09:00', 'count'), 'Merry Christmas'],
+      ['count 12-31', first('2026-12-31T09:00', 'count'), '1 day until 2027'],
+      ['count 01-01', first('2027-01-01T09:00', 'count'), 'Happy New Year'],
+      ['xmas  12-26', first('2026-12-26T09:00', 'christmas'), 'Happy New Year'],
+      ['on  01-01', S.seasonOn(se, '2027-01-01T23:59'), true],
+      ['on  01-02', S.seasonOn(se, '2027-01-02T00:00'), false],
+      ['cards 01-02', S.seasonCards(se, '2027-01-02T14:00').length, 0]
+    ];
+    SE.forEach(([name, got, want]) => { const ok = got === want; if (!ok) bad++; console.log((ok ? 'ok  ' : 'FAIL') + ' season ' + name + '  ' + JSON.stringify(got) + (ok ? '' : '  (want ' + JSON.stringify(want) + ')')); });
+  }
+} catch (e) { console.log('season.json not checked: ' + e.message); }
+
 console.log('\nTZ=' + (process.env.TZ || 'system') + ' · venue ' + S.TZ + ' (Intl ' + (S.TZ_OK ? 'ok' : 'UNAVAILABLE — device clock fallback') + ') · ' + (ROWS.length - bad) + '/' + ROWS.length + ' rows as expected');
 process.exit(bad ? 1 : 0);

@@ -116,6 +116,29 @@
   .bouncebox { aspect-ratio:16/9; background:#000; display:flex; align-items:center; justify-content:center; }
   .bouncebox img { width:40%; opacity:.92; }
 
+  /* holiday season layer: mini renders of what the screen draws live (season.json) */
+  @font-face { font-family:"Jade Script"; font-display:swap;
+               src:url("season/fonts/great-vibes-latin-400-normal.woff2") format("woff2"),
+                   url("season/fonts/great-vibes-latin-400-normal.woff") format("woff"); }
+  .xmini { position:relative; aspect-ratio:16/9; overflow:hidden; background:#0b0605 center/cover no-repeat;
+           display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+           gap:3px; padding:10px; container-type:inline-size; }
+  .xmini .xk { font-size:3cqw; letter-spacing:.3em; color:var(--jade); font-weight:700; }
+  .xmini .xn { font-family:Georgia,'Times New Roman',serif; font-size:24cqw; line-height:.95; color:#F6E7C8; }
+  .xmini .xs { font-family:"Jade Script",Georgia,serif; font-size:9cqw; line-height:1.1; color:#F6E7C8; }
+  .xmini .xs.big { font-size:15cqw; }
+  .xmini .xp { font-size:3.2cqw; color:#E6D9C3; }
+  .xmini.hearth { justify-content:flex-end; padding-bottom:4%; gap:0; }
+  .xmini.hearth::before { content:""; position:absolute; left:0; right:0; bottom:0; height:34%;
+                          background:linear-gradient(to bottom, rgba(10,5,3,0), rgba(10,5,3,.78)); }
+  .xmini.hearth > * { position:relative; }
+  .xmini.hearth .xs { font-size:8.6cqw; }
+  .xmini.hearth .xp { font-size:1.9cqw; letter-spacing:.38em; font-weight:600; margin-bottom:1.4cqw; }
+  .xmini.hearth .xr { font-size:1.6cqw; letter-spacing:.2em; font-weight:700; color:#E9DFCF; }
+  .xmini.lights { background:#000; justify-content:flex-start; padding:0; }
+  .xmini.lights img { position:absolute; top:0; left:0; height:42%; width:auto; max-width:none; }
+  .grid.wide { grid-template-columns:minmax(0,1fr); max-width:760px; }
+
   .empty { color:var(--muted); font-size:13.5px; padding:8px 2px; }
   .note { color:var(--muted); font-size:11.5px; margin-top:10px; line-height:1.5; }
   footer { margin-top:34px; font-size:11px; color:var(--muted); line-height:1.6; }
@@ -144,7 +167,7 @@
   <div id="out"></div>
 
   <footer>
-    Reads the live <code>playlist.json</code> (same file the screen reads, refreshed on load) and decides
+    Reads the live <code>playlist.json</code> and <code>season.json</code> (same files the screen reads, refreshed on load) and decides
     what is featured with <code>jade-sched.js</code> — the same module the screen runs, so this page cannot
     drift from it. <b>All times are venue time (America/New_York)</b>, whatever your device is set to.
     Rotation order on the real screen is not fixed — this shows the <em>pool</em> of signs in rotation,
@@ -157,12 +180,12 @@
   </footer>
 </div>
 
-<script src="jade-sched.js?v=2"></script>
+<script src="jade-sched.js?v=3"></script>
 <script>
 (function () {
   var S = window.JadeSched;
-  var BUILD = "preview v3 · 2026-09-07";
-  var data = null, view = "time";
+  var BUILD = "preview v4 · 2026-12-10";
+  var data = null, season = null, view = "time";
   var out = document.getElementById("out");
   var whenEl = document.getElementById("when");
   document.getElementById("build").textContent = BUILD + ".";
@@ -222,6 +245,11 @@
       '<div class="when">' + esc(S.fmtStamp(i.at)) + '</div>' +
       '</div></div>';
   }
+  /* Dated generals ({file,start,end}) are in rotation only inside their window, as on the screen. */
+  function liveGenerals(list, now) {
+    var d = S.dateOf(now);
+    return (list || []).filter(function (g) { return typeof g === "string" || (g && g.file && (!g.start || g.start <= d) && (!g.end || d <= g.end)); });
+  }
   function bannerCard(dir, f, side) {
     /* f is a filename, or {file,start,end} for a dated season sign (shown with its window). */
     var g = typeof f === "string" ? { file: f } : (f || {});
@@ -229,11 +257,66 @@
     return '<div class="sign' + (side ? ' side' : '') + '"><img class="art" loading="lazy" src="' + dir + esc(g.file) + '" alt="">' + when + '</div>';
   }
 
+  /* ---- holiday season layer: same decisions as the screen (jade-sched.js + season.json) ---- */
+  function sv() { return "?v=" + ((season && season.v) || 1); }
+  function seasonCardMini(c, now) {
+    return '<a class="sign tap" target="_blank" rel="noopener" href="screen.html?demo=xmas&card=' + esc(c.v) + '&at=' + esc(now) + '">' +
+      '<div class="xmini" style="background-image:url(season/' + esc(c.bg) + sv() + ')">' +
+        '<div class="xk">' + esc(c.kicker) + '</div>' +
+        (c.num != null ? '<div class="xn">' + esc(c.num) + '</div><div class="xs">' + esc(c.label) + '</div>'
+                       : '<div class="xs big">' + esc(c.title) + '</div>') +
+        (c.sub ? '<div class="xp">' + esc(c.sub) + '</div>' : '') +
+      '</div><div class="meta"><div class="ti">' + esc(c.num != null ? c.num + ' ' + c.label : c.title) + '</div>' +
+      '<div class="th">Live holiday card · both zones · tap to watch it on the screen page</div></div></a>';
+  }
+  function seasonDayHTML(now) {
+    var cards = S.seasonCards(season, now), lights = S.seasonLights(season, now);
+    if (!cards.length && !lights) return "";
+    var h = '<h2>Holiday layer in rotation <span>(through ' + esc(season.endsOn || "") + ')</span></h2><div class="grid">' +
+            cards.map(function (c) { return seasonCardMini(c, now); }).join("");
+    if (lights) {
+      h += '<a class="sign tap" target="_blank" rel="noopener" href="screen.html?at=' + esc(now) + '"><div class="xmini lights">' +
+           ['lights-base.png', 'lights-g0.png', 'lights-g1.png', 'lights-g2.png'].map(function (f) { return '<img src="season/' + f + sv() + '" alt="">'; }).join("") +
+           '</div><div class="meta"><div class="ti">String lights</div><div class="th">Along the top edge of every daytime sign' +
+           (season.snow !== false ? ' · light snow behind event countdown cards' : '') + '</div></div></a>';
+    }
+    return h + '</div>';
+  }
+  function seasonNightHTML(now, stamp) {
+    var o = (cfg().overnight || {}), so = season.overnight || {}, cap = (so.captions || [])[0] || {};
+    var notice = [].concat(cap.notice || []);
+    return '<div class="modebar m-overnight"><div class="dot"></div><div>' +
+        '<div class="k">OVERNIGHT MODE · HOLIDAY HEARTH · ' + esc(stamp) + '</div>' +
+        '<div class="d">Runs ' + esc(o.start || "22:00") + '–' + esc(o.end || "06:00") + ' venue time, through <b>' + esc(season.endsOn || "") +
+        '</b>. One scene across the whole screen all night: the fireplace video loop with the caption below' +
+        ' (the same scene as a moving still if the player will not play video). It replaces the bouncing logo and the night cards for the season. No chip, no countdown.</div>' +
+      '</div></div>' +
+      '<h2>Overnight rotation</h2><div class="grid wide">' +
+      '<a class="sign tap" target="_blank" rel="noopener" href="screen.html?demo=overnight&at=' + esc(now) + '">' +
+        '<div class="xmini hearth" style="background-image:url(season/' + esc(so.poster || "hearth-poster.jpg") + sv() + ')">' +
+          (cap.script ? '<div class="xs">' + esc(cap.script) + '</div>' : '') +
+          (cap.title ? '<div class="xs">' + esc(cap.title) + '</div>' : '') +
+          (cap.sub ? '<div class="xp">' + esc(cap.sub) + '</div>' : '') +
+          (notice.length ? '<div class="xr">' + notice.map(esc).join(' &nbsp;·&nbsp; ') + '</div>' : '') +
+        '</div><div class="meta"><div class="ti">Holiday hearth</div>' +
+        '<div class="th">Live scene (video loop, not a PNG) · tap to watch it</div></div></a></div>';
+  }
+
   function renderTime() {
     var now = T();
     var stamp = stampOf(now);
     var h = "";
 
+    if (S.inOvernight(cfg(), now) && S.seasonHearth(season, now)) {
+      h += seasonNightHTML(now, stamp);
+      var ups0 = S.upcoming(signs(), now, 3);
+      if (ups0.length) {
+        h += '<h2>Next on the big screen</h2><div class="grid">' +
+             ups0.map(function (i) { return instCard(i, now); }).join("") + '</div>' +
+             '<div class="note">Shown here for reference — the overnight scene itself does not advertise upcoming events.</div>';
+      }
+      out.innerHTML = h; return;
+    }
     if (S.inOvernight(cfg(), now)) {
       var oc = data.overnight_cards || [];
       var o = cfg().overnight || {};
@@ -300,18 +383,19 @@
       h += '<div class="chipnote off"><b>NO CHIP</b> nothing scheduled today</div>';
     }
 
+    h += seasonDayHTML(now);
     h += '<h2>Event signs in rotation <span>(' + act.length + ')</span></h2>';
     h += act.length
       ? '<div class="grid">' + act.map(function (s) { return signCard(s, now); }).join("") + '</div>'
       : '<div class="empty">No event signs active on this date — the screen shows evergreens' + ((cfg().weather||{}).enabled ? ' + weather' : '') + ', or the Jade fallback card if nothing at all is active.</div>';
 
     h += '<h2>Also in rotation — main zone</h2><div class="grid small">' +
-         (data.general_mains || []).map(function (f) { return bannerCard("signs/general_mains/", f, false); }).join("") +
+         liveGenerals(data.general_mains, now).map(function (f) { return bannerCard("signs/general_mains/", f, false); }).join("") +
          ((cfg().weather||{}).enabled ? '<div class="sign"><div class="meta"><div class="ti">Live weather card</div><div class="th">Open-Meteo · Winter Haven · every ' + ((cfg().weather||{}).every_n||4) + 'th slot</div></div></div>' : '') +
          '</div>';
 
     h += '<h2>Also in rotation — sidebar</h2><div class="grid small">' +
-         (data.general_banners || []).map(function (f) { return bannerCard("signs/general_banners/", f, true); }).join("") + '</div>';
+         liveGenerals(data.general_banners, now).map(function (f) { return bannerCard("signs/general_banners/", f, true); }).join("") + '</div>';
 
     out.innerHTML = h;
   }
@@ -342,7 +426,9 @@
   document.getElementById("tabTime").addEventListener("click", function () { view = "time"; render(); });
   document.getElementById("tabAll").addEventListener("click", function () { view = "all"; render(); });
 
-  fetch("playlist.json?t=" + Date.now(), { cache: "no-store" })
+  fetch("season.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); }).then(function (s) { season = s; }).catch(function () {})
+    .then(function () { return fetch("playlist.json?t=" + Date.now(), { cache: "no-store" }); })
     .then(function (r) { return r.json(); })
     .then(function (d) { data = d; render(); })
     .catch(function () { out.innerHTML = '<div class="empty">Could not load playlist.json.</div>'; });
