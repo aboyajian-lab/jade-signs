@@ -145,3 +145,15 @@ if __name__ == "__main__":
     print(json.dumps(layers))
     for f in sorted(os.listdir(OUT)):
         print(f, os.path.getsize(os.path.join(OUT, f)))
+
+
+def cards():
+    """Backgrounds for the two extra daytime greeting cards: crops of the scene, enlarged and dimmed."""
+    h = R.Hearth()
+    f = h.frame(0.0, cam_t=0.0, snow=True, fixed=(1.0, 1.0)).astype(np.float32)
+    for name, (x, y, w, hh) in {"card-tree.jpg": (0, 150, 1100, 619), "card-window.jpg": (900, 60, 1020, 574)}.items():
+        big = cv2.GaussianBlur(cv2.resize(f[y:y + hh, x:x + w], (1920, 1080), interpolation=cv2.INTER_CUBIC), (0, 0), 1.6)
+        yy, xx = np.mgrid[0:1080, 0:1920].astype(np.float32)
+        d = np.sqrt(((xx - 960) / 800) ** 2 + ((yy - 540) / 480) ** 2)
+        sh = 0.50 + 0.28 * np.clip(d, 0, 1)
+        save_jpg(name, np.clip(big * sh[..., None], 0, 255).astype(np.uint8), 86)

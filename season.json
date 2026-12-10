@@ -19,7 +19,13 @@
     "newyear": "Happy New Year",
     "sub": "From all of us at The Jade.",
     "countdown_label": "days until Christmas",
-    "countdown_label_one": "day until Christmas"
+    "countdown_label_one": "day until Christmas",
+    "variants": [
+      "count",
+      "holidays",
+      "christmas"
+    ],
+    "newyear_kicker": "THE JADE · NEW YEAR COUNTDOWN"
   },
   "overnight": {
     "hearth": true,
