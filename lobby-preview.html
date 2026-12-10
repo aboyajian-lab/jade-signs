@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jade Lobby Screen — Preview</title>
+<link rel="icon" href="favicon.ico?v=1" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=1">
+<meta name="theme-color" content="#060809">
+<!-- View-only preview of what the lobby screen (lobby.html) and the three room screens show at any
+     moment. Sibling of preview.html (the courtyard preview). It never changes what a TV shows.
+     Which slides play, in what order, and which are hidden is decided by lobby/lobby.js itself:
+     this page loads it in "library" mode (window.LOBBY_LIBRARY = true: no rendering, no music, no
+     timers) and asks window.__lobbyLib.inventory(at, room). Nothing here re-implements the
+     screen's rules, so the two cannot drift. Thumbnails are the real page (lobby.html?slide=...&
+     still=1&preview=1), scaled down; ?preview=1 keeps them silent (no music player, no service
+     worker, no share receiver, no video playback: posters instead). -->
+<style>
+  :root {
+    --jade:  #5CE1E6;
+    --cream: #EEEBE9;
+    --muted: #93A2A8;
+    --gold:  #E9B949;
+    --alert: #E11D2A;
+    --bg:    #060809;
+    --card:  #101416;
+    --line:  rgba(238,235,233,.14);
+    --ui: 'Segoe UI', Verdana, Arial, Helvetica, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--cream); font-family:var(--ui); }
+  .wrap { max-width:1240px; margin:0 auto; padding:16px 14px 60px; }
+
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  header img { height:34px; opacity:.9; }
+  header .t { font-size:14px; letter-spacing:.28em; font-weight:700; color:var(--jade); }
+  header .sub { font-size:12px; color:var(--muted); letter-spacing:.06em; width:100%; }
+
+  .bar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .bar .lbl { font-size:10.5px; letter-spacing:.22em; color:var(--muted); font-weight:700; }
+  .tabs { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; flex-wrap:wrap; }
+  .tabs button { background:transparent; color:var(--muted); border:0; padding:10px 18px;
+                 font-weight:700; font-size:14px; cursor:pointer; font-family:var(--ui); }
+  .tabs button.active { background:rgba(92,225,230,.16); color:var(--jade); }
+  .tabs.screens button { font-weight:600; font-size:13px; padding:9px 14px; }
+
+  .timebar { display:flex; align-items:center; gap:10px; margin:14px 0 4px; flex-wrap:wrap; }
+  .timebar .lbl { font-size:10.5px; letter-spacing:.22em; color:var(--muted); font-weight:700; }
+  .timebar input[type=datetime-local] {
+    background:var(--card); color:var(--cream); border:1px solid var(--line);
+    border-radius:8px; padding:9px 10px; font-family:var(--ui); font-size:15px; color-scheme:dark; }
+  .nowlink { background:none; border:0; color:var(--jade); font-size:13px; cursor:pointer;
+             text-decoration:underline; font-family:var(--ui); padding:4px; }
+  .tz { font-size:11px; color:var(--muted); letter-spacing:.08em; border:1px solid var(--line);
+        border-radius:6px; padding:4px 8px; }
+  .tz b { color:var(--cream); font-weight:600; }
+
+  .modebar { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0 18px;
+             display:flex; gap:10px; align-items:flex-start; background:var(--card); }
+  .modebar .dot { width:10px; height:10px; border-radius:50%; margin-top:5px; flex:0 0 auto; }
+  .modebar .k { font-size:12px; letter-spacing:.24em; font-weight:700; }
+  .modebar .d { font-size:13px; color:var(--muted); margin-top:3px; line-height:1.45; }
+  .modebar .d b { color:var(--cream); font-weight:600; }
+  .modebar .grow { flex:1 1 auto; }
+  .m-normal    .dot { background:var(--jade); }  .m-normal    .k { color:var(--jade); }
+  .m-overnight .dot { background:#7f8fd0; }      .m-overnight .k { color:#9fb0e8; }
+  .play { flex:0 0 auto; align-self:center; color:#04191a; background:var(--jade); border-radius:8px; padding:9px 14px;
+          font-weight:700; font-size:13px; text-decoration:none; letter-spacing:.04em; white-space:nowrap; }
+  .play:hover { filter:brightness(1.08); }
+
+  h2 { font-size:12px; letter-spacing:.26em; color:var(--muted); font-weight:700;
+       margin:22px 0 10px; text-transform:uppercase; }
+  h2 span { color:var(--cream); }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
+  .slide { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:zoom-in;
+           color:inherit; text-align:left; padding:0; font-family:var(--ui); display:block; width:100%; }
+  .slide:hover, .slide:focus-visible { border-color:rgba(92,225,230,.5); outline:none; }
+  .thumb { position:relative; aspect-ratio:16/9; background:#000; overflow:hidden; }
+  .thumb iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; background:#000; }
+  .thumb .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#3c474c;
+               font-size:11px; letter-spacing:.24em; font-weight:700; }
+  .slide .meta { padding:9px 10px 11px; }
+  .slide .ti { font-size:13.5px; font-weight:700; line-height:1.3; }
+  .slide .th { font-size:11.5px; color:var(--muted); margin-top:3px; }
+  .badge { display:inline-block; font-size:9.5px; letter-spacing:.14em; font-weight:700;
+           padding:2px 7px; border-radius:4px; margin:0 3px 5px 0; background:rgba(147,162,168,.18); color:var(--muted); }
+  .badge.step { background:rgba(92,225,230,.14); color:var(--jade); }
+  .badge.events { background:rgba(233,185,73,.16); color:var(--gold); }
+  .badge.offer { background:rgba(225,29,42,.18); color:#ff8a93; }
+  .badge.out { background:transparent; border:1px solid var(--line); }
+
+  .hidden-list { list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .hidden-list li { padding:9px 14px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); line-height:1.45; }
+  .hidden-list li:first-child { border-top:0; }
+  .hidden-list b { color:var(--cream); font-weight:600; }
+
+  /* lightbox: a large live view of one slide, motion running */
+  #lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; z-index:50; cursor:zoom-out;
+        flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; }
+  #lb.open { display:flex; }
+  #lb .lb-box { position:relative; width:min(calc(100vw - 48px), calc((100vh - 110px) * 16 / 9)); aspect-ratio:16/9; background:#000;
+                box-shadow:0 0 0 1px #222, 0 20px 60px #000; cursor:default; }
+  #lb iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #lb .lb-row { display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center; cursor:default; }
+  #lb .lb-ti { font-size:14px; font-weight:700; }
+  #lb a { color:var(--jade); font-size:13px; }
+  #lb .lb-x { position:fixed; top:14px; right:18px; color:var(--muted); font:600 13px/1 var(--ui); letter-spacing:.14em; }
+
+  .empty { color:var(--muted); font-size:13.5px; padding:8px 2px; }
+  .note { color:var(--muted); font-size:11.5px; margin-top:10px; line-height:1.5; }
+  footer { margin-top:34px; font-size:11px; color:var(--muted); line-height:1.6; }
+  code { font-size:.95em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/jade_logo_cream.png?v=2" alt="The Jade">
+    <div class="t">LOBBY SCREEN PREVIEW</div>
+    <div class="sub">What the clubhouse lobby TV and the room screens show at any moment. View-only — this page never changes a screen.</div>
+  </header>
+
+  <div class="bar">
+    <span class="lbl">SCREEN</span>
+    <div class="tabs screens" id="screens">
+      <button data-room="">Lobby</button>
+      <button data-room="conference">Conference room</button>
+      <button data-room="coworking">Coworking</button>
+      <button data-room="leasing">Leasing office</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabLoop">Loop</button>
+    <button id="tabAll">All slides</button>
+  </div>
+
+  <div class="timebar" id="timebar">
+    <span class="lbl">SHOWING AS OF</span>
+    <input type="datetime-local" id="when">
+    <button class="nowlink" id="nowbtn">reset to now</button>
+    <span class="tz">Times: <b>America/New_York</b> (venue)</span>
+  </div>
+
+  <div id="out"><div class="empty">Loading the lobby configuration…</div></div>
+
+  <footer>
+    Reads the live <code>lobby/lobby.json</code>, <code>lobby/events.json</code> and <code>lobby/social.json</code> (the files the
+    screen reads) and asks <code>lobby/lobby.js</code> — the same script the screen runs — which slides play and which are hidden,
+    so this page cannot drift from it. <b>All times are venue time (America/New_York)</b>, whatever your device is set to.
+    Thumbnails are the real screen page, scaled down and held still; click one for a large live view.
+    Photos, videos, "More at The Jade", the history slides and the paged schedule slides show one item or page per visit, so
+    the Loop tab is one full pass from the top, as the screen plays it after it starts. Weather shows only when the forecast
+    can be loaded. <span id="build"></span>
+  </footer>
+</div>
+
+<script>window.LOBBY_LIBRARY = true;</script>
+<script src="lobby/lobby.js?v=11"></script>
+<script>
+(function () {
+  "use strict";
+  var BUILD = "lobby preview v1 · 2026-12-10";
+  var TZ = "America/New_York";
+  var LIB = window.__lobbyLib;
+  var out = document.getElementById("out"), whenEl = document.getElementById("when");
+  document.getElementById("build").textContent = BUILD + ".";
+  var view = "loop", room = "";
+  var QS = new URLSearchParams(location.search);
+  if (/^(conference|coworking|leasing)$/.test(QS.get("room") || "")) room = QS.get("room");
+  if (QS.get("tab") === "all") view = "all";
+  // QA pass-through only: ?mock=1 (fixture weather) and ?style= reach every slide page
+  var PASS = (QS.get("mock") === "1" ? "&mock=1" : "") + (/^(classic|festive|full)$/.test(QS.get("style") || "") ? "&style=" + QS.get("style") : "");
+  var ROOM_NAMES = { "": "Lobby", conference: "Conference room", coworking: "Coworking", leasing: "Leasing office" };
+  var GROUPS = ["Greeting", "Photos", "Events", "Amenity lists", "History", "Instagram", "Video", "Offer", "Weather", "Visit", "Overnight screen"];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var fmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  function nowWall() {
+    var p = {}; fmt.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day + "T" + (p.hour === "24" ? "00" : p.hour) + ":" + p.minute;
+  }
+  function AT() { return (whenEl.value || nowWall()).slice(0, 16); }
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function stamp(w) {
+    var d = new Date(Date.UTC(+w.slice(0, 4), +w.slice(5, 7) - 1, +w.slice(8, 10), +w.slice(11, 13), +w.slice(14, 16)));
+    var h = d.getUTCHours(), m = d.getUTCMinutes();
+    return DAYS[d.getUTCDay()] + " " + MON[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + (h % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "AM" : "PM");
+  }
+  function slideUrl(it, still) {
+    return "lobby.html?slide=" + encodeURIComponent(it.slide) + (it.page ? "&page=" + it.page : "") + (room ? "&room=" + room : "") +
+      "&at=" + encodeURIComponent(AT()) + (still ? "&still=1" : "") + "&preview=1" + PASS;
+  }
+
+  /* ---- page counts of the paged schedule slides: measured by the screen itself, in one hidden
+     iframe per kind (they depend on the real layout and fonts), cached per screen + time ---- */
+  var pageCache = {};
+  function measure(kind) {
+    var key = kind + "|" + room + "|" + AT();
+    if (pageCache[key]) return pageCache[key];
+    pageCache[key] = new Promise(function (res) {
+      var f = document.createElement("iframe");
+      f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+      f.style.cssText = "position:fixed;left:-10000px;top:0;width:480px;height:270px;border:0;visibility:hidden";
+      f.className = "measurer";
+      f.src = slideUrl({ slide: kind }, true);
+      var t0 = Date.now();
+      function done(n) { clearInterval(iv); if (f.parentNode) f.parentNode.removeChild(f); res(n); }
+      var iv = setInterval(function () {
+        try {
+          var w = f.contentWindow, L = w && w.__lobby;
+          if (L && L.pages && L.current && L.current() === kind) { var n = L.pages()[kind]; if (n) return done(n); }
+        } catch (e) {}
+        if (Date.now() - t0 > 20000) done(0);
+      }, 150);
+      document.body.appendChild(f);
+    });
+    return pageCache[key];
+  }
+
+  /* ---- thumbnails: lazy live iframes; at most a few load at once, far-off ones are unloaded ---- */
+  var MAX_LIVE = 18, MAX_LOADING = 3, loading = 0, queue = [], live = [];
+  function setPh(card, text) { var ph = card.querySelector(".ph"); if (ph) ph.textContent = text; }
+  function load(card) {
+    if (card.__state) return;
+    card.__state = "queued"; queue.push(card); pump();
+  }
+  function pump() {
+    while (loading < MAX_LOADING && queue.length) {
+      var card = queue.shift();
+      if (card.__state !== "queued" || !card.isConnected) continue;
+      card.__state = "loading"; loading++;
+      var f = document.createElement("iframe");
+      f.setAttribute("loading", "lazy"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+      f.setAttribute("scrolling", "no");
+      var finished = false;
+      var fin = function () { if (finished) return; finished = true; loading = Math.max(0, loading - 1); if (card.__state === "loading") card.__state = "live"; pump(); };
+      f.addEventListener("load", function () { setTimeout(fin, 700); });
+      setTimeout(fin, 8000);
+      f.src = card.__url;
+      card.querySelector(".thumb").appendChild(f);
+      card.__frame = f; live.push(card);
+      setPh(card, "");
+      trim();
+    }
+  }
+  function unload(card) {
+    if (card.__state === "queued") { card.__state = ""; return; }
+    if (!card.__frame) { card.__state = ""; return; }
+    try { card.__frame.src = "about:blank"; } catch (e) {}
+    if (card.__frame.parentNode) card.__frame.parentNode.removeChild(card.__frame);
+    card.__frame = null; card.__state = "";
+    live = live.filter(function (c) { return c !== card; });
+    setPh(card, "PREVIEW");
+  }
+  function trim() {   // over the cap: drop the loaded thumbnails farthest from the middle of the window
+    if (live.length <= MAX_LIVE) return;
+    var mid = innerHeight / 2;
+    live.slice().sort(function (a, b) {
+      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return Math.abs(rb.top + rb.height / 2 - mid) - Math.abs(ra.top + ra.height / 2 - mid);
+    }).slice(0, live.length - MAX_LIVE).forEach(unload);
+  }
+  var near = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) load(e.target); }); }, { rootMargin: "250px 0px" });
+  var far = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) unload(e.target); }); }, { rootMargin: "1400px 0px" });
+  function resetThumbs() {
+    near.disconnect(); far.disconnect();
+    live.slice().forEach(unload); live = []; queue = []; loading = 0;
+  }
+
+  function card(it, extra) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "slide";
+    var grp = it.group === "Events" ? " events" : it.group === "Offer" ? " offer" : "";
+    b.innerHTML = '<div class="thumb"><div class="ph">PREVIEW</div></div><div class="meta">' +
+      (extra && extra.step ? '<span class="badge step">' + esc(extra.step) + '</span>' : "") +
+      '<span class="badge' + grp + '">' + esc(it.group.toUpperCase()) + '</span>' +
+      (extra && extra.out ? '<span class="badge out">NOT IN THIS LOOP</span>' : "") +
+      '<div class="ti">' + esc(it.label) + '</div>' + (it.note ? '<div class="th">' + esc(it.note) + '</div>' : "") + '</div>';
+    b.__url = slideUrl(it, true); b.__full = slideUrl(it, false); b.__label = it.label;
+    b.setAttribute("data-slide", it.slide + (it.page ? ":" + it.page : ""));
+    b.setAttribute("title", "Open a live view");
+    b.addEventListener("click", function () { openLb(b.__full, b.__label); });
+    return b;
+  }
+  function observe() { [].forEach.call(out.querySelectorAll(".slide"), function (c) { near.observe(c); far.observe(c); }); }
+
+  /* expand an item whose page count is measured into one item per page */
+  function pagesOf(it, n) {
+    var arr = [];
+    for (var p = 1; p <= Math.max(1, n); p++) arr.push(Object.assign({}, it, { page: n > 1 ? p : 0, label: n > 1 ? it.label + ", page " + p + " of " + n : it.label }));
+    return arr;
+  }
+
+  var renderSeq = 0, inv = null, counts = {};
+  function render() {
+    [].forEach.call(document.querySelectorAll("#screens button"), function (b) { b.className = b.getAttribute("data-room") === room ? "active" : ""; });
+    document.getElementById("tabLoop").className = view === "loop" ? "active" : "";
+    document.getElementById("tabAll").className = view === "all" ? "active" : "";
+    var my = ++renderSeq, at = AT();
+    resetThumbs();
+    inv = LIB.inventory(at, room);
+    var need = inv.measure.slice();
+    if (need.length) out.innerHTML = '<div class="empty">Measuring the schedule pages…</div>';
+    Promise.all(need.map(function (k) { return measure(k).then(function (n) { return [k, n]; }); })).then(function (rs) {
+      if (my !== renderSeq) return;
+      counts = {}; rs.forEach(function (r) { counts[r[0]] = r[1] || 1; });
+      draw(at);
+    });
+  }
+  function head(at) {
+    var playUrl = "lobby.html?" + (room ? "room=" + room + "&" : "") + "at=" + encodeURIComponent(at) + "&preview=1" + PASS;
+    var name = ROOM_NAMES[room];
+    if (inv.resting) {
+      return '<div class="modebar m-overnight"><div class="dot"></div><div class="grow">' +
+        '<div class="k">OVERNIGHT SCREEN · ' + esc(name.toUpperCase()) + ' · ' + esc(stamp(at)) + '</div>' +
+        '<div class="d">Outside the screen\'s hours (' + esc(inv.hours.on) + '–' + esc(inv.hours.off) + ' venue time) the slides stop and a dark rest card shows: the dim logo and the clock, drifting slowly. ' +
+        (room ? '' : 'The music pauses. ') + 'The loop starts again at ' + esc(inv.hours.on) + '.</div></div>' +
+        '<a class="play" target="_blank" rel="noopener" href="' + esc(playUrl) + '">Play the whole loop ↗</a></div>';
+    }
+    return '<div class="modebar m-normal"><div class="dot"></div><div class="grow">' +
+      '<div class="k">' + esc(name.toUpperCase()) + ' LOOP · ' + esc(stamp(at)) + '</div>' +
+      '<div class="d"><b>' + inv.loop.length + '</b> slides in one pass' + (inv.hidden.length ? ', <b>' + inv.hidden.length + '</b> step' + (inv.hidden.length === 1 ? '' : 's') + ' skipped right now' : '') +
+      '. ' + (inv.season ? 'Holiday layer on (' + esc(inv.style) + ').' : 'Holiday layer off.') +
+      (room ? ' Room screens are silent and keep the share-your-screen strip free at the bottom.' : ' Music plays in the corner tile (not in this preview).') + '</div></div>' +
+      '<a class="play" target="_blank" rel="noopener" href="' + esc(playUrl) + '">Play the whole loop ↗</a></div>';
+  }
+  function draw(at) {
+    var h = head(at);
+    if (view === "loop") {
+      if (inv.resting) {
+        var rest = inv.all.filter(function (x) { return x.slide === "rest"; });
+        h += '<h2>On screen now</h2><div class="grid" id="grid"></div>';
+        out.innerHTML = h;
+        var g0 = document.getElementById("grid"); rest.forEach(function (x) { g0.appendChild(card(x)); });
+        observe(); return;
+      }
+      h += '<h2>One full pass <span>(' + inv.loop.length + ' slides, in the order they play)</span></h2><div class="grid" id="grid"></div>';
+      if (inv.hidden.length) {
+        h += '<h2>Skipped right now <span>(' + inv.hidden.length + ')</span></h2><ul class="hidden-list">' +
+          inv.hidden.map(function (x) { return '<li><b>' + esc(x.label) + '</b> — ' + esc(x.reason) + '</li>'; }).join("") + '</ul>';
+      }
+      h += '<div class="note">The screen shows the next photo, video, page or list each time a step comes round, so a second pass shows different ones. Each slide stays up for its own time; videos run to their end.</div>';
+      out.innerHTML = h;
+      var g = document.getElementById("grid");
+      inv.loop.forEach(function (it, i) {
+        var x = it;
+        if (it.paged) {
+          var n = counts[it.slide] || 1, p = it.visit % n;
+          x = Object.assign({}, it, { page: n > 1 ? p + 1 : 0, label: n > 1 ? it.label + ", page " + (p + 1) + " of " + n : it.label });
+        }
+        g.appendChild(card(x, { step: String(i + 1) }));
+      });
+      observe(); return;
+    }
+    // All slides, grouped
+    var all = [];
+    inv.all.forEach(function (it) { all = all.concat(it.paged ? pagesOf(it, counts[it.slide] || 1) : [it]); });
+    h += '<h2>Every slide that exists now <span>(' + all.length + ')</span></h2>';
+    GROUPS.forEach(function (gname, gi) {
+      var items = all.filter(function (x) { return x.group === gname; });
+      if (!items.length) return;
+      h += '<h2>' + esc(gname) + ' <span>(' + items.length + ')</span></h2><div class="grid" data-group="' + gi + '"></div>';
+    });
+    out.innerHTML = h;
+    GROUPS.forEach(function (gname, gi) {
+      var g = out.querySelector('.grid[data-group="' + gi + '"]'); if (!g) return;
+      all.filter(function (x) { return x.group === gname; }).forEach(function (x) {
+        g.appendChild(card(x, { out: x.slide !== "rest" && !x.inSeq }));
+      });
+    });
+    observe();
+  }
+
+  /* ---- lightbox: a large live view, motion running ---- */
+  var lb = document.createElement("div"); lb.id = "lb";
+  lb.innerHTML = '<div class="lb-box"></div><div class="lb-row"><span class="lb-ti"></span><a class="lb-open" target="_blank" rel="noopener">open full screen ↗</a></div><div class="lb-x">CLICK OR ESC TO CLOSE</div>';
+  document.body.appendChild(lb);
+  var lbBox = lb.querySelector(".lb-box");
+  function openLb(url, label) {
+    lbBox.innerHTML = "";
+    var f = document.createElement("iframe"); f.src = url; f.title = label; f.setAttribute("allow", "autoplay");
+    lbBox.appendChild(f);
+    lb.querySelector(".lb-ti").textContent = label;
+    lb.querySelector(".lb-open").href = url;
+    lb.classList.add("open");
+  }
+  function closeLb() {
+    if (!lb.classList.contains("open")) return;
+    var f = lbBox.querySelector("iframe"); if (f) { try { f.src = "about:blank"; } catch (e) {} }
+    lbBox.innerHTML = ""; lb.classList.remove("open");
+  }
+  lb.addEventListener("click", function (e) { if (e.target.closest(".lb-box") || e.target.closest(".lb-row")) return; closeLb(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+
+  /* ---- controls ---- */
+  whenEl.value = QS.get("at") && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(QS.get("at")) ? QS.get("at") : nowWall();
+  whenEl.addEventListener("change", render);
+  document.getElementById("nowbtn").addEventListener("click", function () { whenEl.value = nowWall(); render(); });
+  document.getElementById("tabLoop").addEventListener("click", function () { if (view !== "loop") { view = "loop"; render(); } });
+  document.getElementById("tabAll").addEventListener("click", function () { if (view !== "all") { view = "all"; render(); } });
+  [].forEach.call(document.querySelectorAll("#screens button"), function (b) {
+    b.addEventListener("click", function () { var r = b.getAttribute("data-room"); if (r !== room) { room = r; render(); } });
+  });
+
+  // QA hook
+  window.__lobbyPreview = {
+    loaded: function () { return live.length; }, loading: function () { return loading; }, maxLive: MAX_LIVE,
+    inventory: function () { return inv; }, counts: function () { return counts; }, view: function () { return view; }, room: function () { return room; }
+  };
+
+  if (!LIB) { out.innerHTML = '<div class="empty">Could not load lobby/lobby.js.</div>'; return; }
+  LIB.ready.then(render, function () { out.innerHTML = '<div class="empty">Could not load lobby/lobby.json.</div>'; });
+})();
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@
      stored whole-file copy breaks. Offline, the page shows each video's poster photo instead.
      (Added 2026-12-09, cache v2.)
 */
-var CACHE = "jade-lobby-v4";
+var CACHE = "jade-lobby-v5";
 var NET_TIMEOUT_MS = 6000;
 
 self.addEventListener("install", function () { self.skipWaiting(); });

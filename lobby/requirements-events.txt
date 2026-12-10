@@ -1,0 +1,3 @@
+# lobby/build_events.py (run by .github/workflows/lobby-events.yml)
+icalendar==7.3.3
+recurring-ical-events==3.10.3

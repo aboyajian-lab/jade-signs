@@ -7,8 +7,13 @@
  },
  "music": {
   "source": "youtube",
-  "url": "https://www.youtube.com/watch?v=IawOmKGsgo8&list=RDIawOmKGsgo8&start_radio=1",
-  "urls": [],
+  "url": "",
+  "urls": [
+   "https://www.youtube.com/watch?v=u84fqa4iEOs",
+   "https://www.youtube.com/watch?v=o79l3JHo4aM",
+   "https://www.youtube.com/watch?v=EN3qpYP2Zr8",
+   "https://www.youtube.com/watch?v=ZM219cSn8OA"
+  ],
   "playlistId": "",
   "tracks": [],
   "stream": "",
@@ -163,12 +168,12 @@
   },
   {
    "id": "fire-pits",
-   "photo": "fire-pits.jpg",
+   "photo": "cabanas-firepits.jpg",
    "label": "Cabanas & Fire Pits",
    "line": "Fire pits *under the pergola.*",
-   "focus": "50% 55%",
+   "focus": "50% 92%",
    "drift": "right",
-   "place": "bottom-left"
+   "place": "top-left"
   },
   {
    "id": "theater",
@@ -352,7 +357,7 @@
  "christmas": {
   "title": "Christmas *movie nights.*",
   "match": "Christmas",
-  "photo": "fire-pits.jpg",
+  "photo": "cabanas-firepits.jpg",
   "focus": "18% 50%",
   "perPage": 8
  },
@@ -618,7 +623,7 @@
    "kicker": "Season’s greetings",
    "headline": "Happy holidays *from The Jade.*",
    "line": "Warm wishes for the season from all of us at the leasing office.",
-   "photo": "fire-pits.jpg",
+   "photo": "cabanas-firepits.jpg",
    "focus": "64% 40%"
   },
   "newYear": {

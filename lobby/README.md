@@ -15,7 +15,8 @@ The page fetches its content again every 5 minutes, so the TV never has to be to
 |---|---|
 | `lobby.html` (repo root) | The page shell |
 | `lobby/lobby.json` | **Everything you edit**: music, offer, slide order and timing, hours, reel photos and lines |
-| `lobby/events.json` | Snapshot of the events calendar (see below) |
+| `lobby/events.json` | The events calendar, refreshed hourly by `lobby/build_events.py` (see below) |
+| `lobby-preview.html` (repo root) | The preview page (see "Preview page") |
 | `lobby/social.json` | Instagram handle, QR code and (optional) recent posts for the social slide |
 | `lobby/social/` | Photos for the social posts (empty until posts are added) |
 | `lobby/qr/` | Scannable QR codes (SVG) for Instagram, Facebook and TikTok |
@@ -145,11 +146,44 @@ handle): `pip install segno`, then
 `python3 -c "import segno; segno.make('https://www.instagram.com/<handle>/', error='m').save('lobby/qr/instagram.svg', kind='svg', scale=10, border=4, dark='#002c3f', light='#f4f1ee', xmldecl=False, omitsize=True)"`
 and check it scans with a phone.
 
-## events.json (manual snapshot for now)
+## events.json: events follow the calendar (since 2026-12-10)
 
-The events page reads the Google Calendar "The Jade Winter Haven Events"; this screen
-does not read the calendar directly yet. `lobby/events.json` is a snapshot of it,
-refreshed by hand (or by the monthly calendar task) and committed. Shape:
+`lobby/events.json` is rebuilt from the property's public Google Calendar "The Jade Winter Haven
+Events" by `lobby/build_events.py`, run every hour (minute 17) by the GitHub Action
+`.github/workflows/lobby-events.yml`. The Action commits `lobby/events.json` only when the events
+changed ("Lobby events: refresh from the calendar", author "jade-signs bot"); the screen picks the
+change up within 5 minutes (it refetches `events.json` every 5 minutes, and the offline copy fetches
+it from the network first). Nothing to do by hand month to month: put the showings on the calendar.
+
+**How to write an event in the calendar so the lobby reads it** (the way the monthly task and the ops
+team already write them):
+
+- Title: one emoji, a space, the title. Films end with `(year, rating)`:
+  `🍿 It's a Wonderful Life (1946, PG)`. Sports: `🏈 Vikings at Patriots`, `🏀 Knicks at Heat`,
+  `🏈 Fiesta Bowl: CFP Quarterfinal`. Resident events: `🎄 Jade Holiday Party`, `Free Twilight Yoga`.
+  The emoji decides the kind: 🍿 = film; 🏈 🏀 ⚾ ⚽ 🏒 🎾 ⛳ 🏁 🥊 = game; anything else (or none) = resident
+  event. It is not shown on the screen. A not-rated film is `(1965, NR)` (shown as "Not rated").
+- Description, first line: `Event Type: <emoji> <series>` (e.g. `Event Type: 🏈 NFL Thursday Night
+  Football`). The series shows under game titles and groups the Christmas films. Nothing else in the
+  description is ever read or shown (synopses, channels, the `Showing ID:` line stay private).
+- Location: anything with "Outdoor" in it (e.g. "The Jade Apartments – Outdoor Big Screen") shows as
+  the outdoor theater; "Resident Lounge" as the Resident Lounge; anything else shows no place.
+- Cancelled and all-day events are left out. Repeating events (the weekly yoga) are expanded,
+  skipped dates and moved dates included. The file holds yesterday through 45 days ahead.
+
+**Run it by hand:** Actions tab → "Lobby events" → "Run workflow"; or locally
+`pip install -r lobby/requirements-events.txt && python3 lobby/build_events.py` (`--check` validates
+without writing; a path to a saved `.ics` file can be given instead of the feed).
+Tests: `python3 lobby/test_build_events.py` (no network).
+
+**Safety gates** (the script exits with an error and writes nothing, so the job shows as failed in the
+Actions tab and the screen keeps the last good file): the feed cannot be downloaded or read; it has no
+events in the window; it has under 40 percent of the future events the file has now while the file has
+more than 10 (an emptied or broken feed); or any event fails the format check. A stale file is never
+announced on the TV; the slides just keep the last good schedule (events drop off as they end).
+
+The Action runs from the default branch (`main`): it starts once this folder and the workflow are on
+`main`. The file's shape is unchanged:
 
 ```json
 { "source": "...", "generated": "2026-12-08T17:45", "timezone": "America/New_York",
@@ -159,14 +193,8 @@ refreshed by hand (or by the monthly calendar task) and committed. Shape:
                 "place": "Outdoor theater" } ] }
 ```
 
-- `start` / `end`: venue wall-clock time (Winter Haven), no time zone suffix.
-- `kind`: `movie` or `sports` → "On the big screen"; `community` → "Happening at The Jade".
-- `series`: shown under sports titles. `year` + `rating` shown under movie titles
-  (`NR` shows as "Not rated").
-- `place`: shown on community events ("6:30 PM in the Resident Lounge"); leave empty when
-  there is no single place.
-
-An event drops off the screen when its `end` time passes (start + 2 h if there is no end).
+`start` / `end` are venue wall-clock time. An event drops off the screen when its `end` passes
+(start + 2 h if there is no end).
 
 ## Screen modes and URL options
 
@@ -182,6 +210,8 @@ An event drops off the screen when its `end` time passes (start + 2 h if there i
 | `?mock=1&ytstub=1` | Music with a fake YouTube player and three fixture lists; calls recorded in `window.__ytCalls` (QA only) |
 | `?at=2026-12-10T17:30` | Run as if it were that venue time (QA only) |
 | `?still=1` | No motion (QA screenshots) |
+| `?preview=1` | Used by the preview page: no music player, no offline copy (service worker), no share receiver; with `?still=1` also no video playback (the poster shows) |
+| `?mock=1&ytstub=cfg` | Music with a fake YouTube player using the real links in `lobby.json` (QA only) |
 | `?mock=1` | Fixture weather and a fake "Now playing" tile (no network needed) |
 | `?castdemo=1` | Fake share receiver, shows code 482 913 in the strip |
 | `?dwell=3` | Every slide holds 3 seconds (QA only) |
@@ -330,3 +360,42 @@ Music never plays while the overnight screen is showing: the player is paused if
 - Photos added (all ≤ 1920 px, photographer's strips and listing watermarks cropped off):
   `hist-*.jpg`, `tn-*.jpg`, `storage-lockers.jpg`, `phone-key-entry.jpg`, `in-home-laundry.jpg`.
   Service worker cache v4.
+
+
+## Preview page (added 2026-12-10)
+
+https://aboyajian-lab.github.io/jade-signs/lobby-preview.html (once pushed) shows what the lobby TV,
+the conference room, the coworking room and the leasing office screens show at any moment, the
+sibling of the courtyard's `preview.html`. View-only: it never changes what a TV shows, and nothing
+on the TV page links to it.
+
+- Screen selector (Lobby / Conference room / Coworking / Leasing office) and a "showing as of" date
+  and time (venue time, with "reset to now").
+- **Loop**: one full pass of that screen's `sequence`, in play order, as live thumbnails with plain
+  labels ("Tonight on the big screen", "Photo: Resort Pool", "Christmas movie nights, page 1 of 3").
+  Steps with nothing to show at that moment are listed underneath with the reason (offer ended,
+  nothing ahead, season over). Photos, videos, pages and lists change one per visit, so a second pass
+  differs. Off hours it shows the overnight screen.
+- **All slides**: every slide and every page that exists at that moment, grouped (Greeting, Photos,
+  Events, Amenity lists, History, Instagram, Video, Offer, Weather, Visit, Overnight screen); slides that
+  are not in that screen's sequence are marked.
+- Click a thumbnail for a large live view (motion running; Esc or a click closes it) with "open full
+  screen". "Play the whole loop" opens the real loop for that screen and time in a new tab (silent,
+  `?preview=1`).
+- The order and the hidden slides come from `lobby.js` itself: the preview loads it in library mode
+  (`window.LOBBY_LIBRARY = true`) and calls `window.__lobbyLib.inventory(at, room)`; the TV page also
+  has `window.__lobbyInventory(at, room)`. The page counts of the schedule slides are measured by the
+  screen page in a hidden frame. Thumbnails load as they scroll into view, at most 18 live at once.
+- QA: `python3 lobby/qa_preview.py`.
+
+## v6 (2026-12-10)
+
+- Preview page (above), `?preview=1`, the inventory helper.
+- Events follow the calendar (above).
+- Pergola photo: `fire-pits.jpg` (red primer posts in the shot) is replaced everywhere (reel
+  `fire-pits`, the `greeting` slide, the `christmas` rail) by `cabanas-firepits.jpg`, cropped from the
+  May 2024 pro shot of the cabana fire pits (no red posts, no worker behind the slats, no © strip). The
+  reel scene now has its words at the top so the fire pits show. Service worker cache v5.
+- Music: `music.urls` holds four single long videos and `music.url` is empty. One is picked at random
+  per load; when it ends or will not play, a different one starts (a single video among several no
+  longer loops by itself; with only one link it still loops).

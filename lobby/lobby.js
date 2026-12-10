@@ -15,12 +15,19 @@
   var ROOM = /^(conference|coworking|leasing)$/.test(Q.room || "") ? Q.room : "";
   var MODE = ROOM || "lobby";
   var CASTDEMO = Q.castdemo === "1";
-  var QA = !!(HOLD || Q.at || MOCK);
+  // v6 (2026-12-10): lobby-preview.html loads this file in "library" mode (window.LOBBY_LIBRARY = true):
+  // the rules only (which slides play, which are hidden), no rendering, no music, no timers.
+  var LIB = window.LOBBY_LIBRARY === true;
+  // ?preview=1 (the preview page's thumbnails and live views): no music player, no service worker,
+  // no share receiver; with ?still=1 also no video playback (the poster shows). TV URLs never carry it.
+  var PREVIEW = Q.preview === "1";
+  var QA = !!(HOLD || Q.at || MOCK || PREVIEW);
   var DWELL_QA = +Q.dwell || 0;     // QA only: every slide holds this many seconds
   var VIDEOFAIL = MOCK ? (Q.videofail || "") : "";   // QA only: "stall" | "error" | "blank"
   var SOCIAL_QA = MOCK && /^[0-3]$/.test(Q.social || "") ? +Q.social : -1;   // QA only: fixture posts
   var AUDIO_QA = MOCK && Q.audiotest === "1";       // QA only: audio mode with generated test tones
-  var YT_STUB = MOCK && Q.ytstub === "1";           // QA only: fake YT.Player, three fixture lists, records calls
+  var YT_STUB = MOCK && (Q.ytstub === "1" || Q.ytstub === "cfg");   // QA only: fake YT.Player that records calls;
+  // ytstub=1 plays three fixture lists, ytstub=cfg the links in lobby.json (music.urls + music.url)
   var YT_STUB_URLS = ["https://www.youtube.com/playlist?list=PLqaStubListAAAA", "https://www.youtube.com/watch?v=qaStubVid01&list=PLqaStubListBBBB",
                       "https://www.youtube.com/playlist?list=PLqaStubListCCCC"];
   var PAGE_QA = (HOLD || MOCK) && /^[1-9]\d?$/.test(Q.page || "") ? +Q.page : 0;   // QA only: which page of a paged slide
@@ -61,7 +68,9 @@
     return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
   }
   var atBase = Q.at ? parseWall(Q.at) : NaN;
+  var invAt = NaN, invMode = "";   // set only while inventory() runs (see "Inventory" below)
   function nowV() {
+    if (!isNaN(invAt)) return invAt;
     if (!isNaN(atBase)) return atBase + (Date.now() - loadedAt);
     return venueMsOf(Date.now());
   }
@@ -141,8 +150,7 @@
     var s = near ? Math.max(sx, sy) * 1.006 : Math.min(sx, sy);
     stage.style.transform = "translate(" + Math.round((w - 1920 * s) / 2) + "px," + Math.round((hh - 1080 * s) / 2) + "px) scale(" + s + ")";
   }
-  window.addEventListener("resize", fitStage);
-  fitStage();
+  if (!LIB) { window.addEventListener("resize", fitStage); fitStage(); }
 
   /* ======================================================================
      Clock + chrome
@@ -158,7 +166,7 @@
     var temp = wxFresh() ? Math.round(wx.current.temperature_2m) + "°" : "";
     document.getElementById("clock-temp").textContent = temp;
   }
-  if (!STILL) {
+  if (!STILL && !LIB) {
     document.querySelector("#chrome .wordmark").className += " drift";
     document.querySelector("#chrome .clock").className += " drift";
   }
@@ -169,6 +177,9 @@
   function isOnHours() {
     if (HOLD === "rest") return false;
     if (HOLD) return true;
+    return hoursOpen();
+  }
+  function hoursOpen() {
     var hrs = (cfg && cfg.hours) || { on: "06:00", off: "22:00" };
     var now = hmStr(nowV()), on = hrs.on || "06:00", off = hrs.off || "22:00";
     // hours.awakeUntil ("YYYY-MM-DDTHH:MM", venue time): stay on past the off hour until then, for
@@ -231,6 +242,7 @@
   }
   var lightsBuilt = false, festBuilt = "";
   function applySeason() {
+    if (LIB) return;
     var on = seasonOn(), has = /(^|\s)season(\s|$)/.test(body.className);
     if (on && !has) body.className += " season";
     if (!on && has) body.className = body.className.replace(/\s*\bseason\b/g, "");
@@ -580,7 +592,7 @@
     var ny = nyWindow() && greetCount % 2 === 0;   // in the new-year window the two greetings alternate, new year first
     greetCount++;
     var g = ny ? s.newYear : base, el = h("div", "slide greeting fest-greet" + (ny ? " ny" : ""));
-    var ph = photoLayer(base.photo || "fire-pits.jpg", base.focus, STILL ? null : "left", dwellOf("greeting") + 3);
+    var ph = photoLayer(base.photo || "cabanas-firepits.jpg", base.focus, STILL ? null : "left", dwellOf("greeting") + 3);
     var b = h("div", "body"), cd = countdown();
     var kick = h("div", "g-kick");
     kick.innerHTML = '<svg viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true"><path d="M0-11Q0 0 11 0Q0 0 0 11Q0 0-11 0Q0 0 0-11Z" fill="#e3c47e"/></svg>';
@@ -872,8 +884,9 @@
     }
     function sources() {
       var m = (cfg && cfg.music) || {}, out = [], seen = {};
-      var links = (YT_STUB ? YT_STUB_URLS : (m.urls || [])).slice();
-      if (!YT_STUB && (m.url || m.playlistId)) links.push({ u: m.url, l: m.playlistId });
+      var fixture = YT_STUB && Q.ytstub === "1";
+      var links = (fixture ? YT_STUB_URLS : (m.urls || [])).slice();
+      if (!fixture && (m.url || m.playlistId)) links.push({ u: m.url, l: m.playlistId });
       links.forEach(function (it) {
         var s = typeof it === "string" ? parseLink(it, "") : parseLink(it && it.u, it && it.l);
         if (s.key !== "|" && !seen[s.key]) { seen[s.key] = 1; out.push(s); }
@@ -922,9 +935,12 @@
       ready = false; lastT = -1; stallCount = 0;
       try {
         var useList = listId && !listFailed;
-        var pv = { autoplay: resting ? 0 : 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1, cc_load_policy: 0 };
+        // v6: with several links, a single video does not loop by itself: when it ends, another link
+        // takes over (music.urls may be four single long videos). With one link it loops forever.
+        var soloLoop = srcs.length < 2;
+        var pv = { autoplay: resting ? 0 : 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: soloLoop || useList ? 1 : 0, modestbranding: 1, cc_load_policy: 0 };
         if (useList) { pv.listType = "playlist"; pv.list = listId; }
-        else if (vid) { pv.playlist = vid; }            // one video, looping
+        else if (vid && soloLoop) { pv.playlist = vid; }            // one video, looping
         var opts = { width: 356, height: 200, playerVars: pv };
         if (vid) opts.videoId = vid;
         opts.events = {
@@ -933,7 +949,7 @@
               noCaptions();
               try {
                 // one link: the list loops forever; several: a finished list hands over to another link
-                player.setLoop(srcs.length < 2 || !useList);
+                player.setLoop(srcs.length < 2);
                 player.setVolume(vol); player.unMute();
                 if (resting) { pausedByUs = true; player.pauseVideo(); }
                 else if (!useList) player.playVideo();
@@ -943,7 +959,7 @@
               setTimeout(function () {   // autoplay with sound blocked? start muted, unmute on first key/click
                 try {
                   var st = player.getPlayerState();
-                  if (!resting && st !== 1 && st !== 3) { player.mute(); player.playVideo(); armGesture(); }
+                  if (!resting && st !== 1 && st !== 3 && st !== 0) { player.mute(); player.playVideo(); armGesture(); }   // 0 = it already played to the end
                   else if (player.isMuted && player.isMuted()) armGesture();
                 } catch (e) {}
               }, 3500);
@@ -995,7 +1011,8 @@
     function onErr() {
       var now = Date.now();
       errTimes.push(now); errTimes = errTimes.filter(function (t) { return now - t < 300000; });
-      if (srcs.length > 1 && errTimes.length >= 2) { recreateTimes = []; nextSource(); return; }
+      // several links: a list moves on after two errors; a single video (nothing else to try in it) at once
+      if (srcs.length > 1 && (errTimes.length >= 2 || !listId || listFailed)) { recreateTimes = []; nextSource(); return; }
       if (vid && listId && !listFailed && errTimes.length >= 2) {   // the list will not play embedded: loop the one video
         listFailed = true; errTimes = []; recreateTimes = [];
         try { if (player && player.destroy) player.destroy(); } catch (e0) {}
@@ -1019,6 +1036,7 @@
     function again() {   // a video ended: next one in the list, or start the one video over
       try {
         var pl = player.getPlaylist() || [];
+        if (srcs.length > 1 && (!listId || listFailed || pl.length < 2)) { nextSource(); return; }   // a single video ended: another link
         if (pl.length > 1 && srcs.length > 1 && listId && !listFailed && player.getPlaylistIndex() >= pl.length - 1) { nextSource(); return; }
         if (pl.length > 1) player.nextVideo(); else { player.seekTo(0, true); player.playVideo(); }
       } catch (e) {}
@@ -1030,7 +1048,7 @@
         if (st === 1 || st === 3 || st === -1 || st === 5) {
           if (t === lastT) stallCount++; else stallCount = 0;
           lastT = t;
-          if (stallCount === 3) player.nextVideo();          // ~60 s without progress
+          if (stallCount === 3) { if (srcs.length > 1 && (!listId || listFailed)) { stallCount = 0; nextSource(); return; } player.nextVideo(); }   // ~60 s without progress
           else if (stallCount >= 6) { stallCount = 0; recreate(); }
         } else if (st === 2) { player.playVideo(); }          // paused by something else
         else if (st === 0) { again(); }
@@ -1078,7 +1096,7 @@
       };
     }
     function start() {
-      if (ROOM) return;                               // room mode is silent
+      if (ROOM || PREVIEW || LIB) return;             // room mode is silent; the preview page never plays music
       mode = sourceOf();
       if (mode === "audio") { showTile(false); audioStart(); return; }
       if (MOCK && !YT_STUB) {
@@ -1101,7 +1119,7 @@
       loadScript("https://www.youtube.com/iframe_api").catch(function () { apiLoading = false; showTile(false); });
     }
     function configChanged() {
-      if (ROOM || (MOCK && !YT_STUB)) return;
+      if (ROOM || PREVIEW || LIB || (MOCK && !YT_STUB)) return;
       if (sourceOf() !== mode) { if (!QA) location.reload(); return; }   // switched YouTube <-> audio: start clean
       if (mode === "audio") {
         vol = Math.max(0, Math.min(100, +(cfg && cfg.music && cfg.music.volume) || 35));
@@ -1174,7 +1192,7 @@
       };
     }
     function init() {
-      if (!ROOM) return;
+      if (!ROOM || PREVIEW) return;                 // the preview page never starts a share receiver
       if (CASTDEMO) {
         window.JadeCast = {
           initReceiver: function (o) {
@@ -1512,7 +1530,7 @@
   function flakeMark() { var mk = h("span", "mark hit"); mk.innerHTML = FLAKE; return mk; }
 
   /* Paged slides: one page per visit. pagePtr counts visits per kind; ?page=N holds a page (QA). */
-  var pagePtr = {};
+  var pagePtr = {}, pageCounts = {};   // pageCounts: pages measured at the last build (read by the preview page)
   function nextPage(kind, count) {
     if (PAGE_QA) return Math.min(PAGE_QA, count) - 1;
     var p = pagePtr[kind] || 0; pagePtr[kind] = p + 1;
@@ -1656,6 +1674,7 @@
         });
       });
       var pages = paginate(fr.el, fr.cols, blocks, 0), p = nextPage("week", pages.length);
+      pageCounts.week = pages.length;
       fillPage(fr.cols, blocks, pages[p]);
       pagerText(fr.pager, p, pages.length);
       return waitImg(fr.img).then(function () { return fr.el; });
@@ -1674,6 +1693,7 @@
       var fr = scheduleFrame("christmas", c, c.title || "Christmas *movie nights.*", kicker, [], true);
       var blocks = list.map(function (e) { return datedRow(e, true); });
       var pages = balancedPages(fr, blocks, c.perPage || 8), p = nextPage("christmas", pages.length);
+      pageCounts.christmas = pages.length;
       fillPage(fr.cols, blocks, pages[p]);
       pagerText(fr.pager, p, pages.length);
       return waitImg(fr.img).then(function () { return fr.el; });
@@ -1685,6 +1705,7 @@
       var fr = scheduleFrame("games", c, c.title || "Game days *on the big screen.*", (cfg.bigscreen || {}).where || "Outdoor theater, in the courtyard", [], true);
       var blocks = list.map(function (e) { return datedRow(e, true); });
       var pages = balancedPages(fr, blocks, c.perPage || 8), p = nextPage("games", pages.length);
+      pageCounts.games = pages.length;
       fillPage(fr.cols, blocks, pages[p]);
       pagerText(fr.pager, p, pages.length);
       return waitImg(fr.img).then(function () { return fr.el; });
@@ -1775,7 +1796,7 @@
     greeting: function () {
       if (festOn()) return festGreeting();
       var s = cfg.season || {}, g = s.greeting || {}, el = h("div", "slide greeting");
-      var ph = photoLayer(g.photo || "fire-pits.jpg", g.focus, STILL ? null : "left", dwellOf("greeting") + 3);
+      var ph = photoLayer(g.photo || "cabanas-firepits.jpg", g.focus, STILL ? null : "left", dwellOf("greeting") + 3);
       var b = h("div", "body");
       add(b, h("div", "rule"), rich("h-display", g.headline || "Happy holidays *from The Jade.*"),
         g.line ? h("div", "line", g.line) : null);
@@ -2015,7 +2036,7 @@
 
   /* ---- sequence ------------------------------------------------------ */
   function seqList() {
-    var s = (cfg.sequence || {})[MODE] || (cfg.sequence || {}).lobby;
+    var s = (cfg.sequence || {})[invMode || MODE] || (cfg.sequence || {}).lobby;
     return (s && s.length) ? s : ["reel", "offer", "reel", "bigscreen", "reel", "community", "reel", "weather", "reel", "visit"];
   }
   function nextReel(tag) {
@@ -2100,11 +2121,156 @@
     if (prev) setTimeout(function () { if (prev.el.parentNode) prev.el.parentNode.removeChild(prev.el); }, STILL ? 0 : x);
     // keep at most two slides in the DOM
     while (slidesEl.children.length > 2) slidesEl.removeChild(slidesEl.firstChild);
-    if (el.__video) { try { VideoCtl.start(el, el.__video); } catch (e2) { body.setAttribute("data-video", "fallback"); } }
+    if (el.__video && !(PREVIEW && STILL)) { try { VideoCtl.start(el, el.__video); } catch (e2) { body.setAttribute("data-video", "fallback"); } }
     if (el.__onShow) { try { el.__onShow(); } catch (e3) {} }
     if (HOLD) return;
     var dwell = dwellOf(spec.kind, spec.item) * 1000;
     timer = setTimeout(advance, Math.max(1500, dwell - 1200)); // build the next one (photo preload) just before the cut
+  }
+
+  /* ======================================================================
+     Inventory (v6, 2026-12-10): what the loop plays at a given moment, for the
+     preview page (lobby-preview.html). Read-only: it simulates one full pass of
+     the sequence from the top with its own pointers, using the same rules the
+     loop uses (seqList, available, nextReel's order, one item or page per visit).
+     window.__lobbyInventory(at, room) on the TV page; window.__lobbyLib in
+     library mode. `at` = "YYYY-MM-DDTHH:MM" venue time (empty = now).
+     ==================================================================== */
+  var GROUP_OF = { greeting: "Greeting", reel: "Photos", tonight: "Events", week: "Events", christmas: "Events", games: "Events",
+    bigscreen: "Events", community: "Events", more: "Amenity lists", history: "History", thennow: "History", social: "Instagram",
+    video: "Video", offer: "Offer", weather: "Weather", visit: "Visit", rest: "Overnight screen" };
+  var PAGED = { week: 1, christmas: 1, games: 1 };          // page count known only by laying the slide out
+  var LISTED = { more: moreItems, history: historyItems, thennow: thenNowItems };   // one entry per visit
+  function bare(t) { return plain(t).replace(/[\s.]+$/, ""); }
+  function labelOf(kind, item, visit) {
+    var c = cfg || {}, ss = seasonOn() ? (c.season || {}) : {};
+    switch (kind) {
+      case "reel": return item ? "Photo: " + bare(item.label || item.id) : "Photos";
+      case "video": return !item ? "Videos" : "Video: " + (String(item.file || "").replace(/^.*\//, "").replace(/\.[A-Za-z0-9]+$/, "").replace(/[-_]+/g, " ") || item.id);
+      case "tonight": { var e = todayShowings()[0]; return (e && new Date(parseWall(e.start)).getUTCHours() < 17 ? "Today" : "Tonight") + " on the big screen"; }
+      case "week": return bare((c.week || {}).title || "This week on the big screen");
+      case "christmas": return bare((c.christmas || {}).title || "Christmas movie nights");
+      case "games": return bare((c.games || {}).title || "Game days on the big screen");
+      case "bigscreen": return bare((ss.bigscreenTitle && ss.series && upcoming(["movie", "sports"]).slice(0, (c.bigscreen || {}).max || 6).some(function (x) { return x.series === ss.series; })) ? ss.bigscreenTitle : ((c.bigscreen || {}).title || "On the big screen"));
+      case "community": return bare(ss.communityTitle || (c.community || {}).title || "Happening at The Jade");
+      case "more": return "More at The Jade: " + bare(item && (item.kicker || item.title) || "");
+      case "history": return "Before The Jade: " + bare(item && item.title || "");
+      case "thennow": return "Then and now: " + bare(item && item.title || "");
+      case "offer": return "Offer: " + bare((c.offer || {}).headline || "");
+      case "greeting": return nyWindow() && (visit || 0) % 2 === 0 ? "New Year greeting" : "Holiday greeting";
+      case "social": return "Instagram";
+      case "weather": return "Weather";
+      case "visit": return "Visit: " + bare((c.visit || {}).headline || "");
+      case "rest": return "Overnight screen";
+    }
+    return kind;
+  }
+  function hiddenReason(kind) {
+    var c = cfg || {}, s = c.season || {}, o = c.offer || {}, d = dateStr(nowV());
+    switch (kind) {
+      case "offer":
+        if (!c.offer || o.enabled === false) return "the offer is switched off";
+        if (!o.headline || !o.sentence || /^(PLACEHOLDER|PENDING)/.test(o.headline)) return "no offer wording yet";
+        return "the offer ended on " + o.endsOn;
+      case "tonight": return "nothing left on the big screen today";
+      case "week": return "nothing on the big screen in the next seven days";
+      case "christmas": return "no Christmas films ahead";
+      case "games": return "no games ahead";
+      case "bigscreen": return "nothing ahead on the big screen";
+      case "community": return "no resident events ahead";
+      case "weather": return c.weather && c.weather.enabled === false ? "weather is switched off" : "no current forecast (it could not be loaded)";
+      case "greeting":
+        if (!c.season || s.enabled === false || !s.greeting) return "the holiday layer is switched off";
+        return s.startsOn && d < s.startsOn ? "the holiday season starts on " + s.startsOn : "the holiday season ended on " + s.endsOn;
+      case "video": return videoOn() ? "no video slides" : "videos are switched off";
+      case "social": return "no Instagram details";
+      case "visit": return "no visit details";
+      case "reel": return "no photos";
+    }
+    return "nothing to show";
+  }
+  function inventory(at, room) {
+    if (!cfg) return null;
+    var keepAt = invAt, keepMode = invMode;
+    invAt = at && !isNaN(parseWall(at)) ? parseWall(at) : venueMsOf(Date.now());
+    invMode = /^(conference|coworking|leasing)$/.test(room || "") ? room : "lobby";
+    try {
+      var seq = seqList(), inSeq = {}, loop = [], hidden = [], hiddenSeen = {}, all = [];
+      seq.forEach(function (en) { inSeq[String(en).split(":")[0]] = 1; });
+      var ptr = {}, visits = {}, prev = null;
+      var entry = function (kind, slide, extra) {
+        var o = { kind: kind, slide: slide, page: 0, paged: false, visit: 0, group: GROUP_OF[kind] || kind, inSeq: !!inSeq[kind] };
+        for (var k in extra) o[k] = extra[k];
+        if (!o.label) o.label = labelOf(kind, o.item, o.visit);
+        delete o.item;
+        return o;
+      };
+      var hide = function (kind, en) {
+        if (hiddenSeen[kind]) return; hiddenSeen[kind] = 1;
+        hidden.push({ entry: String(en), kind: kind, label: labelOf(kind, null, 0).replace(/:\s*$/, ""), reason: hiddenReason(kind) });
+      };
+      seq.forEach(function (en) {
+        var parts = String(en).split(":"), kind = parts[0], items, p, it, v;
+        if (kind === "reel") {
+          items = (cfg.reel || []).filter(function (r) { return !parts[1] || (r.tags || []).indexOf(parts[1]) >= 0; });
+          if (!items.length) items = cfg.reel || [];
+          if (!items.length) return hide("reel", en);
+          var key = parts[1] || "*"; p = ptr[key] || 0; it = items[p % items.length]; ptr[key] = p + 1;
+          if (prev === it && items.length > 1) { it = items[(p + 1) % items.length]; ptr[key] = p + 2; }
+          prev = it;
+          loop.push(entry("reel", "reel-" + it.id, { item: it, note: bare(it.line || "") }));
+          return;
+        }
+        if (kind === "video") {
+          items = videoItems();
+          if (!items.length) { prev = null; return hide("video", en); }
+          p = ptr.video || 0; ptr.video = p + 1; it = items[p % items.length]; prev = it;
+          loop.push(entry("video", "video-" + it.id, { item: it, note: bare(it.line || "") }));
+          return;
+        }
+        prev = null;
+        if (!builders[kind] || kind === "reel" || kind === "video") return;
+        if (!available(kind)) return hide(kind, en);
+        v = visits[kind] || 0; visits[kind] = v + 1;
+        if (LISTED[kind]) {
+          items = LISTED[kind]();
+          loop.push(entry(kind, kind, { item: items[v % items.length], page: v % items.length + 1, visit: v }));
+        } else {
+          loop.push(entry(kind, kind, { visit: v, paged: !!PAGED[kind] }));
+        }
+      });
+      // every slide that exists now, in or out of this screen's sequence
+      if (available("greeting")) all.push(entry("greeting", "greeting", {}));
+      (cfg.reel || []).forEach(function (r) { all.push(entry("reel", "reel-" + r.id, { item: r, note: bare(r.line || "") })); });
+      ["tonight", "week", "christmas", "games", "bigscreen", "community"].forEach(function (k) {
+        if (available(k)) all.push(entry(k, k, { paged: !!PAGED[k] }));
+      });
+      ["more", "history", "thennow"].forEach(function (k) {
+        if (!available(k)) return;
+        LISTED[k]().forEach(function (m, i) { all.push(entry(k, k, { item: m, page: i + 1 })); });
+      });
+      if (available("social")) all.push(entry("social", "social", {}));
+      videoItems().forEach(function (vi) { all.push(entry("video", "video-" + vi.id, { item: vi, note: bare(vi.line || "") })); });
+      ["offer", "weather", "visit"].forEach(function (k) { if (available(k)) all.push(entry(k, k, {})); });
+      all.push(entry("rest", "rest", { note: "Off hours: " + (((cfg.hours || {}).off) || "22:00") + " to " + (((cfg.hours || {}).on) || "06:00") }));
+      var measure = [];
+      all.forEach(function (x) { if (x.paged && measure.indexOf(x.slide) < 0) measure.push(x.slide); });
+      return {
+        at: dateStr(invAt) + "T" + hmStr(invAt), mode: invMode, resting: !hoursOpen(),
+        hours: { on: (cfg.hours || {}).on || "06:00", off: (cfg.hours || {}).off || "22:00" },
+        season: seasonOn(), style: seasonOn() ? seasonStyle() : "", sequence: seq.slice(),
+        loop: loop, hidden: hidden, all: all, measure: measure
+      };
+    } finally { invAt = keepAt; invMode = keepMode; }
+  }
+  window.__lobbyInventory = inventory;
+  if (LIB) {
+    window.__lobbyLib = {
+      inventory: inventory,
+      ready: refreshData(true).then(function () { if (!cfg) throw new Error("no lobby.json"); return loadWeather(); }),
+      refresh: function () { return refreshData().then(loadWeather); }
+    };
+    return;      // library mode: nothing below runs (no loop, no timers, no boot)
   }
 
   /* ======================================================================
@@ -2175,5 +2341,6 @@
 
   // QA hook: lets the headless checker know when a held slide has settled.
   window.__lobby = { nowV: nowV, current: function () { return current && current.spec && current.spec.id; }, mode: MODE,
+                     pages: function () { return pageCounts; },
                      season: function () { return !!(cfg && seasonOn()); }, style: function () { return cfg && seasonOn() ? seasonStyle() : ""; }, video: function () { return VideoCtl.state(); } };
 })();

@@ -40,6 +40,13 @@ enlarged Instagram phone (80 to 88% of the stage height in lobby mode, clear of 
 strip, legible captions); the sequence rules; and the prints' motion (transform/opacity only,
 frozen under reduced motion).
 
+v6 (2026-12-10) adds: ?preview=1 (no music player, no <video> under ?still, no service worker, no
+share receiver) while the page without it is unchanged; window.__lobbyInventory agrees with the slides
+the loop really plays in one full pass, for the lobby and two rooms at different times; the pergola
+photo with the red posts replaced everywhere; music with four single videos (random first pick, a
+different video after an end or an error, no list code on a single video). The preview page itself
+is checked by lobby/qa_preview.py.
+
 Usage (from the repo root):
     python3 lobby/qa_lobby.py                     # all checks, server on :8101 started if needed
     python3 lobby/qa_lobby.py --base http://localhost:8101 --out /tmp/shots
@@ -526,6 +533,8 @@ def run(base, outdir, only, do_loop):
             failures += v4_suite(browser, base, outdir)
         if not only or "v5" in only:
             failures += v5_suite(browser, base, outdir)
+        if not only or "v6" in only:
+            failures += v6_suite(browser, base, outdir)
 
         if do_loop and (not only or only == "loop"):   # --only loop: just the un-held loop runs
             for label, q, secs, need in [
@@ -1164,6 +1173,180 @@ def v5_suite(browser, base, outdir):
     page = open_page(ctx, f"{base}/lobby.html?slide=history&page=2&mock=1&still=1&at=2026-12-10T19:00", errs)
     v = page.evaluate(V5_JS); page.close()
     report("v5-motion-still", ([f"prints animating under ?still: {v['anims']}"] if v["anims"] else []) + errs)
+    ctx.close()
+    return fails
+
+
+# ---------------------------------------------------------------- v6 (2026-12-10)
+def v6_suite(browser, base, outdir):
+    """The preview flag, the inventory helper against the real loop, the pergola photo swap and
+    music with four single videos."""
+    fails = []
+    ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+
+    def report(label, probs, info=""):
+        print(f'{"PASS" if not probs else "FAIL"}  {label:<34} {info}')
+        for pr in probs[:12]:
+            print("      - " + pr)
+        if probs:
+            fails.append(label)
+
+    # 1. ?preview=1: no music player, no <video>, no service worker, no share receiver
+    SILENT_JS = """async () => ({
+        yt: !!document.querySelector('script[src*="youtube.com"], iframe[src*="youtube"]') || !!window.YT,
+        tile: !document.getElementById('music-tile').hidden,
+        videos: document.querySelectorAll('video:not(#cast-video)').length,
+        cast: !!document.querySelector('script[src*="cast/"]'),
+        sw: navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : 0,
+        audio: document.querySelectorAll('audio').length,
+        slide: document.body.getAttribute('data-slide') })"""
+    for label, q, wait_video in [
+        ("v6-preview-flag-lobby", "mock=1&preview=1&still=1&at=2026-12-10T19:00", False),
+        ("v6-preview-flag-video", "mock=1&preview=1&still=1&slide=video-pool&at=2026-12-10T19:00", True),
+        ("v6-preview-flag-offer", "mock=1&preview=1&still=1&slide=offer&at=2026-12-10T12:00", True),
+        ("v6-preview-flag-room", "mock=1&preview=1&still=1&room=conference&at=2026-12-10T19:00", False),
+        ("v6-preview-flag-live-view", "mock=1&preview=1&slide=reel-pool&at=2026-12-10T19:00", False),
+    ]:
+        c2 = browser.new_context(viewport={"width": 1920, "height": 1080})
+        errs = []
+        page = open_page(c2, f"{base}/lobby.html?{q}", errs)
+        page.wait_for_timeout(4500 if wait_video else 2500)
+        st = page.evaluate(SILENT_JS)
+        page.close(); c2.close()
+        probs = []
+        if st["yt"] or st["tile"] or st["audio"]:
+            probs.append(f"music player present: {st}")
+        if st["videos"]:
+            probs.append(f"<video> present under preview+still: {st}")
+        if st["cast"]:
+            probs.append("share receiver loaded")
+        if st["sw"]:
+            probs.append("service worker registered")
+        report(label, probs + errs, f"slide={st['slide']}")
+    # the TV page without the flag still behaves as before: video plays, room loads its receiver
+    errs = []
+    page = open_page(ctx, f"{base}/lobby.html?mock=1&still=1&slide=video-pool&at=2026-12-10T19:00", errs)
+    try:
+        page.wait_for_function("['playing','fallback'].includes(document.body.getAttribute('data-video'))", timeout=9000)
+    except Exception:
+        errs.append("video never started without the preview flag")
+    page.close()
+    report("v6-no-flag-video-unchanged", errs)
+
+    # 2. inventory helper == what the loop really plays (one full pass from the top)
+    for label, q, room in [
+        ("v6-inventory-lobby-dec10", "at=2026-12-10T19:00", ""),
+        ("v6-inventory-lobby-jan15", "at=2027-01-15T12:00", ""),
+        ("v6-inventory-conference-dec10", "at=2026-12-10T19:00&room=conference", "conference"),
+        ("v6-inventory-leasing-dec28", "at=2026-12-28T11:00&room=leasing", "leasing"),
+    ]:
+        errs = []
+        page = ctx.new_page()
+        page.on("pageerror", lambda e, errs=errs: errs.append(str(e)))
+        page.goto(f"{base}/lobby.html?mock=1&novideo=1&dwell=2&{q}", wait_until="load")
+        page.wait_for_function("document.body.getAttribute('data-booted')==='1'", timeout=15000)
+        at = q.split("at=")[1].split("&")[0]
+        inv = page.evaluate(f"window.__lobbyInventory('{at}', '{room}')")
+        want = [x["slide"] for x in inv["loop"]]
+        order, t0 = [], time.time()
+        while len(order) < len(want) and time.time() - t0 < 4 * len(want) + 20:
+            s = page.evaluate("document.body.getAttribute('data-slide')")
+            if s and (not order or order[-1] != s):
+                order.append(s)
+            page.wait_for_timeout(250)
+        page.close()
+        probs = list(errs)
+        if order != want:
+            probs.append("loop played:  " + " > ".join(order))
+            probs.append("inventory:    " + " > ".join(want))
+        if inv["mode"] != (room or "lobby"):
+            probs.append(f"inventory mode {inv['mode']}")
+        report(label, probs, f"{len(want)} slides, hidden: " + ", ".join(h["kind"] for h in inv["hidden"]))
+
+    # 3. the pergola photo with the red posts is gone everywhere
+    with open(os.path.join(HERE, "lobby.json")) as f:
+        raw = f.read()
+    probs = []
+    if "fire-pits.jpg" in raw:
+        probs.append("lobby.json still uses fire-pits.jpg")
+    with open(os.path.join(HERE, "lobby.js")) as f:
+        if '"fire-pits.jpg"' in f.read():
+            probs.append("lobby.js still defaults to fire-pits.jpg")
+    if os.path.exists(os.path.join(HERE, "photos", "fire-pits.jpg")):
+        probs.append("photos/fire-pits.jpg still in the folder")
+    fp = os.path.join(HERE, "photos", "cabanas-firepits.jpg")
+    if not os.path.exists(fp):
+        probs.append("photos/cabanas-firepits.jpg missing")
+    elif np is not None and Image.open(fp).width > 1920:
+        probs.append("cabanas-firepits.jpg wider than 1920 px")
+    srcs = []
+    for slide in ["reel-fire-pits", "greeting", "christmas"]:
+        errs = []
+        page = open_page(ctx, f"{base}/lobby.html?mock=1&still=1&slide={slide}&at=2026-12-10T19:00", errs)
+        srcs.append(page.evaluate("[...document.querySelectorAll('#slides .slide.on .photo img')].map(i => i.src.split('/').pop() + ':' + i.naturalWidth)"))
+        page.close()
+        probs += errs
+    for slide, s in zip(["reel-fire-pits", "greeting", "christmas"], srcs):
+        if not s or not s[0].startswith("cabanas-firepits.jpg:") or s[0].endswith(":0"):
+            probs.append(f"{slide} photo is {s}")
+    report("v6-pergola-photo-swapped", probs, "; ".join(f"{a}={b}" for a, b in zip(["reel", "greeting", "christmas"], srcs)))
+
+    # 4. music: the four single videos in lobby.json (no list id), stubbed player
+    def run_cfg(seed, actions):
+        c2 = browser.new_context(viewport={"width": 1920, "height": 1080})
+        c2.add_init_script(f"(() => {{ let s = {seed}; for (let i = 0; i < 12; i++) s = (s * 16807) % 2147483647; Math.random = () => {{ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }}; }})();")
+        pg = c2.new_page(); e2 = []
+        pg.on("pageerror", lambda e: e2.append(str(e)))
+        pg.goto(f"{base}/lobby.html?mock=1&ytstub=cfg&still=1&slide=reel-pool&at=2026-12-10T12:00", wait_until="load")
+        pg.wait_for_function("document.body.getAttribute('data-booted')==='1'", timeout=15000)
+        pg.wait_for_timeout(1500)
+        out = {"first": pg.evaluate("window.__lobbyMusic()")}
+        for act in actions:
+            pg.evaluate(f"window.__ytStub.{act}()")
+            pg.wait_for_timeout(5000)   # past the 3.5 s autoplay check of the new player
+        out["after"] = pg.evaluate("window.__lobbyMusic()")
+        out["calls"] = pg.evaluate("window.__ytCalls")
+        pg.close(); c2.close()
+        return out, e2
+
+    cfg = json.loads(raw)
+    want_ids = [u.split("v=")[1] for u in cfg["music"]["urls"]]
+    probs, firsts, errs = [], set(), []
+    if cfg["music"].get("url") or len(want_ids) != 4:
+        probs.append(f"music config: url={cfg['music'].get('url')!r}, {len(want_ids)} urls")
+    for seed in [3, 11, 29, 47, 101, 233]:
+        r, e2 = run_cfg(seed, [])
+        errs += e2
+        f = r["first"]
+        news = [c for c in r["calls"] if c["m"] == "new"]
+        if f.get("lists") != 4 or f.get("list"):
+            probs.append(f"seed {seed}: expected 4 single videos, no list: {f}")
+        if len(news) != 1 or news[0]["a"][1] not in want_ids or news[0]["a"][0]:
+            probs.append(f"seed {seed}: player created with {news}")
+        else:
+            firsts.add(news[0]["a"][1])
+        if any(c["m"] in ("setShuffle", "playVideoAt", "nextVideo") for c in r["calls"]):
+            probs.append(f"seed {seed}: list code ran on a single video: {[c['m'] for c in r['calls']]}")
+        if not any(c["m"] == "setLoop" and c["a"] == [False] for c in r["calls"]):
+            probs.append(f"seed {seed}: a single video among several must not loop by itself")
+    if len(firsts) < 2:
+        probs.append(f"the same video was picked on every load: {firsts}")
+    report("v6-music-four-videos-random", probs + errs, f"first videos {sorted(firsts)}")
+    for label, acts in [("v6-music-video-end-handover", ["end"]), ("v6-music-video-error-handover", ["error"]),
+                        ("v6-music-three-handovers", ["end", "error", "end"])]:
+        r, errs = run_cfg(17 + len(acts), acts)
+        vids = [c["a"][1] for c in r["calls"] if c["m"] == "new"]
+        probs = []
+        if len(vids) != len(acts) + 1:
+            probs.append(f"expected {len(acts) + 1} players, saw videos {vids}")
+        for a, b in zip(vids, vids[1:]):
+            if a == b:
+                probs.append(f"the next video repeated the one that just ended/failed: {vids}")
+        if any(v not in want_ids for v in vids):
+            probs.append(f"unknown video {vids}")
+        if r["after"].get("switches") != len(acts):
+            probs.append(f"switches={r['after'].get('switches')}")
+        report(label, probs + errs, " > ".join(vids))
     ctx.close()
     return fails
 
