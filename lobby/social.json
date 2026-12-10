@@ -7,11 +7,70 @@
   "headline": "Follow along *on Instagram.*",
   "scanLine": "Scan to follow us on Instagram",
   "postsHeadline": "From our *Instagram.*",
-  "photo": "pet-park.jpg",
-  "focus": "24% 50%",
+  "photo": "pet-park-gate.jpg",
+  "focus": "60% 45%",
   "also": [
-    { "platform": "facebook", "label": "The Jade Residences", "profileUrl": "https://www.facebook.com/p/The-Jade-Residences-61556919368612/", "qr": "qr/facebook.svg" },
-    { "platform": "tiktok", "handle": "@thejadeapartments", "profileUrl": "https://www.tiktok.com/@thejadeapartments", "qr": "qr/tiktok.svg" }
+    {
+      "platform": "facebook",
+      "label": "The Jade Residences",
+      "profileUrl": "https://www.facebook.com/p/The-Jade-Residences-61556919368612/",
+      "qr": "qr/facebook.svg"
+    },
+    {
+      "platform": "tiktok",
+      "handle": "@thejadeapartments",
+      "profileUrl": "https://www.tiktok.com/@thejadeapartments",
+      "qr": "qr/tiktok.svg"
+    }
   ],
-  "posts": []
+  "posts": [
+    {
+      "image": "social/ig-01.jpg",
+      "caption": "Live where every day feels like a getaway."
+    },
+    {
+      "image": "social/ig-02.jpg",
+      "caption": "Turn downtime into your favorite part of the day with resort-style amenities at The Jade Apartments."
+    },
+    {
+      "image": "social/ig-03.jpg",
+      "caption": "Inside The Jade Apartments, resort-style comfort meets everyday living."
+    },
+    {
+      "image": "social/ig-04.jpg",
+      "caption": "Wake up lighter at The Jade Apartments."
+    },
+    {
+      "image": "social/ig-05.jpg",
+      "caption": "Luxury living feels within reach."
+    },
+    {
+      "image": "social/ig-06.jpg",
+      "caption": "Pet-friendly living doesn't have to be complicated."
+    },
+    {
+      "image": "social/ig-07.jpg",
+      "caption": "A busy routine just got easier with everyday apartment features designed to simplify your life."
+    },
+    {
+      "image": "social/ig-08.jpg",
+      "caption": ""
+    },
+    {
+      "image": "social/ig-09.jpg",
+      "caption": ""
+    },
+    {
+      "image": "social/ig-10.jpg",
+      "caption": "Simplify your everyday with The Jade's thoughtful features."
+    },
+    {
+      "image": "social/ig-11.jpg",
+      "caption": "Work, wellness, and downtime, all in one community designed for you to thrive."
+    },
+    {
+      "image": "social/ig-12.jpg",
+      "caption": ""
+    }
+  ]
 }

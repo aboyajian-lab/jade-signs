@@ -12,11 +12,40 @@ offer slide with and without its clip; social slide with 0, 1 and 3 fixture post
 holiday season on and off (before/after season.endsOn); audio-mode "Now playing" line
 (generated test tones, kept in memory, never shipped); room modes stay silent.
 
+v3 (2026-12-09) adds season.style. The round-2 cases above run with ?style=classic and must
+keep exactly the round-2 structure (no festive node anywhere). Then every slide runs in
+"festive" and "full" in lobby and conference mode, checking: the style's class and attribute;
+no seasonal node visible on the offer slide at any level; decorations (bulbs, bows, ornaments,
+wreath, drift, marks) never cover words, the wordmark, the clock, a QR code or the cast code;
+out of season nothing festive renders; the config default style applies; the animated-node count
+per level (motion running) stays under 120 with at most 40 flakes per slide; reduced motion
+stops the twinkle and hides the snow.
+
+v4 (2026-12-10) adds: the schedule slides (tonight, week, christmas, games) and "More at The
+Jade" in every style and with the season off (?season=off), every page of each paged slide with
+a check that the pages together hold exactly the expected showings, auto-hiding once nothing is
+ahead, the longest real titles, room mode, the Instagram phone (never more than 3 posts in the DOM,
+no digits that read as counts, the feed really steps), no "pizza" anywhere in config or rendered
+text, the word-free promo slide, and the music control flow against a stubbed YT.Player (random
+list, random start index, list-end and error rollover, nothing plays on the rest screen).
+
+v5 (2026-12-10) adds: the "Before The Jade" history slides and the "Then and now" pairs in every
+style, with the season off and in room mode, every page of each (one per visit, all different); a
+deny list on the history text (UNVERIFIED items from the history dossier: Clemens, 1982, a season
+count, "before or since", Christy's, Manny's, 1939) checked on screen and in lobby.json; no snow and
+no side garland over the prints; prints, captions and photos clear of the music tile, the clock and
+the share strip and of each other's words; no digits, years or money on the then/now slides; the
+three new reel scenes (optional storage lockers, phone-key entry, laundry "in most homes"); the
+enlarged Instagram phone (80 to 88% of the stage height in lobby mode, clear of the tile, clock and
+strip, legible captions); the sequence rules; and the prints' motion (transform/opacity only,
+frozen under reduced motion).
+
 Usage (from the repo root):
     python3 lobby/qa_lobby.py                     # all checks, server on :8101 started if needed
     python3 lobby/qa_lobby.py --base http://localhost:8101 --out /tmp/shots
     python3 lobby/qa_lobby.py --only bigscreen    # cases whose name contains this
     python3 lobby/qa_lobby.py --no-loop           # skip the un-held loop runs
+    python3 lobby/qa_lobby.py --only loop         # only the un-held loop runs
 """
 import argparse, io, json, os, socket, subprocess, sys, time
 
@@ -29,6 +58,7 @@ except ImportError:  # contrast check needs both
     np = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+CLASSIC_BULBS = 22   # round-2 string: bulbs on the three swags along the top edge
 ROOT = os.path.dirname(HERE)
 BEFORE = "2026-12-10T17:30"      # offer live, yoga tonight, TNF tonight, season on
 AFTER = "2026-12-16T10:00"       # offer ended (endsOn 2026-12-15, inclusive)
@@ -57,7 +87,124 @@ def video_ids():
     return ["video-" + v["id"] for v in (cfg.get("video") or {}).get("slides", [])]
 
 
+NEW = ["tonight", "week", "christmas", "games", "more"]
+
+
 def cases():
+    out = []
+    for c in classic_cases():
+        c["q"] += "&style=classic"
+        c["style"] = "classic"
+        out.append(c)
+    out += festive_cases()
+    out += v4_cases()
+    out += v5_cases()
+    return out
+
+
+V5_REEL = ["reel-storage", "reel-phone-key", "reel-laundry"]
+
+
+def v5_count(key, sub):
+    with open(os.path.join(HERE, "lobby.json")) as f:
+        return len((json.load(f).get(key) or {}).get(sub) or [])
+
+
+def v5_cases():
+    out = []
+    at = "2026-12-10T19:00"
+    nh, nt = v5_count("history", "slides"), v5_count("thennow", "pairs")
+    for st in ["classic", "festive", "full"]:
+        for mode in ["", "conference"]:
+            room = ("&room=" + mode + "&castdemo=1") if mode else ""
+            tag = (mode or "lobby") + "-" + st
+            for kind, n in [("history", nh), ("thennow", nt)]:
+                for pg in range(1, n + 1):
+                    out.append(dict(name=f"v5-{tag}-{kind}-{pg}", q=f"slide={kind}&page={pg}&mock=1&still=1&at={at}{room}&style={st}", expect=kind, season=True, style=st))
+                out.append(dict(name=f"v5-{tag}-{kind}-season-off", q=f"slide={kind}&page=1&mock=1&still=1&at={at}{room}&style={st}&season=off", expect=kind, season=False, style=st))
+            for sid in V5_REEL + ["social"]:
+                out.append(dict(name=f"v5-{tag}-{sid}", q=f"slide={sid}&mock=1&still=1&at={at}{room}&style={st}", expect=sid, season=True, style=st))
+    for mode in ["", "conference", "coworking", "leasing"]:
+        room = ("&room=" + mode + "&castdemo=1") if mode else ""
+        for kind in ["history", "thennow"]:
+            out.append(dict(name=f"v5-{mode or 'lobby'}-{kind}-jan", q=f"slide={kind}&page=2&mock=1&still=1&at=2027-02-01T12:00{room}", expect=kind, season=False))
+        for pos in [0, 4]:
+            out.append(dict(name=f"v5-{mode or 'lobby'}-social-pos{pos}", q=f"slide=social&mock=1&still=1&igpos={pos}&at={at}{room}", expect="social"))
+    return out
+
+
+def v4_cases():
+    out = []
+    at = "2026-12-10T19:00"
+    for st in ["classic", "festive", "full"]:
+        for mode in ["", "conference"]:
+            room = ("&room=" + mode + "&castdemo=1") if mode else ""
+            tag = (mode or "lobby") + "-" + st
+            for sid in NEW + ["social", "video-promo", "video-pool", "reel-pet-park", "reel-ping-pong", "reel-hot-tub"]:
+                out.append(dict(name=f"v4-{tag}-{sid}", q=f"slide={sid}&mock=1&still=1&at={at}{room}&style={st}", expect=sid,
+                                video=("playing" if sid.startswith("video-") else None), season=True, style=st))
+            # the season off on a date with events (QA switch), every new kind
+            for sid in NEW + ["social"]:
+                out.append(dict(name=f"v4-{tag}-{sid}-season-off", q=f"slide={sid}&mock=1&still=1&at={at}{room}&style={st}&season=off", expect=sid, season=False, style=st))
+    for mode in ["", "conference"]:
+        room = ("&room=" + mode + "&castdemo=1") if mode else ""
+        tag = mode or "lobby"
+        # tonight with two still ahead, and the 3-film Christmas Day
+        for t in ["2026-12-11T18:00", "2026-12-25T12:00", "2026-12-26T18:00", "2026-12-24T15:00", "2026-12-30T12:00"]:
+            out.append(dict(name=f"v4-{tag}-tonight-{t[5:13]}", q=f"slide=tonight&mock=1&still=1&at={t}{room}", expect="tonight", season=True, style=default_style()))
+        # longest titles through the week and lists
+        for t in ["2026-12-24T09:00", "2026-12-26T09:00", "2026-12-28T09:00"]:
+            for sid in ["week", "games", "christmas"]:
+                if sid == "christmas" and t >= "2026-12-27":
+                    continue
+                out.append(dict(name=f"v4-{tag}-{sid}-{t[5:10]}", q=f"slide={sid}&mock=1&still=1&at={t}{room}", expect=sid, season=True, style=default_style()))
+        # auto-hide: nothing ahead
+        for sid, t in [("tonight", "2026-12-15T10:00"), ("tonight", "2026-12-10T23:30"), ("christmas", "2026-12-27T09:00"), ("week", "2027-01-01T12:00"),
+                       ("games", "2027-01-01T12:00"), ("tonight", "2027-01-01T12:00")]:
+            out.append(dict(name=f"v4-{tag}-{sid}-hidden-{t[:10]}", q=f"slide={sid}&mock=1&still=1&at={t}{room}", expect_not=sid))
+        out.append(dict(name=f"v4-{tag}-more-2", q=f"slide=more&mock=1&still=1&page=2&at={at}{room}", expect="more", season=True, style=default_style()))
+        for v in video_ids():
+            out.append(dict(name=f"v4-{tag}-{v}-default", q=f"slide={v}&mock=1&still=1&at={at}{room}", expect=v, video="playing", season=True, style=default_style()))
+    # Instagram scroll positions, and the empty-posts fallback card (fixture)
+    for pos in [0, 4, 9]:
+        out.append(dict(name=f"v4-lobby-social-pos{pos}", q=f"slide=social&mock=1&still=1&igpos={pos}&at={at}", expect="social", season=True, style=default_style()))
+    out.append(dict(name="v4-lobby-social-season-off-feb", q="slide=social&mock=1&still=1&at=2027-02-01T12:00", expect="social", season=False))
+    out.append(dict(name="v4-lobby-more-season-off-feb", q="slide=more&mock=1&still=1&at=2027-02-01T12:00", expect="more", season=False))
+    return out
+
+
+def festive_cases():
+    out = []
+    singles = ["offer", "bigscreen", "community", "weather", "visit", "greeting", "social"]
+    for st in ["festive", "full"]:
+        for mode in ["", "conference"]:
+            room = ("&room=" + mode + "&castdemo=1") if mode else ""
+            tag = (mode or "lobby") + "-" + st
+            for sid in reel_ids() + video_ids() + singles:
+                out.append(dict(name=f"{tag}-{sid}", q=f"slide={sid}&mock=1&still=1&at={BEFORE}{room}&style={st}", expect=sid,
+                                video=("playing" if sid == "offer" or sid.startswith("video-") else None), season=True, style=st))
+            out.append(dict(name=f"{tag}-greeting-newyear", q=f"slide=greeting&mock=1&still=1&at=2026-12-28T19:00{room}&style={st}", expect="greeting", season=True, style=st, newyear=True))
+            out.append(dict(name=f"{tag}-community-12-17", q=f"slide=community&mock=1&still=1&at=2026-12-17T09:00{room}&style={st}", expect="community", season=True, style=st))
+            out.append(dict(name=f"{tag}-greeting-12-20", q=f"slide=greeting&mock=1&still=1&at=2026-12-20T12:00{room}&style={st}", expect="greeting", season=True, style=st))
+            out.append(dict(name=f"{tag}-season-off", q=f"slide=reel-pool&mock=1&still=1&at={SEASON_OFF}{room}&style={st}", expect="reel-pool", season=False, style=st))
+            out.append(dict(name=f"{tag}-offer-after-end", q=f"slide=offer&mock=1&still=1&at={AFTER}{room}&style={st}", expect_not="offer", style=st))
+        for sid in ["social"]:
+            for n in [1, 3]:
+                out.append(dict(name=f"lobby-{st}-social-{n}posts", q=f"slide=social&mock=1&still=1&social={n}&at={BEFORE}&style={st}", expect="social", season=True, style=st))
+        out.append(dict(name=f"lobby-{st}-audio-reel-pool", q=f"slide=reel-pool&mock=1&still=1&audiotest=1&at={BEFORE}&style={st}", expect="reel-pool", audio=True, season=True, style=st))
+        for at in ["2026-12-18T09:00", "2026-12-24T09:00"]:
+            out.append(dict(name=f"lobby-{st}-bigscreen-{at[5:10]}", q=f"slide=bigscreen&mock=1&still=1&at={at}&style={st}", expect="bigscreen", season=True, style=st))
+    # the config default (no ?style=) is "festive"
+    out.append(dict(name="lobby-default-style", q=f"slide=reel-pool&mock=1&still=1&at={BEFORE}", expect="reel-pool", season=True, style=default_style()))
+    return out
+
+
+def default_style():
+    with open(os.path.join(HERE, "lobby.json")) as f:
+        return ((json.load(f).get("season") or {}).get("style")) or "classic"
+
+
+def classic_cases():
     out = []
     singles = ["offer", "bigscreen", "community", "weather", "visit", "greeting", "social"]
     for mode in ["", "conference", "coworking", "leasing"]:
@@ -123,10 +270,10 @@ CHECK_JS = r"""
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
-    const isKB = (el.tagName === 'IMG' && el.closest('.photo')) || el.closest('.snow');
+    const isKB = (el.tagName === 'IMG' && el.closest('.photo')) || el.closest('.snow') || el.closest('#fest .garland') || el.closest('.feed .ig-post:not(.first)');
     if (!isKB && (r.left < S.left - 1 || r.top < S.top - 1 || r.right > S.right + 1 || r.bottom > S.bottom + 1))
       problems.push('escapes stage: ' + name(el) + ' ' + JSON.stringify([r.left, r.top, r.right, r.bottom].map(Math.round)));
-    if (el.tagName === 'IMG' && !(el.complete && el.naturalWidth > 0)) problems.push('image failed: ' + el.src);
+    if (el.tagName === 'IMG' && !el.closest('.feed .ig-post:not(.first)') && !(el.complete && el.naturalWidth > 0)) problems.push('image failed: ' + el.src);
     const ownText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     if (!ownText) continue;
     const cs = getComputedStyle(el);
@@ -137,7 +284,7 @@ CHECK_JS = r"""
     if (block && el.clientWidth > 0 && (el.scrollWidth > el.clientWidth + 1 || (clipsY ? overY > 1 : overY > fsz * 0.5)))
       problems.push('clipped text: ' + name(el) + ` scroll ${el.scrollWidth}x${el.scrollHeight} > client ${el.clientWidth}x${el.clientHeight}`);
     // clipped by an ancestor with overflow hidden
-    for (let a = el.parentElement; a && a !== stage; a = a.parentElement) {
+    for (let a = el.parentElement; a && a !== stage && !el.closest('.feed .ig-post:not(.first)'); a = a.parentElement) {
       const acs = getComputedStyle(a);
       if (acs.overflow === 'visible' && acs.overflowX === 'visible' && acs.overflowY === 'visible') continue;
       const ar = a.getBoundingClientRect();
@@ -161,9 +308,53 @@ CHECK_JS = r"""
            video: document.body.getAttribute('data-video'), videos: document.querySelectorAll('#slides video').length,
            liveVideo: !!document.querySelector('#slides video.clip.live'),
            season: document.body.getAttribute('data-season'),
-           lights: (() => { const l = document.getElementById('lights'); return !!l && getComputedStyle(l).display !== 'none' && l.children.length > 0; })() };
+           lights: (() => { const l = document.getElementById('lights'); return !!l && getComputedStyle(l).display !== 'none' && l.children.length > 0; })(),
+           ...festInfo(vis, S) };
 }
 """
+
+FEST_JS = r"""
+function festInfo(vis, S) {
+  const b = document.body, fest = document.getElementById('fest');
+  const seasonalSel = '#fest, .snow, .holly, .wreath, .sparkles, .photo-veil, .mark, .ev-count, .count, .g-kick, #lights';
+  const visibleSeasonal = [...document.querySelectorAll(seasonalSel)].filter(e => {
+    if (e.id === 'lights') return vis(e) && e.children.length > 0;
+    return vis(e) && e.getBoundingClientRect().width > 0;
+  }).map(e => e.id ? '#' + e.id : String(e.className.baseVal !== undefined ? e.className.baseVal : e.className));
+  const tile = document.getElementById('music-tile'), tcs = getComputedStyle(tile);
+  // things decorations must never cover
+  const guard = [];
+  const walker = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim() || !n.parentElement || n.parentElement.closest('#fest')) continue;
+    if (!vis(n.parentElement)) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) guard.push({ r, what: 'text "' + n.textContent.trim().slice(0, 30) + '"' });
+  }
+  for (const sel of ['#chrome .wordmark', '.qr', '#cast-code']) for (const e of document.querySelectorAll(sel)) if (vis(e)) guard.push({ r: e.getBoundingClientRect(), what: sel });
+  const hits = [...document.querySelectorAll('#fest .hit, #slides .hit')].filter(e => vis(e));
+  const covers = [];
+  const strip = document.getElementById('cast-strip'), sr = strip.hidden ? null : strip.getBoundingClientRect();
+  for (const hEl of hits) {
+    const r = hEl.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    const nm = String(hEl.getAttribute('class'));
+    for (const g of guard) {
+      const t = g.r;
+      if (r.left < t.right - 2 && r.right > t.left + 2 && r.top < t.bottom - 2 && r.bottom > t.top + 2) covers.push(nm + ' covers ' + g.what);
+    }
+    if (sr && hEl.closest('#slides') && r.bottom > sr.top + 1 && r.top < sr.bottom) covers.push(nm + ' runs under the share strip');
+  }
+  const flakes = [...document.querySelectorAll('#slides .slide')].map(sl => sl.querySelectorAll('.snow i').length);
+  return { fest: b.classList.contains('fest'), festFull: b.classList.contains('fest-full'), styleAttr: b.getAttribute('data-season-style'),
+           festEl: !!fest, festOpacity: fest ? +getComputedStyle(fest).opacity : null, festNodes: fest ? fest.querySelectorAll('*').length : 0,
+           visibleSeasonal, covers: [...new Set(covers)].slice(0, 12), flakes,
+           classicBulbs: document.querySelectorAll('#lights g.bulb').length,
+           festiveAny: document.querySelectorAll('#fest, .holly, .fsnow, .fest-greet, .row.holiday, .ev-count').length,
+           tileStripe: tcs.borderImageSource !== 'none' };
+}
+"""
+CHECK_JS = "() => {\n" + FEST_JS + "\n  return (" + CHECK_JS.strip() + ")();\n}"
+
 
 
 def lum(rgb):
@@ -228,7 +419,8 @@ def run(base, outdir, only, do_loop):
             errs = []
             page.on("console", lambda m, errs=errs: errs.append("console " + m.type + ": " + m.text) if m.type == "error" else None)
             page.on("pageerror", lambda e, errs=errs: errs.append("pageerror: " + str(e)))
-            page.on("requestfailed", lambda r, errs=errs: errs.append("request failed: " + r.url))
+            # a clip whose request is cancelled because the slide fell back to its poster (or moved on) is not an error
+            page.on("requestfailed", lambda r, errs=errs: None if (r.url.endswith(".mp4") and "ABORTED" in (r.failure or "")) else errs.append("request failed: " + r.url + " " + str(r.failure)))
             page.goto(base + "/lobby.html?" + c["q"], wait_until="load")
             try:
                 if c.get("rest"):
@@ -272,10 +464,37 @@ def run(base, outdir, only, do_loop):
                 probs.append(f'{res["videos"]} <video> elements in the slides (max 1)')
             if c.get("novideo") and res["videos"]:
                 probs.append("video.enabled off but a <video> is in the slide")
-            if c.get("season") is True and not (res["season"] and res["lights"]):
-                probs.append("season should be on (lights in the chrome)")
-            if c.get("season") is False and (res["season"] or res["lights"]):
-                probs.append("season should be off after season.endsOn")
+            st = c.get("style")
+            fest_style = st in ("festive", "full")
+            if c.get("season") is True and not (res["season"] and (res["lights"] if not fest_style else res["festEl"])):
+                probs.append("season should be on (lights / garland in the chrome)")
+            if c.get("season") is False and (res["season"] or res["lights"] or res["festiveAny"]):
+                probs.append("season should be off after season.endsOn (no seasonal node)")
+            if st == "classic":
+                if res["fest"] or res["festFull"] or res["styleAttr"] or res["festiveAny"]:
+                    probs.append(f'classic must add no festive node/class (fest={res["fest"]}, nodes={res["festiveAny"]})')
+                if res["season"] and res["classicBulbs"] != CLASSIC_BULBS:
+                    probs.append(f'classic lights changed: {res["classicBulbs"]} bulbs, expected {CLASSIC_BULBS}')
+                if res["tileStripe"]:
+                    probs.append("classic: music tile has a festive border")
+            if fest_style and res["season"]:
+                if not res["fest"] or res["styleAttr"] != st or res["festFull"] != (st == "full"):
+                    probs.append(f'style {st} not applied (fest={res["fest"]}, full={res["festFull"]}, attr={res["styleAttr"]})')
+                if res["festNodes"] < 5:
+                    probs.append("festive decoration layer is empty")
+            if res["slide"] == "offer":
+                if res["visibleSeasonal"]:
+                    probs.append("offer slide shows seasonal decoration: " + ", ".join(sorted(set(res["visibleSeasonal"])))[:200])
+                if res["tileStripe"]:
+                    probs.append("offer slide: music tile still festive")
+            for cv in res["covers"]:
+                probs.append("decoration " + cv)
+            if any(n > 40 for n in res["flakes"]):
+                probs.append(f'more than 40 snowflakes in a slide: {res["flakes"]}')
+            if c.get("newyear") and fest_style:
+                txt = " ".join(t["text"] for t in res["texts"])
+                if "2027" not in txt:
+                    probs.append("new-year greeting not shown in the Dec 26 window")
             if c.get("audio"):
                 if res["tile"]:
                     probs.append("YouTube tile shown in audio mode")
@@ -285,6 +504,8 @@ def run(base, outdir, only, do_loop):
                     probs.append(f'audio mode: expected one <audio>, found {res["audioEls"]}')
             if c.get("audio_silent") and (res["audioEls"] or res["np"] or res["tile"]):
                 probs.append("room mode must be silent (audio element / now-playing shown)")
+            probs += v4_case_problems(page, c, res)
+            probs += v5_case_problems(page, c, res)
             shot = os.path.join(outdir, c["name"] + ".png")
             page.screenshot(path=shot)
             if c.get("video") and np is not None:
@@ -299,12 +520,19 @@ def run(base, outdir, only, do_loop):
                 failures.append(c["name"])
             page.close()
 
-        if do_loop and not only:
+        if not only or "motion" in only:
+            failures += motion_checks(browser, base, outdir)
+        if not only or "v4" in only:
+            failures += v4_suite(browser, base, outdir)
+        if not only or "v5" in only:
+            failures += v5_suite(browser, base, outdir)
+
+        if do_loop and (not only or only == "loop"):   # --only loop: just the un-held loop runs
             for label, q, secs, need in [
-                ("loop-fast", f"mock=1&at={BEFORE}&dwell=3", 105, None),
+                ("loop-fast", f"mock=1&at={BEFORE}&dwell=3", 150, None),
                 ("loop-real", f"mock=1&at={BEFORE}", 125, None),
                 ("loop-leasing", f"mock=1&at={BEFORE}&room=leasing&castdemo=1&dwell=3", 70, None),
-                ("loop-season-off", f"mock=1&at={SEASON_OFF}&dwell=3", 60, None),
+                ("loop-season-off", f"mock=1&at={SEASON_OFF}&dwell=3", 80, None),   # v5: two more slides per loop
                 ("loop-audio", f"mock=1&audiotest=1&at={BEFORE}&dwell=3", 40, None),
             ]:
                 page = ctx.new_page()
@@ -326,17 +554,29 @@ def run(base, outdir, only, do_loop):
                     if nvid > 1:
                         errs.append(f"{nvid} <video> elements in the slides")
                     page.wait_for_timeout(500)
-                kinds = {"reel", "offer", "bigscreen", "community", "weather", "visit", "video", "greeting", "social"}
+                # owner, 2026-12-10: thennow is out of every loop and bigscreen is out of the lobby loop (trimmed)
+                kinds = {"reel", "offer", "community", "weather", "visit", "video", "greeting", "social",
+                         "tonight", "week", "christmas", "games", "more", "history"}
                 if "leasing" in label:
-                    kinds = {"reel", "offer", "visit", "weather", "video", "greeting", "social"}
+                    kinds = {"reel", "offer", "visit", "weather", "video", "greeting", "social", "more", "tonight", "history"}
                 if label == "loop-real":
-                    kinds = {"greeting", "reel", "bigscreen", "video", "offer"}  # 125 s at real dwell covers the first 8 steps
+                    kinds = {"greeting", "reel", "tonight", "week", "video"}  # 125 s at real dwell covers the first 8 steps
                 if label == "loop-season-off":
-                    kinds = {"reel", "video", "social", "weather", "visit"}   # no offer, no events, no greeting in January
+                    kinds = {"reel", "video", "social", "weather", "visit", "more", "history"}   # no offer, no events, no greeting in January
                     if "greeting" in seen:
                         errs.append("greeting shown after season.endsOn")
                 if label == "loop-audio":
-                    kinds = {"reel", "greeting", "bigscreen", "video"}
+                    kinds = {"reel", "greeting", "tonight", "week", "video"}
+                if label != "loop-season-off" and label != "loop-audio":
+                    # no two event slides back to back in the loop
+                    ev = {"tonight", "week", "christmas", "games", "bigscreen", "community"}
+                    for a, b in zip(order, order[1:]):
+                        if a in ev and b in ev:
+                            errs.append(f"two event slides back to back: {a} > {b}")
+                        if {a, b} == {"history", "thennow"}:
+                            errs.append(f"history and then/now back to back: {a} > {b}")
+                if label == "loop-audio":
+                    # (v5 fix: this check sat in the branch above, so it ran on every loop but the audio one)
                     st = page.evaluate("[document.querySelectorAll('audio').length, document.getElementById('np-line').hidden, window.__lobbyMusic && window.__lobbyMusic()]")
                     if st[0] != 1 or st[1]:
                         errs.append(f"audio mode not playing after the loop: {st}")
@@ -354,10 +594,585 @@ def run(base, outdir, only, do_loop):
     return 1 if failures else 0
 
 
+ANIM_JS = r"""
+() => {
+  const run = document.getAnimations().filter(a => a.playState === 'running');
+  const targets = new Set(run.map(a => a.effect && a.effect.target).filter(Boolean));
+  const snow = [...targets].filter(t => t.closest && t.closest('.snow')).length;
+  const glow = [...targets].filter(t => t.classList && t.classList.contains('glow')).length;
+  const snowShown = [...document.querySelectorAll('.snow')].some(s => getComputedStyle(s).display !== 'none');
+  return { total: targets.size, snow, glow, snowShown, slides: document.querySelectorAll('#slides .slide').length };
+}
+"""
+
+
+def motion_checks(browser, base, outdir):
+    """Motion running (no ?still): count animated nodes per style; reduced motion freezes it."""
+    fails = []
+    for reduced in [False, True]:
+        ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1,
+                                  reduced_motion="reduce" if reduced else "no-preference")
+        for st in ["classic", "festive", "full"]:
+            for sid in ["greeting", "reel-pool", "bigscreen"]:
+                page = ctx.new_page()
+                page.goto(base + f"/lobby.html?slide={sid}&mock=1&at={BEFORE}&style={st}", wait_until="load")
+                page.wait_for_function("!!document.body.getAttribute('data-slide')", timeout=15000)
+                page.wait_for_timeout(2500)
+                a = page.evaluate(ANIM_JS)
+                probs = []
+                if not reduced:
+                    # a held slide has one slide in the DOM; a cross-fade briefly holds two, so the
+                    # worst case adds one more slide's snow (and its photo drift)
+                    worst = a["total"] + a["snow"] + 1
+                    if worst > 120:
+                        probs.append(f"animated nodes {a['total']} (+{a['snow'] + 1} in a cross-fade) over 120")
+                    if a["snow"] > 40:
+                        probs.append(f"{a['snow']} flakes animating in one slide")
+                    if st != "classic" and a["glow"] == 0:
+                        probs.append("no bulb twinkle running")
+                    if sid == "reel-pool" and st == "full":
+                        page.screenshot(path=os.path.join(outdir, f"motion-{st}-{sid}.png"))
+                else:
+                    if a["glow"] or a["snow"] or a["snowShown"]:
+                        probs.append(f"reduced motion: twinkle {a['glow']}, snow animating {a['snow']}, snow shown {a['snowShown']}")
+                label = f"motion-{'reduced-' if reduced else ''}{st}-{sid}"
+                print(f'{"PASS" if not probs else "FAIL"}  {label:<34} animated={a["total"]} glow={a["glow"]} snow={a["snow"]}')
+                for pr in probs:
+                    print("      - " + pr)
+                if probs:
+                    fails.append(label)
+                page.close()
+        ctx.close()
+    return fails
+
+
+# ---------------------------------------------------------------------------- v4 (2026-12-10)
+
+V4_JS = r"""
+() => {
+  const txt = [...document.querySelectorAll('#stage *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+    .map(e => e.textContent.trim()).join(' | ');
+  const phone = document.querySelector('#slides .slide.on .phone') || document.querySelector('#slides .phone');
+  const slide = document.querySelector('#slides .slide.on') || document.querySelector('#slides .slide:last-child');
+  const caps = slide ? [...slide.querySelectorAll('.cap, .cap-label, .cap-line')] : [];
+  const emptyBoxes = slide ? [...slide.querySelectorAll('.cap-label-t, .cap-line, .h-display, .t-title, .drow-title, .wrow-title, .more-t, .ig-handle')]
+    .filter(e => !e.textContent.trim()).map(e => e.className) : [];
+  const first = phone ? phone.querySelector('.ig-post.first') : null, scr = phone ? phone.querySelector('.phone-screen') : null;
+  let firstFits = true;
+  if (first && scr) { const a = first.getBoundingClientRect(), b = scr.getBoundingClientRect(); firstFits = a.top >= b.top - 1 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top + 704 <= b.bottom + 160; }
+  return { text: txt, posts: document.querySelectorAll('.feed .ig-post').length, phoneText: phone ? phone.textContent : '',
+           caps: caps.length, emptyBoxes, firstFits, pager: (slide && slide.querySelector('.pager-t')) ? slide.querySelector('.pager-t').textContent : '',
+           bare: slide ? slide.classList.contains('bare') : false, chromeHidden: document.body.classList.contains('bare-slide'),
+           seasonAttr: document.body.getAttribute('data-season') };
+}
+"""
+
+
+def v4_case_problems(page, c, res):
+    probs = []
+    if not c["name"].startswith("v4-") and res.get("slide") not in ("social",) + tuple(NEW):
+        pass
+    v = page.evaluate(V4_JS)
+    if "pizza" in v["text"].lower():
+        probs.append('the word "pizza" is on screen')
+    # (the offer slide carries the website's offer wording verbatim and is exempt)
+    if res.get("slide") != "offer" and " free" in (" " + v["text"].lower().replace("free twilight yoga", "")):
+        probs.append('"free" on screen outside an event title')
+    if res.get("slide") == "social":
+        if v["posts"] > 3:
+            probs.append(f'{v["posts"]} posts in the DOM (max 3)')
+        import re
+        if re.search(r"\d", v["phoneText"]):
+            probs.append("digits on the phone (counts/dates are banned): " + v["phoneText"][:80])
+        if not v["firstFits"]:
+            probs.append("the top post does not sit inside the phone screen")
+    if res.get("slide") == "video-promo":
+        if v["caps"] or not v["bare"]:
+            probs.append(f'promo slide carries page text boxes (caps={v["caps"]}, bare={v["bare"]})')
+        if not v["chromeHidden"]:
+            probs.append("promo slide: wordmark/clock should step aside")
+    elif v["chromeHidden"]:
+        probs.append("wordmark/clock hidden on a slide that has words")
+    if v["emptyBoxes"]:
+        probs.append("empty text boxes: " + ", ".join(v["emptyBoxes"][:5]))
+    return probs
+
+
+def load_events():
+    with open(os.path.join(HERE, "events.json")) as f:
+        return json.load(f)["events"]
+
+
+def upcoming(evs, at, kinds):
+    out = []
+    for e in evs:
+        if e["kind"] not in kinds:
+            continue
+        end = e.get("end") or e["start"]
+        if end > at:
+            out.append(e)
+    return sorted(out, key=lambda e: e["start"])
+
+
+def expected(kind, at):
+    evs = load_events()
+    if kind == "games":
+        return [e["title"] for e in upcoming(evs, at, ["sports"])]
+    if kind == "christmas":
+        return [e["title"] for e in upcoming(evs, at, ["movie"]) if "christmas" in (e.get("series") or "").lower()]
+    if kind == "week":
+        import datetime
+        d0 = datetime.date.fromisoformat(at[:10])
+        end = (d0 + datetime.timedelta(days=6)).isoformat()
+        return [e["title"] for e in upcoming(evs, at, ["movie", "sports"]) if e["start"][:10] <= end]
+    return []
+
+
+TITLES_JS = r"""
+() => [...document.querySelectorAll('#slides .slide .wrow-title, #slides .slide .drow-title')].map(e => e.textContent.trim())
+"""
+
+
+def open_page(ctx, url, errs):
+    page = ctx.new_page()
+    page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+    page.goto(url, wait_until="load")
+    page.wait_for_function("!!document.body.getAttribute('data-slide')", timeout=15000)
+    page.wait_for_timeout(400)
+    return page
+
+
+def v4_suite(browser, base, outdir):
+    fails = []
+    ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+
+    def report(label, probs, info=""):
+        print(f'{"PASS" if not probs else "FAIL"}  {label:<34} {info}')
+        for pr in probs[:12]:
+            print("      - " + pr)
+        if probs:
+            fails.append(label)
+
+    # 1. config: no pizza anywhere, the offer untouched, the package-room entry flagged
+    probs = []
+    for fn in ["lobby.json", "social.json", "events.json"]:
+        with open(os.path.join(HERE, fn)) as f:
+            if "pizza" in f.read().lower():
+                probs.append(f'"pizza" in {fn}')
+    with open(os.path.join(HERE, "lobby.json")) as f:
+        cfg = json.load(f)
+    off = cfg["offer"]
+    if off["headline"] != "No rent *until* 2027." or off["endsOn"] != "2026-12-15":
+        probs.append("offer wording or dates changed")
+    pk = [r for r in cfg["reel"] if "package" in r["id"]]
+    if pk and not all(r.get("_confirm") for r in pk):
+        probs.append("package-room reel entry is not flagged _confirm")
+    if cfg["season"].get("style") != "festive":
+        probs.append("season.style should stay festive")
+    vids = cfg["video"]["slides"]
+    if [v["id"] for v in vids] != ["pool", "courtyard-play", "clubhouse", "promo"]:
+        probs.append("video slides list changed")
+    seq = cfg["sequence"]["lobby"]
+    ev = {"tonight", "week", "christmas", "games", "bigscreen", "community"}
+    for a, b in zip(seq + seq[:1], seq[1:] + seq[:1]):
+        if a in ev and b in ev:
+            probs.append(f"lobby sequence has {a} > {b}")
+    if seq.count("video") != 2:
+        probs.append("lobby sequence should hold two video slots")
+    report("v4-config", probs)
+
+    # 2. paged slides: every page, pages together hold exactly the expected showings, marker right
+    for mode in ["", "&room=conference&castdemo=1"]:
+        for kind, at in [("week", "2026-12-10T19:00"), ("week", "2026-12-17T19:00"), ("week", "2026-12-24T09:00"), ("week", "2026-12-28T09:00"),
+                         ("christmas", "2026-12-10T19:00"), ("christmas", "2026-12-19T12:00"), ("games", "2026-12-10T19:00"), ("games", "2026-12-24T09:00")]:
+            errs, seen, probs, n = [], [], [], None
+            p = 1
+            while True:
+                page = open_page(ctx, f"{base}/lobby.html?slide={kind}&mock=1&still=1&page={p}&at={at}{mode}", errs)
+                if mode:
+                    page.wait_for_timeout(300)
+                titles = page.evaluate(TITLES_JS)
+                pg = page.evaluate("(document.querySelector('#slides .pager-t')||{}).textContent || ''")
+                res = page.evaluate(CHECK_JS)
+                probs += [x for x in res["problems"]]
+                page.close()
+                m = pg.split(" of ")
+                n = int(m[1]) if len(m) == 2 else 1
+                if pg and int(m[0]) != p:
+                    probs.append(f"page {p} shows marker {pg}")
+                seen += titles
+                if p >= n or p > 12:
+                    break
+                p += 1
+            exp = expected(kind, at)
+            if seen != exp:
+                probs.append(f"pages hold {len(seen)} rows, expected {len(exp)}: missing {[t for t in exp if t not in seen][:4]}")
+            report(f"v4-pages-{kind}-{at[5:10]}{'-room' if mode else ''}", probs + errs, f"{n} page(s), {len(seen)} rows")
+
+    # 3. the phone: steps, recycles, never more than 3 posts, carries on next visit
+    errs = []
+    page = open_page(ctx, f"{base}/lobby.html?slide=social&mock=1&at=2026-12-10T19:00", errs)
+    samples, firsts = [], []
+    for i in range(30):
+        samples.append(page.evaluate("document.querySelectorAll('.feed .ig-post').length"))
+        firsts.append(page.evaluate("(() => { const f = document.querySelector('.feed .ig-post.first .ig-img img'); return f ? f.getAttribute('src') : ''; })()"))
+        page.wait_for_timeout(500)
+    anim = page.evaluate("document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.feed')).length")
+    page.close()
+    probs = []
+    if max(samples) > 3:
+        probs.append(f"up to {max(samples)} posts in the DOM")
+    distinct = [x for i, x in enumerate(firsts) if x and (i == 0 or x != firsts[i - 1])]
+    if len(distinct) < 3:
+        probs.append(f"the feed did not step through posts: {distinct}")
+    report("v4-instagram-scroll", probs + errs, f"posts seen at the top: {len(distinct)}; feed animations now {anim}")
+    # reduced motion: no stepping
+    rctx = browser.new_context(viewport={"width": 1920, "height": 1080}, reduced_motion="reduce")
+    errs = []
+    page = open_page(rctx, f"{base}/lobby.html?slide=social&mock=1&at=2026-12-10T19:00", errs)
+    a0 = page.evaluate("document.querySelector('.feed .ig-post.first .ig-img img').getAttribute('src')")
+    page.wait_for_timeout(6000)
+    a1 = page.evaluate("document.querySelector('.feed .ig-post.first .ig-img img').getAttribute('src')")
+    page.close(); rctx.close()
+    report("v4-instagram-reduced-motion", (["feed stepped under reduced motion"] if a0 != a1 else []) + errs)
+    # empty posts: the simple card (fixture social=0)
+    errs = []
+    page = open_page(ctx, f"{base}/lobby.html?slide=social&mock=1&still=1&social=0&at=2026-12-10T19:00", errs)
+    st = page.evaluate("[!!document.querySelector('.social.follow'), document.querySelectorAll('.phone').length]")
+    page.close()
+    report("v4-instagram-empty-fallback", ([] if st == [True, 0] else [f"no-posts fallback wrong: {st}"]) + errs)
+
+    # 4. music: stubbed YT.Player
+    def music_run(seed, at, actions):
+        c2 = browser.new_context(viewport={"width": 1920, "height": 1080})
+        c2.add_init_script(f"(() => {{ let s = {seed}; for (let i = 0; i < 12; i++) s = (s * 16807) % 2147483647; Math.random = () => {{ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }}; }})();")
+        pg = c2.new_page(); e2 = []
+        pg.on("pageerror", lambda e: e2.append(str(e)))
+        hold = "" if at.endswith("T23:30") else "&slide=reel-pool"     # a held slide counts as on-hours
+        pg.goto(f"{base}/lobby.html?mock=1&ytstub=1&still=1{hold}&at={at}", wait_until="load")
+        pg.wait_for_function("document.body.getAttribute('data-booted')==='1'", timeout=15000)
+        pg.wait_for_timeout(1800)
+        out = {"first": pg.evaluate("window.__lobbyMusic()"), "calls": None}
+        for act in actions:
+            pg.evaluate(f"window.__ytStub.{act}()")
+            pg.wait_for_timeout(3600)
+        out["after"] = pg.evaluate("window.__lobbyMusic()")
+        out["calls"] = pg.evaluate("window.__ytCalls")
+        pg.close(); c2.close()
+        return out, e2
+
+    probs, picked, errs = [], set(), []
+    for seed in [3, 11, 29, 47, 101]:
+        r, e2 = music_run(seed, "2026-12-10T12:00", [])
+        errs += e2
+        f = r["first"]
+        picked.add(f.get("listIndex"))
+        calls = r["calls"]
+        at_calls = [c for c in calls if c["m"] == "playVideoAt"]
+        if f.get("lists") != 3:
+            probs.append(f"seed {seed}: expected 3 lists, saw {f.get('lists')}")
+        if not any(c["m"] == "setShuffle" and c["a"] == [True] for c in calls):
+            probs.append(f"seed {seed}: shuffle never turned on")
+        if len(at_calls) != 1 or not (0 <= at_calls[0]["a"][0] < 12):
+            probs.append(f"seed {seed}: random start index wrong: {at_calls}")
+        if not any(c["m"] == "setOption" and c["a"][:1] == ["captions"] for c in calls):
+            probs.append(f"seed {seed}: captions not switched off")
+        if f.get("startIndex") is None or f.get("url", "").find("PLqaStub") < 0:
+            probs.append(f"seed {seed}: __lobbyMusic does not report the list: {f}")
+    if len(picked) < 2:
+        probs.append(f"the same list was picked on every load: {picked}")
+    starts = set()
+    for seed in [5, 977, 31337, 4242]:
+        r, e2 = music_run(seed, "2026-12-10T12:00", [])
+        starts.add(tuple(c["a"][0] for c in r["calls"] if c["m"] == "playVideoAt"))
+    if len(starts) < 2:
+        probs.append(f"start index never varies: {starts}")
+    report("v4-music-random-list-and-start", probs + errs, f"lists picked {sorted(picked)}; starts {sorted(starts)}")
+
+    r, errs = music_run(17, "2026-12-10T12:00", ["end"])
+    first, after = r["first"], r["after"]
+    probs = []
+    if after.get("switches") != 1 or after.get("listIndex") == first.get("listIndex"):
+        probs.append(f"list end did not hand over to another list: {first.get('listIndex')} -> {after.get('listIndex')} (switches {after.get('switches')})")
+    if not any(c["m"] == "destroy" for c in r["calls"]):
+        probs.append("old player not destroyed on hand-over")
+    report("v4-music-list-end-rollover", probs + errs, f"list {first.get('listIndex')} -> {after.get('listIndex')}")
+
+    r, errs = music_run(23, "2026-12-10T12:00", ["error", "error"])
+    first, after = r["first"], r["after"]
+    probs = []
+    if after.get("listIndex") == first.get("listIndex") or (after.get("switches") or 0) < 1:
+        probs.append(f"two errors did not move to another list: {first.get('listIndex')} -> {after.get('listIndex')}")
+    report("v4-music-error-rollover", probs + errs, f"list {first.get('listIndex')} -> {after.get('listIndex')}")
+
+    r, errs = music_run(31, "2026-12-10T23:30", [])
+    plays = [c for c in r["calls"] if c["m"] in ("playVideo", "playVideoAt")]
+    probs = []
+    if plays:
+        probs.append(f"music started while the rest screen was up: {plays}")
+    if not any(c["m"] == "pauseVideo" for c in r["calls"]):
+        probs.append("player not paused on the rest screen")
+    report("v4-music-rest-screen-silent", probs + errs)
+
+    ctx.close()
+    return fails
+
+
+
+# ---------------------------------------------------------------- v5 (2026-12-10)
+HISTORY_DENY = ["clemens", "1982", "27 seasons", "26 seasons", "twenty-seven", "twenty-six", "before or since", "christy", "manny",
+                "1939", "lounge chair", "lounge-chair", "60,000", "60,747", "attendance"]
+
+V5_JS = r"""
+() => {
+  const slide = document.querySelector('#slides .slide.on') || document.querySelector('#slides .slide:last-child');
+  if (!slide) return null;
+  const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+  const vis = e => { for (let x = e; x && x !== document.body; x = x.parentElement) { const cs = getComputedStyle(x); if (x.hidden || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; } return true; };
+  const get = sel => { const e = document.querySelector(sel); return e && vis(e) ? R(e) : null; };
+  const words = [];
+  const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim() || !vis(n.parentElement)) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) words.push({ l: r.left, t: r.top, r: r.right, b: r.bottom, s: n.textContent.trim().slice(0, 30), inPrint: !!n.parentElement.closest('.print, .tn-panel') });
+  }
+  const prints = [...slide.querySelectorAll('.print')].map(e => ({ box: R(e), img: e.querySelector('img'), src: (e.querySelector('img') || {}).src || '' }))
+    .map(p => ({ box: p.box, ok: !!(p.img && p.img.complete && p.img.naturalWidth > 0), src: p.src, nw: p.img ? p.img.naturalWidth : 0, dw: p.img ? p.img.getBoundingClientRect().width : 0 }));
+  const panels = [...slide.querySelectorAll('.tn-panel')].map(e => ({ box: R(e), ok: !![...e.querySelectorAll('img')].every(i => i.complete && i.naturalWidth > 0), tag: (e.querySelector('.tn-tag') || {}).textContent || '' }));
+  const fest = document.getElementById('fest');
+  const sideVisible = fest ? [...fest.querySelectorAll('.f-side, .f-drift, .fside')].filter(e => +getComputedStyle(e).opacity > 0.01).length : 0;
+  const phone = slide.querySelector('.phone');
+  const cap = slide.querySelector('.ig-post.first .ig-cap');
+  return {
+    cls: slide.className, text: slide.innerText, words,
+    prints, panels, snow: slide.querySelectorAll('.snow i').length, sideVisible,
+    tile: get('#music-tile'), clock: get('#chrome .clock'), wordmark: get('#chrome .wordmark'), strip: get('#cast-strip'),
+    np: get('#np-line'), phone: phone ? R(phone) : null, capFs: cap ? parseFloat(getComputedStyle(cap).fontSize) * (phone ? phone.getBoundingClientRect().width / phone.offsetWidth : 1) : 0,
+    handleFs: (() => { const e = slide.querySelector('.ig-post.first .ig-handle'); return e && phone ? parseFloat(getComputedStyle(e).fontSize) * phone.getBoundingClientRect().width / phone.offsetWidth : 0; })(),
+    cap: (() => { const e = slide.querySelector('.cap'); return e ? R(e) : null; })(),
+    label: (() => { const e = slide.querySelector('.cap-label'); return e ? e.textContent : ''; })(),
+    line: (() => { const e = slide.querySelector('.cap-line'); return e ? e.textContent : ''; })(),
+    anims: document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.print'))
+      .map(a => { const k = a.effect.getKeyframes(); return [...new Set(k.flatMap(f => Object.keys(f).filter(x => !['offset', 'easing', 'composite', 'computedOffset'].includes(x))))]; })
+  };
+}
+"""
+
+
+def _hit(a, b, pad=0):
+    return a and b and a["l"] < b["r"] - 1 + pad and a["r"] > b["l"] + 1 - pad and a["t"] < b["b"] - 1 + pad and a["b"] > b["t"] + 1 - pad
+
+
+def v5_case_problems(page, c, res):
+    slide = res.get("slide") or ""
+    if slide not in ("history", "thennow", "social") + tuple(V5_REEL):
+        return []
+    v = page.evaluate(V5_JS)
+    if not v:
+        return ["v5: no slide to inspect"]
+    probs = []
+    low = v["text"].lower()
+    blockers = [("music tile", v["tile"]), ("clock", v["clock"]), ("wordmark", v["wordmark"]), ("share strip", v["strip"]), ("now-playing line", v["np"])]
+    if slide == "history":
+        for d in HISTORY_DENY:
+            if d in low:
+                probs.append(f'history text carries the denied "{d}"')
+        if not v["prints"]:
+            probs.append("history slide has no prints")
+        for p in v["prints"]:
+            if not p["ok"]:
+                probs.append("print image failed: " + p["src"])
+            for nm, b in blockers:
+                if _hit(p["box"], b):
+                    probs.append(f"a print collides with the {nm}: {p['src'].split('/')[-1]}")
+            if p["box"]["l"] < 0 or p["box"]["t"] < 0 or p["box"]["r"] > 1920 or p["box"]["b"] > 1080:
+                probs.append("a print leaves the stage: " + p["src"].split("/")[-1])
+            # small archive prints are never shown larger than their pixels (no stretched full-bleed)
+            if p["nw"] and p["nw"] <= 700 and p["dw"] > p["nw"] * 1.45:
+                probs.append(f"a small print is enlarged {p['dw'] / p['nw']:.2f}x: {p['src'].split('/')[-1]}")
+        for w in v["words"]:
+            if any(_hit(w, p["box"]) for p in v["prints"]):
+                probs.append(f'words over a print: "{w["s"]}"')
+        if v["snow"]:
+            probs.append(f'{v["snow"]} snowflakes over the history prints')
+        if v["sideVisible"]:
+            probs.append("side garland, side bulbs or snowdrift still showing on a history slide")
+        if "Before The Jade" not in v["text"]:
+            probs.append('history kicker "Before The Jade" missing')
+    if slide == "thennow":
+        import re
+        if re.search(r"\d|\$", v["text"]):
+            probs.append("digits or money on a then/now slide: " + v["text"][:80])
+        for d in ["renovat", "built", "year", "%", "million"]:
+            if d in low:
+                probs.append(f'then/now text carries "{d}"')
+        tags = [p["tag"].strip() for p in v["panels"]]
+        if tags != ["Then", "Now"]:
+            probs.append(f"then/now labels wrong: {tags}")
+        for p in v["panels"]:
+            if not p["ok"]:
+                probs.append("then/now photo failed")
+            for nm, b in blockers:
+                if _hit(p["box"], b):
+                    probs.append(f"a then/now photo collides with the {nm}")
+        for w in v["words"]:
+            if not w["inPrint"] and any(_hit(w, p["box"]) for p in v["panels"]):
+                probs.append(f'words over a then/now photo: "{w["s"]}"')
+        if v["snow"]:
+            probs.append("snow over the then/now photos")
+    if slide == "reel-storage":
+        if "optional" not in (v["label"] + " " + v["line"]).lower():
+            probs.append('storage lockers scene does not say "Optional"')
+        for d in ["included", "free", "$", "sq", "size"]:
+            if d in low:
+                probs.append(f'storage lockers scene carries "{d}"')
+    if slide == "reel-laundry" and "in-unit" not in v["line"].lower():
+        probs.append('laundry scene must say "In-unit" (owner wording, 2026-12-10)')
+    if slide == "reel-phone-key":
+        if "phone" not in v["line"].lower() or "key" not in v["line"].lower():
+            probs.append("phone-key line strays from the approved wording")
+    if slide == "social" and v["phone"]:
+        ph = v["phone"]
+        room = "room=" in c["q"]
+        for nm, b in blockers:
+            if _hit(ph, b, 4):
+                probs.append(f"the phone collides with the {nm}")
+        if not room and not (0.80 * 1080 <= ph["h"] <= 0.885 * 1080):
+            probs.append(f"phone height {ph['h']:.0f}px is not 80-88% of the stage in lobby mode")
+        if room and v["strip"] and ph["b"] > v["strip"]["t"] - 8:
+            probs.append("the phone runs into the share strip")
+        if ph["t"] < 0 or ph["b"] > 1080:
+            probs.append("the phone leaves the stage")
+        if v["capFs"] and v["capFs"] < 23:
+            probs.append(f"phone caption only {v['capFs']:.1f}px on screen")
+    return probs
+
+
+def v5_suite(browser, base, outdir):
+    fails = []
+    ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+
+    def report(label, probs, info=""):
+        print(f'{"PASS" if not probs else "FAIL"}  {label:<34} {info}')
+        for pr in probs[:12]:
+            print("      - " + pr)
+        if probs:
+            fails.append(label)
+
+    with open(os.path.join(HERE, "lobby.json")) as f:
+        raw = f.read()
+    cfg = json.loads(raw)
+    # 1. config: the deny list in the history copy, the sequences, the reel entries
+    probs = []
+    hist_txt = json.dumps({k: v for k, v in cfg["history"].items() if k != "_note"}, ensure_ascii=False).lower()
+    for d in HISTORY_DENY:
+        if d in hist_txt:
+            probs.append(f'lobby.json history carries the denied "{d}"')
+    if "red sox holiday inn" in hist_txt or "this building was" in hist_txt or "this hotel" in hist_txt:
+        probs.append("history copy states the building was the Red Sox hotel as fact")
+    ev = {"tonight", "week", "christmas", "games", "bigscreen", "community"}
+    for mode, seq in cfg["sequence"].items():
+        nh, nt = seq.count("history"), seq.count("thennow")
+        # owner, 2026-12-10: then-and-now is out of every loop ("doesn't help sell to renter prospects"); history once
+        if (nh, nt) != (1, 0):
+            probs.append(f"{mode}: history x{nh}, thennow x{nt} (want history once, thennow never)")
+            continue
+        for a, b in zip(seq, seq[1:] + seq[:1]):
+            if a in ev and b in ev:
+                probs.append(f"{mode}: event slides back to back {a} > {b}")
+    ids = [r["id"] for r in cfg["reel"]]
+    for need in ["storage", "phone-key", "laundry"]:
+        if need not in ids:
+            probs.append(f"reel entry {need} missing")
+    pk = [r for r in cfg["reel"] if r["id"] == "package-room"]
+    if pk and (pk[0].get("label") != "Package Room" or pk[0].get("photo") != "package-room.jpg" or not pk[0].get("_confirm")):
+        probs.append("package-room entry changed")
+    for r in cfg["reel"]:
+        if r["id"] == "storage" and "optional" not in (r["label"] + r["line"]).lower():
+            probs.append("storage entry must say Optional")
+    for fn in [p2["photo"] for s2 in cfg["history"]["slides"] for p2 in s2["prints"]] + [x for p3 in cfg["thennow"]["pairs"] for x in (p3["then"], p3["now"])]:
+        fp = os.path.join(HERE, "photos", fn)
+        if not os.path.exists(fp):
+            probs.append("missing photo " + fn)
+        elif np is not None:
+            im = Image.open(fp)
+            if im.width > 1920:
+                probs.append(f"{fn} is {im.width}px wide (max 1920)")
+    report("v5-config", probs, f"{len(cfg['history']['slides'])} history slides, {len(cfg['thennow']['pairs'])} then/now pairs")
+
+    # 2. rotation: each ?page shows a different slide, and the pages together cover every entry
+    for kind, key, sub in [("history", "history", "slides"), ("thennow", "thennow", "pairs")]:
+        errs, seen = [], []
+        n = len(cfg[key][sub])
+        for pg in range(1, n + 1):
+            page = open_page(ctx, f"{base}/lobby.html?slide={kind}&page={pg}&mock=1&still=1&at=2026-12-10T19:00", errs)
+            seen.append(page.evaluate("(document.querySelector('#slides .slide.on')||{}).className || ''"))
+            page.close()
+        want = [("hist-" if kind == "history" else "tn-") + x["id"] for x in cfg[key][sub]]
+        got = [next((w for w in want if w in s2.split()), "?") for s2 in seen]
+        report(f"v5-rotation-{kind}", ([f"pages show {got}, want {want}"] if got != want else []) + errs, " > ".join(got))
+
+    # 3. one per visit in the real loop: a page whose loop is only history and thennow (QA-only sequence override)
+    errs = []
+    c2 = browser.new_context(viewport={"width": 1920, "height": 1080})
+    def route(rt):
+        resp = rt.fetch()
+        body = json.loads(resp.text())
+        for m in body["sequence"]:
+            body["sequence"][m] = ["history", "reel", "thennow", "reel"]
+        rt.fulfill(response=resp, body=json.dumps(body), headers={**resp.headers, "content-type": "application/json"})
+    c2.route("**/lobby/lobby.json*", route)
+    page = c2.new_page()
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto(f"{base}/lobby.html?mock=1&at=2026-12-10T19:00&dwell=2", wait_until="load")
+    order, t0 = [], time.time()
+    while time.time() - t0 < 60:
+        cls = page.evaluate("(() => { const s = document.querySelector('#slides .slide.on'); return s ? s.className : ''; })()")
+        tag = next((t for t in cls.split() if t.startswith("hist-") or t.startswith("tn-")), None)
+        if ("history" in cls.split() or "thennow" in cls.split()) and tag and (not order or order[-1] != tag):
+            order.append(tag)
+        page.wait_for_timeout(300)
+    page.close(); c2.close()
+    probs = []
+    h_seen = [t for t in order if t.startswith("hist-")]
+    t_seen = [t for t in order if t.startswith("tn-")]
+    nh, nt = len(cfg["history"]["slides"]), len(cfg["thennow"]["pairs"])
+    if len(set(h_seen[:nh])) < min(nh, len(h_seen)) or len(h_seen) < 2:
+        probs.append(f"history did not rotate one per visit: {h_seen}")
+    if len(set(t_seen[:nt])) < min(nt, len(t_seen)) or len(t_seen) < 2:
+        probs.append(f"then/now did not rotate one per visit: {t_seen}")
+    report("v5-rotation-loop", probs + errs, " > ".join(order[:10]))
+
+    # 4. motion: prints animate transform/opacity only; frozen under reduced motion and ?still
+    for reduced in [False, True]:
+        rc = browser.new_context(viewport={"width": 1920, "height": 1080}, reduced_motion="reduce" if reduced else "no-preference")
+        errs = []
+        page = open_page(rc, f"{base}/lobby.html?slide=history&page=2&mock=1&at=2026-12-10T19:00", errs)
+        page.wait_for_timeout(100)
+        v = page.evaluate(V5_JS)
+        page.close(); rc.close()
+        props = sorted(set(x for a in v["anims"] for x in a))
+        probs = []
+        if reduced and v["anims"]:
+            probs.append(f"prints still animating under reduced motion: {props}")
+        if not reduced and any(x not in ("transform", "opacity") for x in props):
+            probs.append(f"prints animate more than transform/opacity: {props}")
+        report(f"v5-motion{'-reduced' if reduced else ''}", probs + errs, f"print animations {len(v['anims'])} {props}")
+    errs = []
+    page = open_page(ctx, f"{base}/lobby.html?slide=history&page=2&mock=1&still=1&at=2026-12-10T19:00", errs)
+    v = page.evaluate(V5_JS); page.close()
+    report("v5-motion-still", ([f"prints animating under ?still: {v['anims']}"] if v["anims"] else []) + errs)
+    ctx.close()
+    return fails
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8111")
-    ap.add_argument("--out", default="/home/claude/work/out/lobby-v2-shots")
+    ap.add_argument("--out", default="/home/claude/work/out/lobby-v3-shots/qa")
     ap.add_argument("--only", default="")
     ap.add_argument("--no-loop", action="store_true")
     a = ap.parse_args()

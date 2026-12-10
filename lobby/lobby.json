@@ -1,333 +1,643 @@
 {
-  "version": 2,
-  "_note": "Lobby TV config. Edit this file only; the screen re-reads it every 5 minutes. See lobby/README.md.",
-  "hours": {
-    "on": "06:00",
-    "off": "22:00",
-    "awakeUntil": "2026-12-10T02:00"
-  },
-  "music": {
-    "source": "youtube",
-    "url": "https://www.youtube.com/watch?v=IawOmKGsgo8&list=RDIawOmKGsgo8&start_radio=1",
-    "playlistId": "",
-    "tracks": [],
-    "stream": "",
-    "streamTitle": "",
-    "volume": 35,
-    "shuffle": true
-  },
-  "dwell": {
-    "reel": 9,
-    "offer": 15,
-    "bigscreen": 15,
-    "community": 12,
-    "weather": 13,
-    "visit": 12,
-    "video": 30,
-    "greeting": 12,
-    "social": 13
-  },
-  "transitionSeconds": 1.4,
-  "sequence": {
-    "lobby": [
-      "greeting",
-      "reel",
-      "reel",
-      "bigscreen",
-      "video",
-      "reel",
-      "offer",
-      "reel",
-      "reel",
-      "community",
-      "reel",
-      "social",
-      "reel",
-      "weather",
-      "reel",
-      "reel",
-      "visit"
-    ],
-    "leasing": [
-      "reel:interior",
-      "offer",
-      "video",
-      "reel",
-      "reel:interior",
-      "visit",
-      "greeting",
-      "reel",
-      "offer",
-      "reel:interior",
-      "weather",
-      "social",
-      "reel",
-      "visit"
-    ],
-    "conference": [
-      "greeting",
-      "reel",
-      "reel",
-      "bigscreen",
-      "reel",
-      "video",
-      "community",
-      "reel",
-      "social",
-      "reel",
-      "weather"
-    ],
-    "coworking": [
-      "greeting",
-      "reel",
-      "reel",
-      "bigscreen",
-      "reel",
-      "video",
-      "community",
-      "reel",
-      "social",
-      "reel",
-      "weather"
-    ]
-  },
-  "reel": [
-    {
-      "id": "pool",
-      "photo": "pool.jpg",
-      "label": "Resort Pool",
-      "line": "Your resort life *starts here.*",
-      "focus": "50% 60%",
-      "drift": "left",
-      "place": "bottom-left"
-    },
-    {
-      "id": "courtyards",
-      "photo": "courtyards-above.jpg",
-      "label": "30+ amenities",
-      "line": "Two resort *courtyards.*",
-      "focus": "50% 50%",
-      "drift": "up",
-      "place": "top-left",
-      "scrim": "strong"
-    },
-    {
-      "id": "fire-pits",
-      "photo": "fire-pits.jpg",
-      "label": "Cabanas & Fire Pits",
-      "line": "Fire pits *under the pergola.*",
-      "focus": "50% 55%",
-      "drift": "right",
-      "place": "bottom-left"
-    },
-    {
-      "id": "theater",
-      "photo": "theater.jpg",
-      "label": "Outdoor Theater",
-      "line": "Movie nights on the *big screen.*",
-      "focus": "40% 50%",
-      "drift": "left",
-      "place": "top-left"
-    },
-    {
-      "id": "outdoor-kitchen",
-      "photo": "outdoor-kitchen.jpg",
-      "label": "Outdoor Kitchen",
-      "line": "Grills and a pizza oven, *out on the deck.*",
-      "focus": "55% 60%",
-      "drift": "left",
-      "place": "top-left"
-    },
-    {
-      "id": "pickleball",
-      "photo": "pickleball.jpg",
-      "label": "Pickleball",
-      "line": "A court just past *the pool deck.*",
-      "focus": "50% 60%",
-      "drift": "right",
-      "place": "top-left"
-    },
-    {
-      "id": "fitness",
-      "photo": "fitness.jpg",
-      "label": "24/7 Gym",
-      "line": "Open *around the clock.*",
-      "focus": "50% 55%",
-      "drift": "left",
-      "place": "bottom-left"
-    },
-    {
-      "id": "coworking",
-      "photo": "coworking.jpg",
-      "label": "Coworking Lounge",
-      "line": "Room to focus, *close to home.*",
-      "focus": "50% 60%",
-      "drift": "right",
-      "place": "bottom-left"
-    },
-    {
-      "id": "pet-park",
-      "photo": "pet-park.jpg",
-      "label": "Pet Parks & Grooming Station",
-      "line": "Two fenced *pet parks.*",
-      "focus": "50% 52%",
-      "drift": "up",
-      "place": "bottom-left"
-    },
-    {
-      "id": "lounge",
-      "photo": "lounge.jpg",
-      "label": "Resident Lounge",
-      "line": "Billiards, bar seating, *an easy evening.*",
-      "focus": "50% 55%",
-      "drift": "left",
-      "place": "bottom-left"
-    },
-    {
-      "id": "living-room",
-      "photo": "living-room.jpg",
-      "label": "Inside the homes",
-      "line": "Your door opens *from your phone.*",
-      "focus": "50% 55%",
-      "drift": "right",
-      "place": "bottom-left",
-      "tags": [
-        "interior"
-      ]
-    },
-    {
-      "id": "kitchen",
-      "photo": "kitchen.jpg",
-      "label": "Inside the homes",
-      "line": "Stainless appliances, *soft-close cabinets.*",
-      "focus": "50% 50%",
-      "drift": "left",
-      "place": "bottom-left",
-      "tags": [
-        "interior"
-      ]
-    },
-    {
-      "id": "bedroom",
-      "photo": "bedroom.jpg",
-      "label": "Inside the homes",
-      "line": "*King-size* bedrooms.",
-      "focus": "50% 60%",
-      "drift": "up",
-      "place": "bottom-left",
-      "tags": [
-        "interior"
-      ]
-    },
-    {
-      "id": "downtown",
-      "photo": "downtown.jpg",
-      "label": "The neighborhood",
-      "line": "Downtown Winter Haven, *a short walk away.*",
-      "focus": "50% 50%",
-      "drift": "right",
-      "place": "top-left",
-      "scrim": "strong"
-    }
+ "version": 2,
+ "_note": "Lobby TV config. Edit this file only; the screen re-reads it every 5 minutes. See lobby/README.md.",
+ "hours": {
+  "on": "06:00",
+  "off": "22:00"
+ },
+ "music": {
+  "source": "youtube",
+  "url": "https://www.youtube.com/watch?v=IawOmKGsgo8&list=RDIawOmKGsgo8&start_radio=1",
+  "urls": [],
+  "playlistId": "",
+  "tracks": [],
+  "stream": "",
+  "streamTitle": "",
+  "volume": 35,
+  "shuffle": true
+ },
+ "dwell": {
+  "reel": 9,
+  "offer": 15,
+  "bigscreen": 15,
+  "community": 12,
+  "weather": 13,
+  "visit": 12,
+  "video": 30,
+  "greeting": 12,
+  "social": 20,
+  "tonight": 13,
+  "week": 18,
+  "christmas": 16,
+  "games": 16,
+  "more": 14,
+  "history": 16,
+  "thennow": 12
+ },
+ "transitionSeconds": 1.4,
+ "sequence": {
+  "lobby": [
+   "greeting",
+   "reel",
+   "tonight",
+   "reel",
+   "week",
+   "reel",
+   "video",
+   "reel",
+   "christmas",
+   "reel",
+   "offer",
+   "reel",
+   "history",
+   "reel",
+   "games",
+   "reel",
+   "social",
+   "community",
+   "reel",
+   "weather",
+   "reel",
+   "video",
+   "reel",
+   "more",
+   "reel",
+   "visit"
   ],
-  "offer": {
-    "enabled": true,
-    "headline": "No rent *until* 2027.",
-    "sentence": "Sign your lease and move in by December 15, and the rest of 2026 is free.",
-    "terms": [
-      "Your first rent payment is due January 1, 2027.",
-      "For new residents approved under the standard application.",
-      "Applies on top of the current advertised prices.",
-      "Each lease under this offer runs through January 31, 2028.",
-      "The offer ends December 15, 2026."
-    ],
-    "endsOn": "2026-12-15",
-    "disclaimer": "*Restrictions may apply.",
-    "photo": "cabana-courtyard.jpg",
-    "focus": "60% 50%",
-    "video": {
-      "file": "video/offer-homes.mp4",
-      "focus": "50% 50%",
-      "loop": true
-    }
+  "leasing": [
+   "reel:interior",
+   "offer",
+   "video",
+   "reel",
+   "history",
+   "reel:interior",
+   "more",
+   "visit",
+   "greeting",
+   "reel",
+   "offer",
+   "reel:interior",
+   "tonight",
+   "reel",
+   "weather",
+   "social",
+   "reel",
+   "more",
+   "visit"
+  ],
+  "conference": [
+   "greeting",
+   "reel",
+   "reel",
+   "tonight",
+   "reel",
+   "video",
+   "reel",
+   "more",
+   "reel",
+   "history",
+   "reel",
+   "week",
+   "reel",
+   "social",
+   "reel",
+   "reel",
+   "weather",
+   "reel",
+   "reel",
+   "community",
+   "reel"
+  ],
+  "coworking": [
+   "greeting",
+   "reel",
+   "reel",
+   "tonight",
+   "reel",
+   "video",
+   "reel",
+   "more",
+   "reel",
+   "history",
+   "reel",
+   "week",
+   "reel",
+   "social",
+   "reel",
+   "reel",
+   "weather",
+   "reel",
+   "reel",
+   "community",
+   "reel"
+  ]
+ },
+ "reel": [
+  {
+   "id": "pool",
+   "photo": "pool.jpg",
+   "label": "Resort Pool",
+   "line": "Your resort life *starts here.*",
+   "focus": "50% 60%",
+   "drift": "left",
+   "place": "bottom-left"
   },
-  "bigscreen": {
-    "title": "On the big screen",
-    "where": "Outdoor theater, in the courtyard",
-    "max": 6,
-    "photo": "theater.jpg",
-    "focus": "32% 50%"
+  {
+   "id": "pet-park",
+   "photo": "pet-park-gate.jpg",
+   "label": "Pet Parks & Grooming Station",
+   "line": "Two fenced *pet parks.*",
+   "focus": "62% 45%",
+   "drift": "left",
+   "place": "bottom-left"
   },
-  "community": {
-    "title": "Happening at The Jade",
-    "max": 4,
-    "photo": "lounge-fireplace.jpg",
-    "focus": "40% 88%"
+  {
+   "id": "courtyards",
+   "photo": "courtyards-above.jpg",
+   "label": "30+ amenities",
+   "line": "Two resort *courtyards.*",
+   "focus": "50% 50%",
+   "drift": "up",
+   "place": "top-left",
+   "scrim": "strong"
   },
-  "weather": {
-    "enabled": true,
-    "place": "Winter Haven",
-    "lat": 28.0222,
-    "lon": -81.7328,
-    "refreshMinutes": 20,
-    "staleMinutes": 90,
-    "photo": "sky-pool.jpg",
-    "focus": "50% 70%"
+  {
+   "id": "fire-pits",
+   "photo": "fire-pits.jpg",
+   "label": "Cabanas & Fire Pits",
+   "line": "Fire pits *under the pergola.*",
+   "focus": "50% 55%",
+   "drift": "right",
+   "place": "bottom-left"
   },
-  "visit": {
-    "headline": "Come see The Jade *in person.*",
-    "line": "Ask at the leasing office for a tour of the homes and the courtyards.",
-    "hours": "Leasing office open daily, 10 AM to 6 PM",
-    "phone": "(863) 789-JADE",
-    "web": "jadewh.com",
-    "closures": [],
-    "photo": "fountain.jpg",
-    "focus": "50% 45%"
+  {
+   "id": "theater",
+   "photo": "theater-lawn.jpg",
+   "label": "Outdoor Theater",
+   "line": "Movie nights on the *big screen.*",
+   "focus": "45% 45%",
+   "drift": "left",
+   "place": "top-left"
   },
+  {
+   "id": "hot-tub",
+   "photo": "hot-tub.jpg",
+   "label": "Hot Tub",
+   "line": "Unwind in *the hot tub.*",
+   "focus": "50% 60%",
+   "drift": "left",
+   "place": "top-left"
+  },
+  {
+   "id": "pickleball",
+   "photo": "pickleball-court.jpg",
+   "label": "Pickleball",
+   "line": "Pickleball, *right in the courtyard.*",
+   "focus": "50% 55%",
+   "drift": "right",
+   "place": "top-left"
+  },
+  {
+   "id": "fitness",
+   "photo": "fitness.jpg",
+   "label": "24/7 Gym",
+   "line": "Open *around the clock.*",
+   "focus": "50% 55%",
+   "drift": "left",
+   "place": "bottom-left"
+  },
+  {
+   "id": "storage",
+   "photo": "storage-lockers.jpg",
+   "label": "Storage Lockers, Optional",
+   "line": "Extra room, *when you want it.*",
+   "focus": "50% 40%",
+   "drift": "up",
+   "place": "bottom-left",
+   "scrim": "strong"
+  },
+  {
+   "id": "ping-pong",
+   "photo": "ping-pong.jpg",
+   "label": "Ping Pong & Lawn Games",
+   "line": "Game on, *out on the deck.*",
+   "focus": "45% 55%",
+   "drift": "right",
+   "place": "bottom-left"
+  },
+  {
+   "id": "coworking",
+   "photo": "coworking.jpg",
+   "label": "Coworking Lounge",
+   "line": "Room to focus, *close to home.*",
+   "focus": "50% 60%",
+   "drift": "right",
+   "place": "bottom-left"
+  },
+  {
+   "id": "phone-key",
+   "photo": "phone-key-entry.jpg",
+   "label": "Phone-Key Entry",
+   "line": "Your phone *is your key.*",
+   "focus": "50% 50%",
+   "drift": "right",
+   "place": "bottom-left",
+   "narrow": true
+  },
+  {
+   "id": "lounge",
+   "photo": "resident-lounge.jpg",
+   "label": "Resident Lounge",
+   "line": "Billiards, bar seating, *an easy evening.*",
+   "focus": "50% 62%",
+   "drift": "left",
+   "place": "bottom-left"
+  },
+  {
+   "id": "living-room",
+   "photo": "living-room.jpg",
+   "label": "Inside the homes",
+   "line": "Come home *to this.*",
+   "focus": "50% 55%",
+   "drift": "right",
+   "place": "bottom-left",
+   "tags": [
+    "interior"
+   ]
+  },
+  {
+   "id": "kitchen",
+   "photo": "kitchen.jpg",
+   "label": "Inside the homes",
+   "line": "Stainless appliances, *soft-close cabinets.*",
+   "focus": "50% 50%",
+   "drift": "left",
+   "place": "bottom-left",
+   "tags": [
+    "interior"
+   ]
+  },
+  {
+   "id": "laundry",
+   "photo": "in-home-laundry.jpg",
+   "label": "Inside the homes",
+   "line": "In-unit *washers and dryers.*",
+   "focus": "50% 55%",
+   "drift": "right",
+   "place": "bottom-left",
+   "tags": [
+    "interior"
+   ]
+  },
+  {
+   "id": "bedroom",
+   "photo": "bedroom.jpg",
+   "label": "Inside the homes",
+   "line": "*King-size* bedrooms.",
+   "focus": "50% 60%",
+   "drift": "up",
+   "place": "bottom-left",
+   "tags": [
+    "interior"
+   ]
+  },
+  {
+   "id": "downtown",
+   "photo": "downtown.jpg",
+   "label": "The neighborhood",
+   "line": "Downtown Winter Haven, *a short walk away.*",
+   "focus": "50% 50%",
+   "drift": "right",
+   "place": "top-left",
+   "scrim": "strong"
+  }
+ ],
+ "offer": {
+  "enabled": true,
+  "headline": "No rent *until* 2027.",
+  "sentence": "Sign your lease and move in by December 15, and the rest of 2026 is free.",
+  "terms": [
+   "Your first rent payment is due January 1, 2027.",
+   "For new residents approved under the standard application.",
+   "Applies on top of the current advertised prices.",
+   "Each lease under this offer runs through January 31, 2028.",
+   "The offer ends December 15, 2026."
+  ],
+  "endsOn": "2026-12-15",
+  "disclaimer": "*Restrictions may apply.",
+  "photo": "cabana-courtyard.jpg",
+  "focus": "60% 50%",
   "video": {
-    "enabled": true,
-    "startTimeoutSeconds": 4,
-    "slides": [
-      {
-        "id": "courtyard",
-        "file": "video/courtyard-reel.mp4",
-        "poster": "pool.jpg",
-        "focus": "50% 60%",
-        "videoFocus": "50% 50%",
-        "label": "Around The Jade",
-        "line": "From the pool *to your kitchen.*",
-        "place": "bottom-left",
-        "drift": "left",
-        "maxSeconds": 30
-      }
+   "file": "video/offer-homes.mp4",
+   "focus": "50% 50%",
+   "loop": true
+  }
+ },
+ "bigscreen": {
+  "title": "On the big screen",
+  "where": "Outdoor theater, in the courtyard",
+  "max": 6,
+  "photo": "theater.jpg",
+  "focus": "32% 50%"
+ },
+ "tonight": {
+  "photo": "theater-lawn.jpg",
+  "focus": "58% 45%"
+ },
+ "week": {
+  "title": "This week *on the big screen.*",
+  "photo": "theater.jpg",
+  "focus": "38% 50%"
+ },
+ "christmas": {
+  "title": "Christmas *movie nights.*",
+  "match": "Christmas",
+  "photo": "fire-pits.jpg",
+  "focus": "18% 50%",
+  "perPage": 8
+ },
+ "games": {
+  "title": "Game days *on the big screen.*",
+  "photo": "theater-lawn.jpg",
+  "focus": "34% 45%",
+  "perPage": 8
+ },
+ "more": {
+  "_note": "Text-forward slides for conveniences with no good photo. Wording from the website's amenity list; no prices, speeds, counts or fees.",
+  "slides": [
+   {
+    "id": "everyday",
+    "kicker": "Everyday conveniences",
+    "title": "More at *The Jade.*",
+    "photo": "clubhouse-lounge.jpg",
+    "focus": "50% 60%",
+    "drift": "right",
+    "items": [
+     "Package room",
+     "Storage lockers, optional",
+     "Laundry room on site",
+     "In-unit washers and dryers",
+     "Phone-key entry at the gates, building doors and every home",
+     "Fully gated perimeter"
     ]
-  },
-  "season": {
-    "enabled": true,
-    "id": "holidays-2026",
-    "startsOn": "2026-12-01",
-    "endsOn": "2027-01-01",
-    "snow": true,
-    "snowFlakes": 34,
-    "snowOn": [
-      "greeting",
-      "bigscreen",
-      "community",
-      "social"
-    ],
-    "greeting": {
-      "headline": "Happy holidays *from The Jade.*",
-      "line": "Warm wishes for the season from all of us at the leasing office.",
-      "photo": "fire-pits.jpg",
-      "focus": "64% 40%"
+   },
+   {
+    "id": "work-wellness",
+    "kicker": "Work, fitness and pets",
+    "title": "More at *The Jade.*",
+    "photo": "work-booths.jpg",
+    "focus": "50% 55%",
+    "drift": "left",
+    "items": [
+     "Coworking lounge and private work booths",
+     "Conference room",
+     "High-speed Wi-Fi property-wide",
+     "24/7 fitness center",
+     "Pet grooming station"
+    ]
+   }
+  ]
+ },
+ "history": {
+  "_note": "Before The Jade. Wording follows the history dossier (2026-12-10): CONFIRMED items only, PROBABLE ones worded so they stay true either way. Never add the Clemens lounge-chair story, 1982, a season count, Christy's/Manny's or 1939. One slide per visit.",
+  "kicker": "Before The Jade",
+  "slides": [
+   {
+    "id": "cypress-gardens",
+    "title": "A town people *traveled to.*",
+    "body": "Cypress Gardens opened in Winter Haven in 1936, billed as Florida’s first commercial theme park. In 1963, travel editors rated it tied with the Grand Canyon as the top tourist attraction in the United States.",
+    "caption": "Cypress Gardens water skiers, from a Cypress Gardens Holiday Inn postcard, c. 1972 to late 1970s.",
+    "captionBox": {
+     "left": 830,
+     "top": 726,
+     "width": 620
     },
-    "feature": "Jade Holiday Party",
-    "series": "Jade Christmas Month",
-    "bigscreenTitle": "Holiday nights on *the big screen*",
-    "communityTitle": "This season *at The Jade*"
+    "prints": [
+     {
+      "photo": "hist-ski-postcard.jpg",
+      "left": 830,
+      "top": 180,
+      "width": 860,
+      "rot": -1.2
+     }
+    ]
+   },
+   {
+    "id": "spring-training",
+    "title": "Every spring, *the Red Sox.*",
+    "body": "The Boston Red Sox held spring training in Winter Haven from 1966 to 1992, at Chain O’ Lakes Park, a mile down the road. It was the longest they had ever trained in one place.",
+    "caption": "Left: Chain O’ Lakes Park on a period postcard. Right: Red Sox spring training, Winter Haven, March 1971, State Archives of Florida.",
+    "captionBox": {
+     "left": 800,
+     "top": 730,
+     "width": 640
+    },
+    "prints": [
+     {
+      "photo": "hist-chain-o-lakes.jpg",
+      "left": 800,
+      "top": 206,
+      "width": 700,
+      "rot": -1.5,
+      "paper": false
+     },
+     {
+      "photo": "hist-redsox-1971-a.jpg",
+      "left": 1318,
+      "top": 292,
+      "width": 470,
+      "rot": 2
+     }
+    ]
+   },
+   {
+    "id": "headquarters",
+    "title": "The team’s *home away from home.*",
+    "body": "Their headquarters was the Holiday Inn on 3rd Street SW. Its own postcard gave the address as U.S. Highway 17 South, Winter Haven, and called the town “the home of the Boston Red Sox.”",
+    "caption": "Cypress Gardens Holiday Inn postcard, front and back, c. 1972 to late 1970s.",
+    "captionBox": {
+     "left": 800,
+     "top": 730,
+     "width": 620
+    },
+    "prints": [
+     {
+      "photo": "hist-pool-postcard.jpg",
+      "left": 800,
+      "top": 206,
+      "width": 820,
+      "rot": -1
+     },
+     {
+      "photo": "hist-postcard-back.jpg",
+      "left": 1452,
+      "top": 262,
+      "width": 330,
+      "rot": 3,
+      "paper": false
+     }
+    ]
+   }
+  ]
+ },
+ "thennow": {
+  "_note": "Before and after pairs of this property: pre-renovation hotel (Then) and today (Now). No years, dollar figures or 'renovated in' claims. One pair per visit.",
+  "kicker": "Then and now",
+  "pairs": [
+   {
+    "id": "pool",
+    "title": "The *pool.*",
+    "then": "tn-pool-then.jpg",
+    "thenFocus": "50% 60%",
+    "now": "tn-pool-now.jpg",
+    "nowFocus": "60% 45%"
+   },
+   {
+    "id": "courtyard",
+    "title": "The cabana *courtyard.*",
+    "then": "tn-courtyard-then.jpg",
+    "thenFocus": "50% 45%",
+    "now": "tn-courtyard-now.jpg",
+    "nowFocus": "50% 50%"
+   },
+   {
+    "id": "lawn",
+    "title": "The long *lawn.*",
+    "then": "tn-lawn-then.jpg",
+    "thenFocus": "50% 50%",
+    "now": "tn-lawn-now.jpg",
+    "nowFocus": "50% 55%"
+   },
+   {
+    "id": "walk",
+    "title": "The courtyard *walk.*",
+    "then": "tn-walk-then.jpg",
+    "thenFocus": "50% 50%",
+    "now": "tn-walk-now.jpg",
+    "nowFocus": "50% 50%"
+   }
+  ]
+ },
+ "community": {
+  "title": "Happening at The Jade",
+  "max": 4,
+  "photo": "lounge-fireplace.jpg",
+  "focus": "40% 88%"
+ },
+ "weather": {
+  "enabled": true,
+  "place": "Winter Haven",
+  "lat": 28.0222,
+  "lon": -81.7328,
+  "refreshMinutes": 20,
+  "staleMinutes": 90,
+  "photo": "sky-pool.jpg",
+  "focus": "50% 70%"
+ },
+ "visit": {
+  "headline": "Come see The Jade *in person.*",
+  "line": "Ask at the leasing office for a tour of the homes and the courtyards.",
+  "hours": "Leasing office open daily, 10 AM to 6 PM",
+  "phone": "(863) 789-JADE",
+  "web": "jadewh.com",
+  "closures": [],
+  "photo": "fountain.jpg",
+  "focus": "50% 45%"
+ },
+ "video": {
+  "enabled": true,
+  "startTimeoutSeconds": 4,
+  "slides": [
+   {
+    "id": "pool",
+    "file": "video/pool-reel.mp4",
+    "poster": "video-pool-reel.jpg",
+    "focus": "50% 50%",
+    "videoFocus": "50% 50%",
+    "label": "Resort Pool",
+    "line": "The pool, *from above.*",
+    "place": "bottom-left",
+    "drift": "left",
+    "maxSeconds": 23
+   },
+   {
+    "id": "courtyard-play",
+    "file": "video/courtyard-play-reel.mp4",
+    "poster": "video-courtyard-play-reel.jpg",
+    "focus": "50% 50%",
+    "videoFocus": "50% 50%",
+    "label": "The Courtyards",
+    "line": "Movie lawn to *fire pits.*",
+    "place": "bottom-left",
+    "drift": "right",
+    "maxSeconds": 22
+   },
+   {
+    "id": "clubhouse",
+    "file": "video/clubhouse-reel.mp4",
+    "poster": "video-clubhouse-reel.jpg",
+    "focus": "50% 50%",
+    "videoFocus": "50% 50%",
+    "label": "The Clubhouse",
+    "line": "Lounge, coworking, *billiards.*",
+    "place": "bottom-left",
+    "drift": "left",
+    "maxSeconds": 22
+   },
+   {
+    "id": "promo",
+    "file": "video/jade-promo.mp4",
+    "poster": "video-jade-promo.jpg",
+    "focus": "50% 50%",
+    "videoFocus": "50% 50%",
+    "label": "",
+    "line": "",
+    "place": "bottom-left",
+    "drift": "left",
+    "maxSeconds": 25
+   }
+  ]
+ },
+ "season": {
+  "enabled": true,
+  "id": "holidays-2026",
+  "style": "festive",
+  "startsOn": "2026-12-01",
+  "endsOn": "2027-01-01",
+  "snow": true,
+  "snowFlakes": 34,
+  "snowOn": [
+   "greeting",
+   "bigscreen",
+   "community",
+   "social",
+   "tonight",
+   "christmas"
+  ],
+  "greeting": {
+   "kicker": "Season’s greetings",
+   "headline": "Happy holidays *from The Jade.*",
+   "line": "Warm wishes for the season from all of us at the leasing office.",
+   "photo": "fire-pits.jpg",
+   "focus": "64% 40%"
   },
-  "cast": {
-    "displayUrl": "jadewh.com/cast"
+  "newYear": {
+   "from": "2026-12-26",
+   "kicker": "Happy New Year",
+   "headline": "Cheers to *2027.*",
+   "line": "Warm wishes for the new year from all of us at the leasing office."
   },
-  "_accent": "In headline lines, wrap the one italic accent in *asterisks* (brand rule: exactly one per headline). The offer sentence/terms are plain text."
+  "feature": "Jade Holiday Party",
+  "series": "Jade Christmas Month",
+  "holidaySeries": [
+   "Jade Christmas Month",
+   "Jade Christmas Week Marathon"
+  ],
+  "bigscreenTitle": "Holiday nights on *the big screen*",
+  "communityTitle": "This season *at The Jade*"
+ },
+ "cast": {
+  "displayUrl": "jadewh.com/cast"
+ },
+ "_accent": "In headline lines, wrap the one italic accent in *asterisks* (brand rule: exactly one per headline). The offer sentence/terms are plain text."
 }

@@ -4,9 +4,9 @@
 Fully Kiosk Browser). Live address once pushed:
 https://aboyajian-lab.github.io/jade-signs/lobby.html
 
-It plays a calm loop of slides: a photo reel, short property videos, the current offer, what
-is next on the courtyard big screen, resident events, Instagram, the weather and a closing
-"come see a home" slide. In season (December) a holiday layer switches itself on and off.
+It plays a calm loop of slides: a photo reel, short property videos, the current offer, the
+courtyard big-screen schedule (tonight, this week, Christmas movie nights, game days), resident
+events, "More at The Jade", Instagram on a phone, the weather and a closing "come see a home" slide. In season (December) a holiday layer switches itself on and off.
 The page fetches its content again every 5 minutes, so the TV never has to be touched.
 
 ## Files
@@ -43,12 +43,15 @@ The page fetches its content again every 5 minutes, so the TV never has to be to
   (`https://www.youtube.com/playlist?list=PLxxxx` → `PLxxxx`). Empty = no music and no
   "Now playing" tile. `music.volume` 0–100. `music.shuffle` true/false.
 - `dwell`: seconds each kind of slide stays up (`reel`, `offer`, `bigscreen`,
-  `community`, `weather`, `visit`, `greeting`, `social`; `video` is the longest a video slide
+  `community`, `weather`, `visit`, `greeting`, `social`, `tonight`, `week`, `christmas`,
+  `games`, `more`; `video` is the longest a video slide
   may run when its own `maxSeconds` is not set). `transitionSeconds`: length of the cross-fade.
 - `sequence`: the loop order for each screen mode (`lobby`, `leasing`, `conference`,
   `coworking`). Entries: `reel` (next reel photo), `reel:interior` (next reel photo tagged
   `interior`), `video` (next video slide), `offer`, `bigscreen`, `community`, `weather`,
-  `visit`, `greeting` (holiday slide, only in season), `social`. A slide that has nothing to
+  `visit`, `greeting` (holiday slide, only in season), `social`, `tonight`, `week`,
+  `christmas`, `games`, `more`. Keep an ordinary slide (a `reel`) between two schedule slides
+  (`tonight`, `week`, `christmas`, `games`, `bigscreen`, `community`) so two never run back to back. A slide that has nothing to
   show (offer ended, no upcoming events, weather unavailable, season over, video switched
   off) is skipped.
 - `reel`: the photo slides, in rotation order. Each has:
@@ -94,6 +97,20 @@ The page fetches its content again every 5 minutes, so the TV never has to be to
   line, photo, focus), the calendar event named in `feature` shown on the greeting and marked
   on the community slide, `bigscreenTitle` when the list holds films from `series`, and
   `communityTitle`. For next year: change the dates (and wording) and keep `enabled`.
+- `season.style`: how much holiday decoration shows while the season is on: `"classic"` (the
+  round-2 look: a string of bistro bulbs along the top and light snow on a few slides),
+  `"festive"` (a garland with bows and twinkling bulbs, gold accents, snow on most slides, the
+  greeting with a wreath and countdown) or `"full"` (festive plus garlands down both sides,
+  ornaments, drawn snow crystals and a snowdrift along the bottom). A missing or unknown value is
+  `"classic"`. The offer slide never carries any seasonal decoration in any style. `?style=` on
+  the URL overrides it for QA.
+- `tonight`: `photo`, `focus` for the "Tonight on the big screen" slide.
+- `week`, `christmas`, `games`: `title` (one `*accent*`), `photo`, `focus`; `christmas.match`
+  (default `"Christmas"`: films whose series contains it) and `perPage` (most rows per page,
+  default 8) for `christmas` and `games`.
+- `more.slides`: the text-forward "More at The Jade" slides, each `id`, `kicker`, `title`,
+  `photo`, `focus`, `drift` and `items` (list of short lines). Wording comes from the website's
+  amenity list; no prices, speeds, counts beyond what the website says, fees or "free".
 - `cast.displayUrl`: fallback address shown in the share strip if the receiver gives none.
 
 No prices, unit counts or "perfect for…" language anywhere on this screen (fair housing
@@ -108,16 +125,22 @@ the QR code file (`qr`, under `lobby/qr/`), the headlines, a property `photo` fo
 With `"posts": []` the slide is a simple "Follow along on Instagram" card: handle, a large QR
 code that opens the profile, the other accounts, and a property photo.
 
-To add posts (shown newest first, at most three):
+With posts, the slide shows a plain drawn phone whose screen scrolls through the posts like a thumb
+flick: a header row (round avatar with the Jade gem, the handle), the post photo in a 4:5 frame,
+up to two lines of caption, then the next post slides up after about 3 seconds. About five posts
+per visit; the next visit carries on from where the last stopped. At most three post nodes exist at
+once (they are recycled), moved with transform only. Under `?still=1` or reduced motion it holds
+still.
 
-1. Save the post's photo as a JPEG (max 1920 px wide, real photo, no identifiable resident
-   faces unless they signed a release) in `lobby/social/`, e.g. `lobby/social/2026-12-12-pool.jpg`.
-   Give each new photo a new file name (the screen keeps stored copies).
-2. Add an entry at the top of `posts`:
-   `{ "image": "social/2026-12-12-pool.jpg", "caption": "The words from the post.", "date": "2026-12-12" }`
+To add a post:
+
+1. Save the post's photo as a JPEG (real photo, no identifiable resident faces unless they
+   signed a release) in `lobby/social/` under a new file name (the screen keeps stored copies).
+2. Add an entry at the top of `posts`: `{ "image": "social/ig-13.jpg", "caption": "The words from the post." }`
+   Trim the caption to one short line. Never copy prices, offers, dates or counts into a caption.
 3. Commit. The screen picks it up within 5 minutes. Long captions are cut with "…".
 
-No like counts, no app chrome, nothing about residents. To regenerate a QR code (new
+No like counts, follower counts, dates, Instagram logos or app chrome, nothing about residents. To regenerate a QR code (new
 handle): `pip install segno`, then
 `python3 -c "import segno; segno.make('https://www.instagram.com/<handle>/', error='m').save('lobby/qr/instagram.svg', kind='svg', scale=10, border=4, dark='#002c3f', light='#f4f1ee', xmldecl=False, omitsize=True)"`
 and check it scans with a phone.
@@ -151,7 +174,12 @@ An event drops off the screen when its `end` time passes (start + 2 h if there i
 |---|---|
 | `lobby.html` | Lobby mode: music tile + slides |
 | `lobby.html?room=conference` (or `coworking`, `leasing`) | Room mode: silent, no YouTube, share-your-screen strip at the bottom (needs `cast/`); `leasing` leans on the offer, homes and "come see" |
-| `?slide=<id>` | Hold one slide: `reel-pool`, `reel-courtyards`, …, `video-courtyard`, `offer`, `bigscreen`, `community`, `weather`, `visit`, `greeting`, `social`, `rest` |
+| `?slide=<id>` | Hold one slide: `reel-pool`, `reel-courtyards`, …, `video-pool`, `video-promo`, `offer`, `bigscreen`, `tonight`, `week`, `christmas`, `games`, `more`, `community`, `weather`, `visit`, `greeting`, `social`, `rest` |
+| `?page=2` | With `?slide=`: show that page of a paged slide (`week`, `christmas`, `games`) or that `more` slide (QA only) |
+| `?style=classic` (or `festive`, `full`) | Override `season.style` (QA only) |
+| `?mock=1&season=off` | Render with the holiday layer off on any date (QA only) |
+| `?mock=1&igpos=4` | Start the Instagram phone at that post (QA only) |
+| `?mock=1&ytstub=1` | Music with a fake YouTube player and three fixture lists; calls recorded in `window.__ytCalls` (QA only) |
 | `?at=2026-12-10T17:30` | Run as if it were that venue time (QA only) |
 | `?still=1` | No motion (QA screenshots) |
 | `?mock=1` | Fixture weather and a fake "Now playing" tile (no network needed) |
@@ -237,3 +265,68 @@ reach every slide. Needs Python Playwright, Pillow and numpy.
 `hours.awakeUntil` in `lobby.json` (for example `"2026-12-10T02:00"`, Winter Haven time) keeps the loop and the music on past the `off` hour until that moment, then the normal hours apply again with no further change. Use it when setting up or testing a screen at night. Leave an old value in place or delete it; a time in the past does nothing.
 
 Music never plays while the overnight screen is showing: the player is paused if it starts during those hours.
+
+
+## v4 (2026-12-10): more schedule, the phone, pets, videos, several playlists
+
+- **Schedule slides**, all from `events.json` only (titles, dates and times verbatim, typography
+  only, no logos or posters, schedule never status), each skipped by itself when nothing is ahead:
+  - `tonight`: when something on the big screen today has not ended, the next one in large type
+    (time, title, year and rating or series, "Outdoor theater, in the courtyard"), the rest of
+    today in an "Also tonight" list.
+  - `week`: today and the next six days, grouped by day, in two columns.
+  - `christmas`: every upcoming film whose series contains "Christmas", one row each (date, time,
+    title, year and rating). The kicker names the marathon with its first and last dates from the data.
+  - `games`: upcoming sports, matchup verbatim, series on the right.
+  - Paging: the slide measures itself in the real layout, fills its column(s) and shows one page
+    per visit with a "1 of 3" marker. In room modes the share strip's space is always left free.
+- **More at The Jade** (`more`): two calm lists over a darkened photo.
+- **Reel**: pizza oven gone (the outdoor-kitchen scene and the old courtyard video were dropped).
+  Pet parks moved to second place with a new gate photo. New scenes: Ping Pong & Lawn Games,
+  Hot Tub. New pro photos (May 2024, photographer's strip cropped off the bottom) for the pet
+  park, pickleball, resident lounge billiards, outdoor theater lawn, and the More backgrounds.
+  The `package-room` entry uses a shelving-room photo that has not been confirmed as the package
+  room: it carries `"_confirm"`; delete the whole entry if it is not.
+- **Videos**: `pool`, `courtyard-play`, `clubhouse` (with words) and `promo` (the finished promo,
+  no page words; the wordmark and clock fade out while it runs so they never sit on its own logo).
+  `courtyard-reel.mp4` stays in the folder, unused.
+- **Music**: `music.urls` (a list of YouTube links) next to `music.url`; both are used. One link is
+  picked at random per page load; a list starts shuffled at a random position; when it ends or will
+  not play, another link takes over. `__lobbyMusic()` reports `lists`, `listIndex`, `url`,
+  `startIndex` and `switches`.
+- Service worker cache v3 (new photos).
+
+
+## v5 (2026-12-10): history, then and now, three new scenes, a bigger phone
+
+- **`history`** ("Before The Jade"): one history label per visit (paged like `more`), each a
+  period print or two on the navy field with a kicker, headline, one or two sentences and a dated
+  caption. Content in `lobby.json` → `history.slides`: `id`, `title` (one `*accent*`), `body`,
+  `caption`, `captionBox` (`left`, `top`, `width` in stage px) and `prints` (each `photo`, `left`,
+  `top`, `width`, `rot` in degrees, `paper: false` for a scan that already carries its own card
+  border). Keep prints above the music tile (bottom-right, from about y 700 at x 1440) and every
+  caption above y 900 so the share strip stays clear in room modes. No snow and no side garland on
+  these slides; the top garland stays.
+  **Wording rule:** the copy follows the history dossier (2026-12-10). Only CONFIRMED items, plus
+  PROBABLE ones worded so they stay true either way. The building is never stated to be the Red Sox
+  Holiday Inn. Never print: the Clemens lounge-chair story, "1982", a season count (26/27), "before
+  or since", Christy's/Manny's, 1939. The QA script checks a deny list on screen and in the config.
+  The sign photo's letter board reads WELCOME / RED SOX / TO YOUR / WINTER HOME (read at full size);
+  the small plate on its pole reads "© 1982 Holiday Inns, Inc." (the sign's own copyright plate, not
+  a photo date, and probably where the booklet's "1982" came from).
+- **`thennow`** ("Then and now"): one before/after pair per visit, `thennow.pairs` (`id`, `title`,
+  `then`, `thenFocus`, `now`, `nowFocus`). No years, money or "renovated in" claims. Pairs kept:
+  pool, cabana courtyard, lawn, courtyard walk. Dropped: the entry walk (does not read as the same
+  place) and the lobby (people in the old photo; cropped, it no longer reads as the same room).
+- **Reel**: `storage` (optional storage lockers: the label says "Optional"; no prices or sizes),
+  `phone-key` (phone-key entry, panel shot with the vendor mark cropped out of frame) and `laundry`
+  ("Washer and dryer *in most homes.*", tagged `interior`). New reel option `narrow: true`: a
+  narrower caption column with the line a size down, for a photo whose subject sits mid-frame.
+  `package-room` is unchanged and still waits for confirmation.
+- **Social**: the phone is now the hero, centred, about 946 px tall (88% of the stage) in lobby mode and
+  scaled to 0.92 in room modes; post captions 26 px (about 28 px on screen). "Also on…" runs under
+  the QR row.
+- Sequences: `history` and `thennow` once per loop in every mode, never adjacent.
+- Photos added (all ≤ 1920 px, photographer's strips and listing watermarks cropped off):
+  `hist-*.jpg`, `tn-*.jpg`, `storage-lockers.jpg`, `phone-key-entry.jpg`, `in-home-laundry.jpg`.
+  Service worker cache v4.
