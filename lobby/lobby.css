@@ -209,7 +209,7 @@ body.has-strip { --safe-b: 150px; }
 /* ---------- rest screen (off hours) ---------------------------------- */
 #rest { position: absolute; inset: 0; background: #00090d; z-index: 50; }
 #rest[hidden] { display: none; }
-.rest-drift { position: absolute; left: 760px; top: 430px; width: 400px; text-align: center; animation: restdrift 1500s ease-in-out infinite alternate; }
+.rest-drift { position: absolute; left: 760px; top: 430px; width: 400px; text-align: center; animation: restdrift 240s linear infinite alternate; }
 .rest-mark { height: 46px; width: auto; opacity: .3; }
 .rest-clock { margin-top: 22px; font-family: "Roboto", sans-serif; font-variant-numeric: tabular-nums; font-weight: 400; font-size: 64px; color: var(--cream); opacity: .36; white-space: nowrap; }
 @keyframes restdrift {

@@ -230,3 +230,10 @@ reach every slide. Needs Python Playwright, Pillow and numpy.
   kitchen) from the No-rent ad cut, without its title cards.
 - Not yet confirmed on the Fire Stick: video playback in Fully's WebView, audio mode, the
   YouTube caption switch-off.
+
+
+## Staying on past closing time (added 2026-12-09)
+
+`hours.awakeUntil` in `lobby.json` (for example `"2026-12-10T02:00"`, Winter Haven time) keeps the loop and the music on past the `off` hour until that moment, then the normal hours apply again with no further change. Use it when setting up or testing a screen at night. Leave an old value in place or delete it; a time in the past does nothing.
+
+Music never plays while the overnight screen is showing: the player is paused if it starts during those hours.

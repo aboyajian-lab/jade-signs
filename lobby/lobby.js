@@ -166,6 +166,9 @@
     if (HOLD) return true;
     var hrs = (cfg && cfg.hours) || { on: "06:00", off: "22:00" };
     var now = hmStr(nowV()), on = hrs.on || "06:00", off = hrs.off || "22:00";
+    // hours.awakeUntil ("YYYY-MM-DDTHH:MM", venue time): stay on past the off hour until then, for
+    // setting up or testing a screen at night. It expires by itself.
+    if (hrs.awakeUntil && (dateStr(nowV()) + "T" + now) < String(hrs.awakeUntil)) return true;
     if (on === off) return true;
     return on < off ? (now >= on && now < off) : (now >= on || now < off);
   }
@@ -495,7 +498,10 @@
           if (Au.cur && Au.cur.stream) { Au.idx = 0; Au.retry = setTimeout(audioPlayNext, 3000); } else audioPlayNext();
         });
         Au.el.addEventListener("error", function () { if (Au.el.getAttribute("src")) audioFailed(); });
-        Au.el.addEventListener("playing", function () { Au.fails = 0; });
+        Au.el.addEventListener("playing", function () {
+          Au.fails = 0;
+          if (resting) { try { pausedByUs = true; Au.el.pause(); } catch (e0) {} }
+        });
         document.body.appendChild(Au.el);
         Au.dog = setInterval(function () {          // stalled (no progress for ~15 s while meant to play): skip
           if (!Au.el || resting || pausedByUs || !Au.list.length) return;
@@ -558,7 +564,7 @@
       ready = false; lastT = -1; stallCount = 0;
       try {
         var useList = listId && !listFailed;
-        var pv = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1, cc_load_policy: 0 };
+        var pv = { autoplay: resting ? 0 : 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1, cc_load_policy: 0 };
         if (useList) { pv.listType = "playlist"; pv.list = listId; }
         else if (vid) { pv.playlist = vid; }            // one video, looping
         var opts = { width: 356, height: 200, playerVars: pv };
@@ -585,6 +591,10 @@
               }, 3500);
             },
             onStateChange: function (ev) {
+              if (resting && (ev.data === 1 || ev.data === 3)) {   // never play while the screen is resting
+                try { pausedByUs = true; player.pauseVideo(); } catch (e0) {}
+                return;
+              }
               if (ev.data === 1) {
                 try {
                   var d = player.getVideoData(); setTitle(d && d.title);

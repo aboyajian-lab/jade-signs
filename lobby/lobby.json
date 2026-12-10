@@ -3,7 +3,8 @@
   "_note": "Lobby TV config. Edit this file only; the screen re-reads it every 5 minutes. See lobby/README.md.",
   "hours": {
     "on": "06:00",
-    "off": "22:00"
+    "off": "22:00",
+    "awakeUntil": "2026-12-10T02:00"
   },
   "music": {
     "source": "youtube",
