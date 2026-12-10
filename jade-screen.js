@@ -74,13 +74,9 @@
              card: (/[?&]card=(\w+)/.exec(q) || [])[1] };
   var lightsEl = null, hearthEl = null, hstage = null, capsEl = null;
   var vid = null, vidState = "", vidTimer = null, vidLastT = -1, vidStuck = 0, capIdx = 0, hearthTicks = 0;
-  function seasonOn() {
-    var s = season;
-    if (SQ.off || !s || s.enabled === false) return false;
-    var d = String(now()).slice(0, 10);
-    return (!s.startsOn || d >= s.startsOn) && (!s.endsOn || d <= s.endsOn);
-  }
-  function hearthOn() { return seasonOn() && !!season.overnight && season.overnight.hearth !== false; }
+  /* Season decisions come from jade-sched.js (shared with preview.html). */
+  function seasonOn() { return !SQ.off && S.seasonOn(season, now()); }
+  function hearthOn() { return !SQ.off && S.seasonHearth(season, now()); }
   function sfile(f) { return "season/" + f + "?v=" + ((season && season.v) || 1); }
   function pct(r) {
     return "left:" + (r[0] / 19.2).toFixed(3) + "%;top:" + (r[1] / 10.8).toFixed(3) + "%;width:" +
@@ -207,47 +203,14 @@
     else if (!wantHearth && was) { hearthEl.classList.remove("on"); stopVideo(); setVid(""); }
     if (wantHearth) { if (hearthTicks++ > 0) nextCaption(); }
   }
-  /* Daytime holiday cards, mixed into the general rotation. Three variants, each with its
-     own picture, so the greeting keeps changing through the day:
-       count     - days until Christmas; Christmas Eve / Merry Christmas on the day;
-                   then days until the new year; Happy New Year on Jan 1
-       holidays  - Happy Holidays from all of us at The Jade (all season)
-       christmas - Merry Christmas through Dec 25, Happy New Year after */
-  var XCARDS = { count: "hearth-card.jpg", holidays: "card-tree.jpg", christmas: "card-window.jpg" };
-  function xmasCards() {
-    var c = (season && season.card) || {};
-    if (!seasonOn() || c.enabled === false) return [];
-    return (c.variants || ["count", "holidays", "christmas"]).filter(function (v) { return XCARDS[v]; });
-  }
-  function xmasCopy(variant) {
-    var cc = (season && season.card) || {}, d = String(now()).slice(0, 10), md = d.slice(5);
-    var y = +d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10);
-    var k = cc.kicker || "THE JADE · WINTER HAVEN", sub = cc.sub || "";
-    var inDec = md >= "11-01";
-    if (variant === "holidays") return { kicker: k, title: cc.after || "Happy Holidays", sub: sub };
-    if (variant === "christmas") {
-      return (inDec && md <= "12-25") ? { kicker: k, title: cc.christmas || "Merry Christmas", sub: sub }
-                                      : { kicker: k, title: cc.newyear || "Happy New Year", sub: sub };
-    }
-    if (inDec && md <= "12-23") {
-      var n = Math.round((Date.UTC(y, 11, 25) - Date.UTC(y, m - 1, dd)) / 864e5);
-      return { kicker: cc.countdown_kicker || "THE JADE · HOLIDAY COUNTDOWN", num: n,
-               label: n === 1 ? (cc.countdown_label_one || "day until Christmas") : (cc.countdown_label || "days until Christmas"),
-               sub: cc.countdown_sub || "" };
-    }
-    if (md === "12-24") return { kicker: k, title: cc.eve || "Christmas Eve", sub: cc.eve_sub || sub };
-    if (md === "12-25") return { kicker: k, title: cc.christmas || "Merry Christmas", sub: sub };
-    if (inDec) {
-      var n2 = Math.round((Date.UTC(y + 1, 0, 1) - Date.UTC(y, m - 1, dd)) / 864e5);
-      return { kicker: cc.newyear_kicker || "THE JADE · NEW YEAR COUNTDOWN", num: n2,
-               label: (n2 === 1 ? "day until " : "days until ") + (y + 1), sub: cc.countdown_sub || "" };
-    }
-    return { kicker: k, title: cc.newyear || "Happy New Year", sub: sub };
-  }
+  /* Daytime holiday cards, mixed into the general rotation. Which cards and what they
+     say on a given date is decided in jade-sched.js (seasonCards), shared with the preview. */
+  function xmasCards() { return SQ.off ? [] : S.seasonCards(season, now()); }
   function xmasHTML(variant) {
-    var c = xmasCopy(variant);
+    var c = S.seasonCardCopy(season, variant, now());
+    var bg = { count: "hearth-card.jpg", holidays: "card-tree.jpg", christmas: "card-window.jpg" }[variant] || "hearth-card.jpg";
     return '<div class="xwrap">' +
-      '<img class="xbg" src="' + sfile(XCARDS[variant] || XCARDS.count) + '" alt="">' +
+      '<img class="xbg" src="' + sfile(bg) + '" alt="">' +
       (season.snow !== false ? snowHTML(30, variant === "holidays" ? 9 : variant === "christmas" ? 13 : 5) : "") +
       '<div class="xcard">' +
         '<div class="k">' + esc(c.kicker) + '</div><div class="r"></div>' +
@@ -462,7 +425,7 @@
     var xc = xmasCards();
     if (xc.length) {
       var base = specials.length, step = (base + xc.length) / xc.length;
-      xc.forEach(function (v, i) { specials.splice(Math.min(specials.length, Math.round(i * step + step - 1)), 0, { k: "xmas", v: v }); });
+      xc.forEach(function (c, i) { specials.splice(Math.min(specials.length, Math.round(i * step + step - 1)), 0, { k: "xmas", v: c.v }); });
     }
     var n = (kind === "main" ? (cfg.countdown && cfg.countdown.every_n) : cfg.general_every_n) || 3;
     if ((DEMO_CD || DEMO_ST) && specials.length && specials[0].k === "cd") seq.push(specials[0]);
