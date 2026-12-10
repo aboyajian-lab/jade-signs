@@ -928,6 +928,30 @@
       document.addEventListener("click", gesture, true);
       document.addEventListener("touchstart", gesture, true);
     }
+    /* v7 (2026-12-10): the muted start can misfire on a slow player (a pre-roll ad or slow buffering
+       looks like "blocked" at 3.5 s), which left the lobby silent until someone pressed a remote key.
+       So while the video plays muted, try sound once without a key press. A kiosk browser that allows
+       autoplay keeps playing and the music is on. A browser that forbids it pauses the video: then go
+       back to muted and wait for a key, and do not try again for 30 minutes. */
+    var probeAfter = 0, probing = false, probes = 0, probeOk = 0;
+    function soundProbe() {
+      if (!player || !ready || resting || pausedByUs || probing) return;
+      try {
+        if (!(player.isMuted && player.isMuted())) return;
+        if (player.getPlayerState() !== 1 || Date.now() < probeAfter) return;
+        probing = true; probes++; probeAfter = Date.now() + 30 * 60000;
+        player.unMute(); player.setVolume(vol);
+        setTimeout(function () {
+          probing = false;
+          try {
+            if (resting || pausedByUs) return;
+            var st = player.getPlayerState();
+            if (st === 1 || st === 3) { probeOk++; gesture(); }                  // sound is allowed: stop waiting for a key
+            else { player.mute(); player.playVideo(); armGesture(); }          // refused: back to muted
+          } catch (e) {}
+        }, 2500);
+      } catch (e) { probing = false; }
+    }
     function create() {
       if (Date.now() < giveUpUntil) return;
       var holder = document.getElementById("music-player");
@@ -959,8 +983,8 @@
               setTimeout(function () {   // autoplay with sound blocked? start muted, unmute on first key/click
                 try {
                   var st = player.getPlayerState();
-                  if (!resting && st !== 1 && st !== 3 && st !== 0) { player.mute(); player.playVideo(); armGesture(); }   // 0 = it already played to the end
-                  else if (player.isMuted && player.isMuted()) armGesture();
+                  if (!resting && st !== 1 && st !== 3 && st !== 0) { player.mute(); player.playVideo(); armGesture(); setTimeout(soundProbe, 8000); }   // 0 = it already played to the end
+                  else if (player.isMuted && player.isMuted()) { armGesture(); setTimeout(soundProbe, 8000); }
                 } catch (e) {}
               }, 3500);
             },
@@ -1043,6 +1067,7 @@
     }
     function watchdog() {
       if (!player || !ready || resting || pausedByUs) return;
+      soundProbe();
       try {
         var st = player.getPlayerState(), t = player.getCurrentTime();
         if (st === 1 || st === 3 || st === -1 || st === 5) {
@@ -1144,7 +1169,7 @@
                  paused: Au.el ? Au.el.paused : null, muted: Au.el ? Au.el.muted : null, time: Au.el ? Math.round(Au.el.currentTime) : 0, volume: vol };
       }
       var o = { mode: "youtube", source: id, video: vid, list: listId, listFailed: listFailed, ready: ready, tile: !tile.hidden,
-                lists: srcs.length, listIndex: srcIdx, url: srcIdx >= 0 && srcs[srcIdx] ? srcs[srcIdx].url : "", startIndex: startIdx, switches: switches };
+                lists: srcs.length, listIndex: srcIdx, url: srcIdx >= 0 && srcs[srcIdx] ? srcs[srcIdx].url : "", startIndex: startIdx, switches: switches, soundProbes: probes, soundProbesOk: probeOk };
       try { if (player && ready) { o.playlistIndex = player.getPlaylistIndex(); o.state = player.getPlayerState(); o.muted = player.isMuted(); o.volume = player.getVolume(); o.time = Math.round(player.getCurrentTime()); o.title = (player.getVideoData() || {}).title; o.listLength = (player.getPlaylist() || []).length; } } catch (e) { o.error = String(e); }
       return o;
     };
