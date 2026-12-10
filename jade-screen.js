@@ -58,6 +58,189 @@
   });
   var fallback = document.getElementById("fallback");
 
+  /* ---------- holiday season layer (season.json, 2026-12-09) ---------------
+     Its own file, so the monthly playlist rebuild never drops it. Dates are venue
+     wall clock (YYYY-MM-DD, inclusive); outside them nothing seasonal renders.
+     Day: string lights along the top edge, a live holiday card in the general
+     rotation, light snow on countdown cards. Night: the hearth, a seamless video
+     loop across the whole screen with rotating captions. Rockbot Live Web says it
+     does not play video, so the same scene also runs as a "living still" (poster +
+     cross-faded fire/tree frames + window snow) built only from plain <img>,
+     opacity and transform, per the overnight player-safe rules. The page tries the
+     video and keeps the living still if the video does not actually advance.
+     QA: ?demo=xmas (holiday card first), ?season=off, ?novideo. */
+  var season = null;
+  var SQ = { off: /[?&]season=off/.test(q), novideo: /[?&]novideo/.test(q), xmas: q.indexOf("demo=xmas") >= 0 };
+  var lightsEl = null, hearthEl = null, hstage = null, capsEl = null;
+  var vid = null, vidState = "", vidTimer = null, vidLastT = -1, vidStuck = 0, capIdx = 0, hearthTicks = 0;
+  function seasonOn() {
+    var s = season;
+    if (SQ.off || !s || s.enabled === false) return false;
+    var d = String(now()).slice(0, 10);
+    return (!s.startsOn || d >= s.startsOn) && (!s.endsOn || d <= s.endsOn);
+  }
+  function hearthOn() { return seasonOn() && !!season.overnight && season.overnight.hearth !== false; }
+  function sfile(f) { return "season/" + f + "?v=" + ((season && season.v) || 1); }
+  function pct(r) {
+    return "left:" + (r[0] / 19.2).toFixed(3) + "%;top:" + (r[1] / 10.8).toFixed(3) + "%;width:" +
+           (r[2] / 19.2).toFixed(3) + "%;height:" + (r[3] / 10.8).toFixed(3) + "%";
+  }
+  /* Seeded snowfall: n small dots, transform-only animation, repeatable in QA shots. */
+  function snowHTML(n, seed) {
+    var x = seed || 7, out = "";
+    function r() { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }
+    for (var i = 0; i < n; i++) {
+      var s = (0.35 + r() * 0.7).toFixed(2), dur = 13 + r() * 12;
+      out += '<i style="left:' + (r() * 100).toFixed(2) + '%;width:' + s + 'vh;height:' + s + 'vh;opacity:' +
+             (0.3 + r() * 0.45).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's;animation-delay:-' +
+             (r() * dur).toFixed(1) + 's"></i>';
+    }
+    return '<div class="xsnow">' + out + '</div>';
+  }
+  function buildLights() {
+    lightsEl = document.createElement("div");
+    lightsEl.id = "xlights";
+    lightsEl.innerHTML = '<img src="' + sfile("lights-base.png") + '" alt="">' +
+      [0, 1, 2].map(function (k) { return '<img class="g' + k + '" src="' + sfile("lights-g" + k + ".png") + '" alt="">'; }).join("");
+    document.body.appendChild(lightsEl);
+  }
+  function buildHearth() {
+    var o = season.overnight || {}, L = o.layers || {}, html = '<img class="hposter" src="' + sfile(o.poster || "hearth-poster.jpg") + '" alt="">';
+    if (L.fire) L.fire.files.forEach(function (f, i) { html += '<img class="hlay hf' + (i + 1) + '" style="' + pct(L.fire.rect) + '" src="' + sfile(f) + '" alt="">'; });
+    if (L.tree) L.tree.files.forEach(function (f, i) { html += '<img class="hlay ht' + (i + 1) + '" style="' + pct(L.tree.rect) + '" src="' + sfile(f) + '" alt="">'; });
+    if (L.glass) {
+      var x = 11, flakes = "";
+      var r = function () { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; };
+      for (var i = 0; i < 34; i++) {
+        var d = 7 + r() * 9;
+        flakes += '<b style="left:' + (r() * 100).toFixed(1) + '%;--s:' + (0.22 + r() * 0.42).toFixed(2) + 'vh;opacity:' +
+                  (0.45 + r() * 0.5).toFixed(2) + ';animation-duration:' + d.toFixed(1) + 's;animation-delay:-' + (r() * d).toFixed(1) + 's"></b>';
+      }
+      html += '<div class="hlay hsnow" style="' + pct(L.glass) + '">' + flakes + '</div>';
+    }
+    hearthEl = document.createElement("div");
+    hearthEl.id = "hearth";
+    hearthEl.innerHTML = '<div class="hstage">' + html + '</div><div class="hscrim"></div><div class="hcaps"></div>';
+    document.body.appendChild(hearthEl);
+    hstage = hearthEl.querySelector(".hstage");
+    capsEl = hearthEl.querySelector(".hcaps");
+    /* One caption block (last year's layout: greeting + who + the overnight rules, all on
+       screen at once). More than one entry rotates every overnight dwell. */
+    capsEl.innerHTML = (o.captions || []).map(function (c, i) {
+      var notice = [].concat(c.notice || []);
+      return '<div class="hcap' + (i === 0 ? " on" : "") + '">' +
+        (c.logo ? '<img class="hlogo" src="' + LOGO + '" alt="The Jade">' : "") +
+        (c.kicker ? '<div class="k">' + esc(c.kicker) + '</div>' : "") +
+        (c.script ? '<div class="hs">' + esc(c.script) + '</div>' : "") +
+        (c.title ? '<h2>' + esc(c.title) + '</h2>' : "") +
+        (c.sub ? '<p>' + esc(c.sub) + '</p>' : "") +
+        (notice.length ? '<div class="hr"></div><div class="hn">' + notice.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join("") + '</div>' : "") +
+        '</div>';
+    }).join("");
+    sizeHearth();
+    window.addEventListener("resize", sizeHearth);
+  }
+  /* The scene is 16:9; cover the viewport whatever its shape (the sidebar page gets the middle). */
+  function sizeHearth() {
+    if (!hstage) return;
+    var vw = window.innerWidth, vh = window.innerHeight, w = Math.max(vw, vh * 16 / 9), h = w * 9 / 16;
+    if (h < vh) { h = vh; w = h * 16 / 9; }
+    hstage.style.width = Math.ceil(w) + "px"; hstage.style.height = Math.ceil(h) + "px";
+    hstage.style.left = Math.floor((vw - w) / 2) + "px"; hstage.style.top = Math.floor((vh - h) / 2) + "px";
+    hearthEl.classList.toggle("narrow", vw / vh < 0.75);
+  }
+  function setVid(s, why) { vidState = s; if (hearthEl) { hearthEl.setAttribute("data-vid", s); if (why) hearthEl.setAttribute("data-why", why); } }
+  function stopVideo() {
+    clearInterval(vidTimer); vidTimer = null;
+    if (!vid) return;
+    try { vid.pause(); vid.removeAttribute("src"); vid.load(); } catch (e) {}
+    if (vid.parentNode) vid.parentNode.removeChild(vid);
+    vid = null;
+  }
+  function failVideo(why) { stopVideo(); setVid("still", why); }
+  function startVideo() {
+    var o = season.overnight || {};
+    if (SQ.novideo || o.video === false || !o.src) { setVid("still", "off"); return; }
+    stopVideo();
+    vid = document.createElement("video");
+    vid.className = "hvid";
+    vid.muted = true; vid.loop = true; vid.autoplay = true; vid.playsInline = true;
+    vid.setAttribute("muted", ""); vid.setAttribute("loop", ""); vid.setAttribute("playsinline", "");
+    vid.setAttribute("preload", "auto");
+    vid.setAttribute("hwz", "on");                       /* BrightSign: hardware video plane */
+    vid.addEventListener("error", function () { failVideo("error"); });
+    vid.src = sfile(o.src);
+    hstage.appendChild(vid);
+    try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    setVid("trying");
+    var t0 = Date.now(); vidLastT = -1; vidStuck = 0;
+    vidTimer = setInterval(function () {
+      if (!vid) return;
+      var ct = vid.currentTime || 0;
+      if (vidState === "trying") {
+        if (ct > 0.4 && !vid.paused) setVid("video");
+        else if (Date.now() - t0 > 12000) failVideo("timeout");
+      } else if (vidState === "video") {
+        if (ct === vidLastT) { if (++vidStuck >= 4) failVideo("stalled"); } else vidStuck = 0;
+      }
+      vidLastT = ct;
+    }, 2000);
+  }
+  function nextCaption() {
+    if (!capsEl) return;
+    var els = capsEl.children;
+    if (els.length < 2) return;
+    els[capIdx % els.length].classList.remove("on");
+    capIdx++;
+    els[capIdx % els.length].classList.add("on");
+  }
+  function applySeason(mode) {
+    var on = seasonOn();
+    var wantLights = on && mode === "day" && season.lights !== false;
+    var wantHearth = on && mode === "night" && hearthOn();
+    if (wantLights && !lightsEl) buildLights();
+    if (lightsEl) lightsEl.classList.toggle("on", wantLights);
+    if (wantHearth && !hearthEl) buildHearth();
+    if (!hearthEl) return;
+    var was = hearthEl.classList.contains("on");
+    if (wantHearth && !was) { hearthEl.classList.add("on"); sizeHearth(); hearthTicks = 0; startVideo(); }
+    else if (!wantHearth && was) { hearthEl.classList.remove("on"); stopVideo(); setVid(""); }
+    if (wantHearth) { if (hearthTicks++ > 0) nextCaption(); }
+  }
+  /* Daytime holiday card copy: countdown to Christmas, then the greeting of the day. */
+  function xmasCopy() {
+    var cc = (season && season.card) || {}, d = String(now()).slice(0, 10), md = d.slice(5);
+    var y = +d.slice(0, 4), m = +d.slice(5, 7), dd = +d.slice(8, 10);
+    if (md >= "11-01" && md <= "12-23") {
+      var n = Math.round((Date.UTC(y, 11, 25) - Date.UTC(y, m - 1, dd)) / 864e5);
+      return { kicker: cc.countdown_kicker || "THE JADE · HOLIDAY COUNTDOWN", num: n,
+               label: n === 1 ? (cc.countdown_label_one || "day until Christmas") : (cc.countdown_label || "days until Christmas"),
+               sub: cc.countdown_sub || "" };
+    }
+    var k = cc.kicker || "THE JADE · WINTER HAVEN", sub = cc.sub || "";
+    if (md === "12-24") return { kicker: k, title: cc.eve || "Christmas Eve", sub: cc.eve_sub || sub };
+    if (md === "12-25") return { kicker: k, title: cc.christmas || "Merry Christmas", sub: sub };
+    if (md === "01-01") return { kicker: k, title: cc.newyear || "Happy New Year", sub: sub };
+    return { kicker: k, title: cc.after || "Happy Holidays", sub: sub };
+  }
+  function xmasHTML() {
+    var c = xmasCopy();
+    return '<div class="xwrap">' +
+      '<img class="xbg" src="' + sfile("hearth-card.jpg") + '" alt="">' +
+      (season.snow !== false ? snowHTML(30, 5) : "") +
+      '<div class="xcard">' +
+        '<div class="k">' + esc(c.kicker) + '</div><div class="r"></div>' +
+        (c.num != null ? '<div class="xnum">' + c.num + '</div><div class="xscript">' + esc(c.label) + '</div>'
+                       : '<h1 class="xscript">' + esc(c.title) + '</h1>') +
+        (c.sub ? '<p>' + esc(c.sub) + '</p>' : "") +
+        '<img class="lg" src="' + LOGO + '" alt="The Jade">' +
+      '</div></div>';
+  }
+  function loadSeason() {
+    return fetch("season.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); }).then(function (s) { season = s; }).catch(function () {});
+  }
+
   function markNarrow() {
     panes.forEach(function (p) {
       var r = p.root.getBoundingClientRect();
@@ -238,6 +421,7 @@
   function seqFor(kind) {
     if (inOvernight()) {
       var sd = (cfg.overnight && cfg.overnight.sign_seconds) || 25;
+      if (hearthOn()) return [{ k: "blank", dwell: sd }];      /* the hearth covers the screen */
       var oseq = (cfg.overnight_cards || OVERNIGHT_CARDS).map(function (c) {
         return { k: "night", card: c, dwell: sd };
       });
@@ -253,9 +437,11 @@
       generalFiles(data.general_banners).forEach(function (f) { specials.push({ k: "img", dir: DIRS.side.general, f: f }); });
     }
     if ((cfg.weather || {}).enabled && wx) specials.push({ k: "wx", dwell: (cfg.weather.dwell_seconds || 14) });
+    if (seasonOn() && (season.card || {}).enabled !== false) specials.push({ k: "xmas" });
     var n = (kind === "main" ? (cfg.countdown && cfg.countdown.every_n) : cfg.general_every_n) || 3;
     if ((DEMO_CD || DEMO_ST) && specials.length && specials[0].k === "cd") seq.push(specials[0]);
     if (DEMO_WX) { var wxi = specials.filter(function (s) { return s.k === "wx"; }); if (wxi.length) seq.push(wxi[0]); }
+    if (SQ.xmas) { var xi = specials.filter(function (s) { return s.k === "xmas"; }); if (xi.length) seq.push(xi[0]); }
     for (var i = 0; i < act.length; i++) {
       seq.push({ k: "img", dir: DIRS[kind].sign, f: act[i].file });
       if (specials.length && ((i + 1) % n === 0)) { seq.push(specials[si % specials.length]); si++; }
@@ -319,6 +505,10 @@
             '<img class="lg" src="' + LOGO + '" alt="">' +
           '</div>' +
         '</div>';
+    } else if (item.k === "blank") {
+      layer.innerHTML = "";
+    } else if (item.k === "xmas") {
+      layer.innerHTML = xmasHTML();
     } else if (item.k === "wx") {
       layer.innerHTML = weatherHTML() || "";
     } else if (item.k === "cd") {
@@ -332,6 +522,7 @@
       layer.innerHTML =
         '<div class="cdwrap' + (live ? " live" : "") + '">' +
           '<img class="cdbg" src="' + (item.art || "signs/main_signs/") + s.file + '" alt="">' +
+          (seasonOn() && season.snow !== false ? snowHTML(22, 3) : "") +
           '<div class="cdol">' +
             '<div class="cdk' + (sport ? " sport" : "") + '">' + kick + '</div>' +
             '<div class="cdt">' + esc((s.title || "").toUpperCase()) + '</div>' +
@@ -362,6 +553,7 @@
     }
   }
   setInterval(tickTimers, 500);
+  window.__jadeSeason = function () { return { on: seasonOn(), hearth: !!(hearthEl && hearthEl.classList.contains("on")), video: vidState, why: hearthEl ? hearthEl.getAttribute("data-why") : null, lights: !!(lightsEl && lightsEl.classList.contains("on")) }; };
 
   /* Corner chip = today's featured event (same answer as the countdown card):
      the next start still ahead today, else the one that started most recently
@@ -409,7 +601,7 @@
     var back = (p.front === p.a) ? p.b : p.a;
     var out = p.front;
     renderItem(back, item);
-    var img = back.querySelector("img.fill, img.cdbg");
+    var img = back.querySelector("img.fill, img.cdbg, img.xbg");
     var go = function () {
       if (!out) { setT(back, "none", 1, false); p.front = back; updateChips(); return; }
       var soft = (type === "zoom" || type === "flip");
@@ -430,6 +622,7 @@
   function tick() {
     var mode = inOvernight() ? "night" : "day";
     if (mode !== lastMode) { idx = 0; lastMode = mode; }
+    applySeason(mode);
     if (mode === "day") loadWeather(false);
     var seqs = {};
     panes.forEach(function (p) { seqs[p.kind] = seqFor(p.kind); });
@@ -459,6 +652,7 @@
   function load() {
     fetch("playlist.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); }).then(applyData).catch(function () {});
+    loadSeason();
   }
   function loop() { tick(); setTimeout(loop, (curDwell || cfg.dwell_seconds || 12) * 1000); }
   setInterval(load, (cfg.data_refresh_minutes || 5) * 60 * 1000);
@@ -470,5 +664,6 @@
 
   fetch("playlist.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { return r.json(); }).then(applyData).catch(function () {})
+    .then(loadSeason)
     .then(function () { loadWeather(true); setTimeout(loop, 250); });
 })();

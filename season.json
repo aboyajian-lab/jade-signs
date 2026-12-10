@@ -1,0 +1,72 @@
+{
+  "_about": "Courtyard holiday layer. Read by jade-screen.js on load and every data refresh. Dates are venue (America/New_York) YYYY-MM-DD, inclusive; outside them nothing seasonal shows. Kept out of playlist.json on purpose so the monthly rebuild never drops it. Set enabled to false to switch it all off at once.",
+  "enabled": true,
+  "id": "holidays-2026",
+  "startsOn": "2026-12-01",
+  "endsOn": "2027-01-01",
+  "v": 1,
+  "lights": true,
+  "snow": true,
+  "card": {
+    "enabled": true,
+    "countdown_kicker": "THE JADE · HOLIDAY COUNTDOWN",
+    "countdown_sub": "Happy holidays from all of us at The Jade.",
+    "kicker": "THE JADE · WINTER HAVEN",
+    "eve": "Christmas Eve",
+    "eve_sub": "Merry Christmas from all of us at The Jade.",
+    "christmas": "Merry Christmas",
+    "after": "Happy Holidays",
+    "newyear": "Happy New Year",
+    "sub": "From all of us at The Jade.",
+    "countdown_label": "days until Christmas",
+    "countdown_label_one": "day until Christmas"
+  },
+  "overnight": {
+    "hearth": true,
+    "video": true,
+    "src": "hearth-loop.mp4",
+    "poster": "hearth-poster.jpg",
+    "layers": {
+      "fire": {
+        "rect": [
+          600,
+          420,
+          720,
+          520
+        ],
+        "files": [
+          "fire-1.png",
+          "fire-2.png"
+        ]
+      },
+      "tree": {
+        "rect": [
+          20,
+          30,
+          560,
+          960
+        ],
+        "files": [
+          "tree-1.png"
+        ]
+      },
+      "glass": [
+        1510,
+        166,
+        283,
+        468
+      ]
+    },
+    "captions": [
+      {
+        "script": "Happy Holidays",
+        "sub": "FROM ALL OF US AT THE JADE",
+        "notice": [
+          "COURTYARD CLOSED · 10 PM – 6 AM",
+          "QUIET HOURS",
+          "ALL ACTIVITIES ARE RECORDED"
+        ]
+      }
+    ]
+  }
+}

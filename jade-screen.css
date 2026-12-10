@@ -205,3 +205,107 @@ html, body { margin:0; padding:0; width:100%; height:100%; background:var(--canv
 #fallback h1 { font-size:9vmin; letter-spacing:.35em; margin:0; font-weight:400; }
 #fallback p  { font-size:3.2vmin; letter-spacing:.18em; opacity:.75; margin-top:2vmin;
                font-family:Verdana,Arial,sans-serif; }
+
+/* ==========================================================================
+   Holiday season layer (season.json, 2026-12-09). Everything here is plain
+   <img> + opacity/transform, the same features the rotation already runs.
+   ========================================================================== */
+
+/* Great Vibes (SIL Open Font License, season/fonts/), for the holiday script lines only.
+   Falls back to Georgia italic if the player will not load web fonts. */
+@font-face { font-family:"Jade Script"; font-weight:400; font-style:normal; font-display:block;
+             src:url("season/fonts/great-vibes-latin-400-normal.woff2") format("woff2"),
+                 url("season/fonts/great-vibes-latin-400-normal.woff") format("woff"); }
+
+/* string lights along the top edge (daytime). Under the Tonight chip (z 6). */
+#xlights { position:absolute; left:0; right:0; top:0; height:7.4vh; z-index:5; pointer-events:none;
+           overflow:hidden; display:none; }
+#xlights.on { display:block; }
+#xlights img { position:absolute; top:0; left:50%; height:100%; width:auto; transform:translateX(-50%); }
+#xlights .g0 { animation:xtw 3.1s ease-in-out infinite alternate; }
+#xlights .g1 { animation:xtw 3.9s ease-in-out -1.3s infinite alternate; }
+#xlights .g2 { animation:xtw 2.7s ease-in-out -2.2s infinite alternate; }
+@keyframes xtw { from { opacity:1; } to { opacity:.12; } }
+
+/* light snowfall inside a card, behind its words */
+.xsnow { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.xsnow i { position:absolute; top:0; display:block; border-radius:50%; background:#F3EEE6;
+           animation-name:xfall; animation-timing-function:linear; animation-iteration-count:infinite; }
+@keyframes xfall { 0%   { transform:translate3d(0,-3vh,0); }
+                   50%  { transform:translate3d(2.4vh,50vh,0); }
+                   100% { transform:translate3d(-1vh,104vh,0); } }
+
+/* daytime holiday card (general rotation) */
+.xwrap { position:absolute; inset:0; overflow:hidden; background:#0b0605; }
+.xbg   { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.xcard { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+         justify-content:center; text-align:center; padding:0 6%; box-sizing:border-box;
+         color:var(--cream); font-family:var(--ui); }
+.xcard .k  { font-size:2.4vh; letter-spacing:.40em; font-weight:700; color:var(--jade); }
+.xcard .r  { width:7vh; height:.4vh; background:var(--jade); margin:2.4vh 0 1.4vh; opacity:.85; }
+.xcard .xnum { font-family:Georgia,'Times New Roman',serif; font-size:30vh; line-height:.95; font-weight:400;
+               color:#F6E7C8; text-shadow:0 1vh 5vh rgba(0,0,0,.75); font-variant-numeric:lining-nums; }
+.xcard .xscript { font-family:"Jade Script", Georgia, 'Times New Roman', serif; font-style:normal; font-weight:400;
+                  font-size:9vh; line-height:1.1; color:#F6E7C8; text-shadow:0 .8vh 4vh rgba(0,0,0,.8);
+                  margin-top:-.6vh; white-space:nowrap; }
+.xcard h1.xscript { font-size:17vh; line-height:1.15; margin:.5vh 0 0; }
+.xcard h1  { margin:1vh 0 0; font-family:Georgia,'Times New Roman',serif; font-weight:400; font-size:15vh;
+             line-height:1.02; color:#F6E7C8; text-shadow:0 1vh 5vh rgba(0,0,0,.75); }
+.xcard p   { margin:3vh 0 0; font-size:3vh; line-height:1.4; font-weight:500; color:#E6D9C3; }
+.xcard .lg { width:15vh; margin-top:5vh; opacity:.8; }
+.narrow .xcard { padding:0 7%; }
+.narrow .xcard .k { font-size:1.6vh; letter-spacing:.2em; }
+.narrow .xcard .xnum { font-size:22vh; }
+.narrow .xcard .xscript { font-size:6.4vh; white-space:normal; }
+.narrow .xcard h1.xscript { font-size:9.4vh; line-height:1.05; }
+.narrow .xcard p { font-size:2.2vh; }
+.narrow .xcard .lg { width:12vh; }
+
+/* overnight hearth: covers the whole screen, above both panes and chips */
+#hearth { position:absolute; inset:0; z-index:8; overflow:hidden; background:#000; display:none; }
+#hearth.on { display:block; }
+.hstage { position:absolute; left:0; top:0; width:100%; height:100%; overflow:hidden; }
+.hstage img, .hvid { position:absolute; display:block; }
+.hposter, .hvid { left:0; top:0; width:100%; height:100%; }
+.hvid { object-fit:cover; opacity:0; background:transparent; }
+#hearth[data-vid="video"] .hvid { opacity:1; }
+#hearth[data-vid="video"] .hposter, #hearth[data-vid="video"] .hlay { display:none; }
+/* living still: two fire frames and one tree frame cross-fade over the poster */
+.hf1 { animation:hfa 1.9s ease-in-out infinite alternate; }
+.hf2 { animation:hfa 2.6s ease-in-out -1.1s infinite alternate; }
+.ht1 { animation:hfa 4.2s ease-in-out infinite alternate; }
+@keyframes hfa { from { opacity:0; } to { opacity:1; } }
+.hsnow { position:absolute; overflow:hidden; }
+.hsnow b { position:absolute; top:0; width:1px; height:100%; animation:hsn linear infinite; }
+.hsnow b::before { content:""; position:absolute; left:0; top:0; width:var(--s,.3vh); height:var(--s,.3vh);
+                   border-radius:50%; background:#E8EEFA; }
+@keyframes hsn { from { transform:translateY(-6%); } to { transform:translateY(100%); } }
+/* captions: bottom centre over a soft scrim; the block creeps a few px (anti burn-in) */
+.hscrim { position:absolute; left:0; right:0; bottom:0; height:31%;
+          background:linear-gradient(to bottom, rgba(10,5,3,0), rgba(10,5,3,.55) 55%, rgba(10,5,3,.78)); }
+.hcaps { position:absolute; left:0; right:0; bottom:3.4%; height:26%; animation:creep 900s linear infinite; }
+.hcap { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center;
+        text-align:center; color:#F3E9D8; font-family:var(--ui); opacity:0; transition:opacity 1.6s ease; }
+.hcap.on { opacity:1; }
+.hcap .k { font-size:2.1vh; letter-spacing:.36em; font-weight:700; color:var(--jade); margin-bottom:1.2vh; }
+.hcap h2 { margin:0; font-family:Georgia,'Times New Roman',serif; font-weight:400; font-size:6.6vh; line-height:1.05;
+           text-shadow:0 .6vh 3vh rgba(0,0,0,.8); }
+.hcap p  { margin:1.2vh 0 0; font-size:2.6vh; font-weight:500; color:#E2D3BC; text-shadow:0 .4vh 2vh rgba(0,0,0,.8); }
+.hcap .hlogo { width:15vh; margin-bottom:1.6vh; opacity:.92; }
+.hcap .hs { font-family:"Jade Script", Georgia, 'Times New Roman', serif; font-size:9.6vh; line-height:1.08;
+            color:#F8EBD2; text-shadow:0 .4vh 1.2vh rgba(0,0,0,.6), 0 0 4vh rgba(255,190,110,.35); white-space:nowrap; }
+.hcap .hs + p { margin-top:0; font-size:2.1vh; letter-spacing:.42em; font-weight:600; color:#EADBC2; }
+.hcap .hr { width:7vh; height:.35vh; background:var(--jade); opacity:.8; margin:1.6vh 0 1.4vh; }
+.hcap .hn { font-size:1.9vh; letter-spacing:.24em; font-weight:700; color:#E9DFCF; text-shadow:0 .3vh 1.6vh rgba(0,0,0,.9); }
+.hcap .hn span + span::before { content:"\00B7"; color:var(--jade); margin:0 1.1em; }
+#hearth.narrow .hcap .hs { font-size:7.2vh; white-space:normal; }
+#hearth.narrow .hcap .hs + p { font-size:1.5vh; letter-spacing:.2em; }
+#hearth.narrow .hcap .hn { font-size:1.45vh; letter-spacing:.12em; }
+#hearth.narrow .hcap .hn span { display:block; margin-top:.6vh; }
+#hearth.narrow .hcap .hn span + span::before { content:none; }
+#hearth.narrow .hcaps { bottom:4%; }
+#hearth.narrow .hcap { padding:0 6%; box-sizing:border-box; }
+#hearth.narrow .hcap h2 { font-size:4.6vh; }
+#hearth.narrow .hcap p { font-size:2vh; }
+#hearth.narrow .hcap .k { font-size:1.5vh; letter-spacing:.18em; }
+#hearth.narrow .hcap .hlogo { width:11vh; }

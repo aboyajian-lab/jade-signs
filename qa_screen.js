@@ -42,7 +42,19 @@ const CASES = [
   { name: 'side-showtime-sports',  page: 'banner.html', q: '?demo=showtime',  w: 442,  h: 1080, live: true, sports: true, longTitle: true },
   { name: 'side-weather',          page: 'banner.html', q: '?demo=weather',   w: 442,  h: 1080 },
   { name: 'side-overnight',        page: 'banner.html', q: '?demo=overnight', w: 442,  h: 1080, wait: 9000 },
-  { name: 'screen-composite',      page: 'screen.html', q: '',                w: 1920, h: 1080, wait: 15000 }
+  { name: 'screen-composite',      page: 'screen.html', q: '',                w: 1920, h: 1080, wait: 15000 },
+  /* holiday season layer (season.json) — dated so the cases run whatever day QA runs */
+  { name: 'main-xmas-countdown',   page: 'main.html',   q: '?demo=xmas&at=2026-12-10T14:00',  w: 1920, h: 1080 },
+  { name: 'side-xmas-countdown',   page: 'banner.html', q: '?demo=xmas&at=2026-12-24T14:00',  w: 442,  h: 1080 },
+  { name: 'main-xmas-greeting',    page: 'main.html',   q: '?demo=xmas&at=2026-12-25T14:00',  w: 1920, h: 1080 },
+  { name: 'side-xmas-greeting',    page: 'banner.html', q: '?demo=xmas&at=2026-12-28T14:00',  w: 442,  h: 1080 },
+  { name: 'main-countdown-season', page: 'main.html',   q: '?demo=countdown&at=2026-12-10T14:00', w: 1920, h: 1080 },
+  { name: 'main-hearth-still',     page: 'main.html',   q: '?demo=overnight&novideo&at=2026-12-10T23:00', w: 1920, h: 1080, wait: 7000, hearth: true },
+  { name: 'side-hearth-still',     page: 'banner.html', q: '?demo=overnight&novideo&at=2026-12-10T23:00', w: 442,  h: 1080, wait: 7000, hearth: true },
+  { name: 'screen-hearth',         page: 'screen.html', q: '?demo=overnight&at=2026-12-10T23:00', w: 1920, h: 1080, wait: 16000, hearth: true },
+  { name: 'screen-day-season',     page: 'screen.html', q: '?at=2026-12-10T14:00',             w: 1920, h: 1080, wait: 9000 },
+  { name: 'screen-season-off',     page: 'screen.html', q: '?season=off&at=2026-12-10T14:00',  w: 1920, h: 1080, wait: 9000 },
+  { name: 'screen-after-season',   page: 'screen.html', q: '?demo=overnight&at=2027-01-02T23:00', w: 1920, h: 1080, wait: 9000 }
 ];
 
 /* Deterministic stand-in for Open-Meteo so QA never depends on the network. */
@@ -121,7 +133,7 @@ function mockWeather() {
         const pr = pane.getBoundingClientRect();
         pane.querySelectorAll('*').forEach(el => {
           /* decorative background layers are intentionally oversized inside overflow:hidden */
-          if (el.closest('.wxbg, .nightbg, .nightstars, .wxrain, .cdbg')) return;
+          if (el.closest('.wxbg, .nightbg, .nightstars, .wxrain, .cdbg, .xsnow, .xbg')) return;
           if (el.tagName === 'IFRAME' || el.classList.contains('cdbg')) return;
           const r = el.getBoundingClientRect();
           if (!r.width || !r.height) return;
@@ -141,7 +153,19 @@ function mockWeather() {
       const clipped = [];
       document.querySelectorAll('.pane .cdt, .pane .chip .v, .pane h1, .pane .wxcond, .pane .wxloc')
         .forEach(el => { if (el.scrollWidth > el.clientWidth + 2) clipped.push((el.className || '') + ': ' + (el.textContent || '').trim().slice(0, 40)); });
-      return { over: out, clipped: clipped };
+      /* hearth captions sit outside the panes: keep the showing one inside the viewport */
+      const vw = window.innerWidth, vh = window.innerHeight;
+      document.querySelectorAll('#hearth.on .hcap.on, #hearth.on .hcap.on *').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        if (r.left < -1.5 || r.right > vw + 1.5 || r.top < -1.5 || r.bottom > vh + 1.5)
+          out.push({ cls: 'hearth ' + (el.className || el.tagName), txt: (el.textContent || '').trim().slice(0, 40),
+                     box: [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)], pane: [0, vw, 0, vh] });
+        if ((el.tagName === 'H2' || (el.classList && el.classList.contains('hs'))) && el.scrollWidth > el.clientWidth + 2) clipped.push('hearth: ' + el.textContent);
+      });
+      document.querySelectorAll('.pane .xcard h1, .pane .xcard .xlab, .pane .xcard p')
+        .forEach(el => { if (el.scrollWidth > el.clientWidth + 2) clipped.push('xcard: ' + (el.textContent || '').trim().slice(0, 40)); });
+      return { over: out, clipped: clipped, season: window.__jadeSeason ? window.__jadeSeason() : null };
     });
 
     if (SHOTS) await page.screenshot({ path: SHOTS + '/' + c.name + '.png' });
@@ -157,6 +181,7 @@ function mockWeather() {
     } else {
       console.log('ok    ' + c.name);
     }
+    if (c.hearth || /season|xmas/.test(c.name)) console.log('        season: ' + JSON.stringify(report.season));
     await page.close();
     await browser.close();
   }
