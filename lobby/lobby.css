@@ -244,3 +244,125 @@ body.has-strip { --safe-b: 150px; }
 #cast-strip .cast-how { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
 #cast-strip .cast-how-1, #cast-strip .cast-how-2 { display: block; white-space: nowrap; }
 #cast-strip .cast-code { flex: none; margin-left: auto; }
+
+/* ======================================================================
+   v2 (2026-12-09): holiday season layer, video, social, audio "Now playing"
+   ==================================================================== */
+
+/* ---------- season: string lights along the top edge (persistent chrome) */
+#lights { position: absolute; left: 0; top: 0; width: 1920px; height: 96px; display: none; pointer-events: none; }
+.season #lights { display: block; transition: opacity .8s ease; }
+/* the offer stays plain: no seasonal decoration next to a concession */
+body[data-slide="offer"] #lights { opacity: 0; }
+.still #lights { transition: none; }
+#lights svg { display: block; }
+#lights .breathe .glow { animation: breathe 7s ease-in-out infinite alternate; }
+#lights .breathe.b1 .glow { animation-delay: -2.3s; animation-duration: 8.5s; }
+#lights .breathe.b2 .glow { animation-delay: -4.6s; animation-duration: 6.2s; }
+@keyframes breathe { from { opacity: 1; } to { opacity: .25; } }
+.still #lights .glow { animation: none; }
+
+/* ---------- season: snowfall inside a slide, behind its words ---------- */
+.snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.snow i { position: absolute; top: 0; display: block; border-radius: 50%; background: #f6f0e6; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes fall {
+  0%   { transform: translate3d(0, -40px, 0); }
+  50%  { transform: translate3d(var(--sx, 30px), 540px, 0); }
+  100% { transform: translate3d(calc(var(--sx, 30px) * -0.4), 1130px, 0); }
+}
+.still .snow i { animation-play-state: paused; }
+
+/* ---------- season: greeting slide ----------------------------------- */
+.greeting .panel { position: absolute; left: 0; top: 0; bottom: 0; width: 1180px; background: var(--navy); }
+.greeting .photo { left: 1180px; }
+.greeting .photo::after { content: ""; position: absolute; inset: 0; background: rgba(var(--navy-a), .14); }
+.greeting .body { position: absolute; left: var(--edge); top: 210px; width: 1000px; bottom: calc(70px + var(--safe-b)); display: flex; flex-direction: column; justify-content: center; }
+.greeting .rule { width: 96px; height: 3px; background: var(--everglade); margin-bottom: 40px; flex: none; }
+.greeting .h-display { font-size: 150px; line-height: .98; }
+.greeting .line { margin-top: 36px; font-size: 38px; line-height: 1.4; color: var(--sky); max-width: 900px; }
+.greeting .feature { margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(188, 211, 226, .3); }
+.feature-when { font-size: 34px; font-weight: 500; color: var(--sky); line-height: 1.3; }
+.feature-when.now { color: var(--orange); }
+.feature-title { margin-top: 6px; font-family: "Cormorant", serif; font-weight: 500; font-size: 68px; line-height: 1.04; color: var(--cream); }
+.feature-where { margin-top: 8px; font-size: 34px; line-height: 1.3; color: var(--sky); }
+body.has-strip .greeting .h-display { font-size: 132px; }
+body.has-strip .greeting .feature { margin-top: 36px; }
+
+/* ---------- season: big screen + community accents ------------------- */
+.community .ev.featured { border-top-color: var(--everglade); border-top-width: 5px; padding-top: 24px; }
+
+/* ---------- video slides --------------------------------------------- */
+video.clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .7s ease; background: transparent; }
+video.clip.live { opacity: 1; }
+.still video.clip { transition: none; }
+.offer video.clip { left: 1340px; width: 580px; }
+
+/* ---------- social slide --------------------------------------------- */
+.social .panel { position: absolute; left: 0; top: 0; bottom: 0; width: 1180px; background: var(--navy); }
+.social .panel.full { width: auto; right: 0; }
+.social .photo { left: 1180px; }
+.social .photo::after { content: ""; position: absolute; inset: 0; background: rgba(var(--navy-a), .12); }
+.social .body { position: absolute; left: var(--edge); top: 210px; width: 980px; bottom: calc(64px + var(--safe-b)); display: flex; flex-direction: column; justify-content: center; }
+.social .rule { width: 96px; height: 3px; background: var(--orange); margin-bottom: 36px; flex: none; }
+.social.follow .h-display { font-size: 132px; }
+.social .line { margin-top: 26px; font-size: 36px; line-height: 1.4; color: var(--sky); }
+.social .qr-row { margin-top: 52px; display: flex; align-items: center; gap: 48px; }
+.social .qr { flex: none; width: 330px; height: 330px; background: #f4f1ee; border-radius: 2px; }
+.social .qr img { display: block; width: 100%; height: 100%; }
+.social .who { flex: 1 1 auto; min-width: 0; }
+.social .handle { font-size: 50px; font-weight: 500; color: var(--cream); line-height: 1.25; white-space: nowrap; }
+.social .scan { margin-top: 8px; font-size: 34px; line-height: 1.35; color: var(--sky); }
+.social .also { margin-top: 22px; font-size: 34px; line-height: 1.4; color: var(--sky); }
+.social.follow .also { margin-top: 18px; }
+.social.follow .who .also { margin-top: 26px; }
+body.has-strip .social.follow .h-display { font-size: 112px; }
+body.has-strip .social .qr { width: 300px; height: 300px; }
+body.has-strip .social .qr-row { margin-top: 36px; }
+
+.social .posts-h { position: absolute; left: var(--edge); top: 196px; width: 1300px; font-size: 116px; white-space: nowrap; }
+.social .posts { position: absolute; left: var(--edge); top: 356px; width: 1300px; bottom: calc(56px + var(--safe-b)); display: flex; align-items: flex-start; gap: 48px; }
+.social .post { flex: none; display: flex; flex-direction: column; }
+.social .post-img { overflow: hidden; background: var(--blue); }
+.social .post-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.social .post.p0 { width: 440px; }
+.social .post.p0 .post-img { height: 440px; }
+.social .post.p1 { width: 380px; margin-top: 56px; }
+.social .post.p1 .post-img { height: 380px; }
+.social .post.p2 { width: 340px; margin-top: 112px; }
+.social .post.p2 .post-img { height: 340px; }
+.social .post-date { margin-top: 18px; font-size: 26px; font-weight: 500; color: var(--sky); line-height: 1.3; }
+.social .post-cap { margin-top: 6px; font-size: 34px; line-height: 1.38; color: var(--cream); }
+.social.n1 .post.p0 { width: 1300px; flex-direction: row; align-items: flex-start; gap: 56px; }
+.social.n1 .post.p0 .post-img { width: 560px; height: 560px; flex: none; }
+.social.n1 .post.p0 .post-date { margin-top: 10px; font-size: 30px; }
+.social.n1 .post.p0 .post-cap { font-family: "Cormorant", serif; font-weight: 500; font-size: 60px; line-height: 1.12; margin-top: 14px; max-width: 640px; }
+.social.n1 .post.p0 .post-txt { display: flex; flex-direction: column; }
+.social.n2 .post.p0 { width: 500px; } .social.n2 .post.p0 .post-img { height: 500px; }
+.social.n2 .post.p1 { width: 420px; } .social.n2 .post.p1 .post-img { height: 420px; }
+.social .side { position: absolute; right: var(--edge); top: 206px; width: 320px; }
+.social .side .qr { width: 320px; height: 320px; }
+.social .side .handle { margin-top: 16px; font-size: 30px; }
+.social .side .scan { margin-top: 2px; font-size: 26px; }
+.social .post-cap { --lines: 3; }
+.social.n1 .post-cap { --lines: 6; }
+body.has-strip .social .post-cap { --lines: 2; }
+body.has-strip .social.n1 .post-cap { --lines: 5; }
+body.has-strip .social .post.p0 { width: 360px; } body.has-strip .social .post.p0 .post-img { height: 360px; }
+body.has-strip .social .post.p1 { width: 320px; margin-top: 40px; } body.has-strip .social .post.p1 .post-img { height: 320px; }
+body.has-strip .social .post.p2 { width: 290px; margin-top: 80px; } body.has-strip .social .post.p2 .post-img { height: 290px; }
+body.has-strip .social.n1 .post.p0 { width: 1300px; } body.has-strip .social.n1 .post.p0 .post-img { width: 480px; height: 480px; }
+body.has-strip .social.n2 .post.p0 { width: 420px; } body.has-strip .social.n2 .post.p0 .post-img { height: 420px; }
+body.has-strip .social.n2 .post.p1 { width: 360px; } body.has-strip .social.n2 .post.p1 .post-img { height: 360px; }
+
+/* ---------- audio mode: "Now playing" line in the chrome -------------- */
+/* sits in the top band between the wordmark and the clock, where no slide puts words */
+#np-line { position: absolute; right: 620px; top: 70px; max-width: 700px; display: flex; align-items: center; gap: 16px; padding: 6px 16px 7px; background: rgba(var(--navy-a), .86); border-radius: 2px; white-space: nowrap; font-size: 26px; line-height: 1.3; }
+#np-line[hidden] { display: none; }
+#np-line::before { content: ""; width: 36px; height: 3px; background: var(--orange); flex: none; }
+.np-label { flex: none; font-weight: 500; color: var(--sky); }
+.np-title { min-width: 0; overflow: hidden; color: var(--cream); }
+
+@media (prefers-reduced-motion: reduce) {
+  .snow, #lights .glow { animation: none; }
+  .snow { display: none; }
+}

@@ -1,0 +1,17 @@
+{
+  "_note": "Lobby TV social slide. To add a post: put its photo in lobby/social/ (real photo, max 1920 px wide, no identifiable resident faces) and add an entry to posts, newest first. With no posts the slide shows a simple 'Follow along' card. See lobby/README.md.",
+  "platform": "instagram",
+  "handle": "@thejaderesidenceswh",
+  "profileUrl": "https://www.instagram.com/thejaderesidenceswh/",
+  "qr": "qr/instagram.svg",
+  "headline": "Follow along *on Instagram.*",
+  "scanLine": "Scan to follow us on Instagram",
+  "postsHeadline": "From our *Instagram.*",
+  "photo": "pet-park.jpg",
+  "focus": "24% 50%",
+  "also": [
+    { "platform": "facebook", "label": "The Jade Residences", "profileUrl": "https://www.facebook.com/p/The-Jade-Residences-61556919368612/", "qr": "qr/facebook.svg" },
+    { "platform": "tiktok", "handle": "@thejadeapartments", "profileUrl": "https://www.tiktok.com/@thejadeapartments", "qr": "qr/tiktok.svg" }
+  ],
+  "posts": []
+}

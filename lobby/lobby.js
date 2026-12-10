@@ -17,12 +17,15 @@
   var CASTDEMO = Q.castdemo === "1";
   var QA = !!(HOLD || Q.at || MOCK);
   var DWELL_QA = +Q.dwell || 0;     // QA only: every slide holds this many seconds
+  var VIDEOFAIL = MOCK ? (Q.videofail || "") : "";   // QA only: "stall" | "error" | "blank"
+  var SOCIAL_QA = MOCK && /^[0-3]$/.test(Q.social || "") ? +Q.social : -1;   // QA only: fixture posts
+  var AUDIO_QA = MOCK && Q.audiotest === "1";       // QA only: audio mode with generated test tones
 
   var stage = document.getElementById("stage");
   var slidesEl = document.getElementById("slides");
   var body = document.body;
 
-  var cfg = null, events = [];
+  var cfg = null, events = [], social = null;
   var current = null;          // { el, spec }
   var seqIdx = 0, reelPtr = {}, timer = null, lastAdvance = Date.now(), advancing = false;
   var casting = false, resting = false;
@@ -172,6 +175,7 @@
       resting = true;
       document.getElementById("rest").hidden = false;
       clearTimeout(timer);
+      VideoCtl.stop();
       Music.pause();
     } else if (on && resting) {
       resting = false;
@@ -187,7 +191,85 @@
   function refreshData(first) {
     var pc = fetchJSON(BASE + "lobby.json").then(function (c) { if (c && c.reel) cfg = c; }).catch(function () {});
     var pe = fetchJSON(BASE + "events.json").then(function (d) { if (d && d.events) events = d.events; }).catch(function () {});
-    return Promise.all([pc, pe]);
+    var ps = fetchJSON(BASE + "social.json").then(function (d) { if (d && (d.handle || d.profileUrl)) social = d; }).catch(function () {});
+    return Promise.all([pc, pe, ps]).then(function () { if (cfg) applySeason(); });
+  }
+
+  /* ======================================================================
+     Holiday season layer. cfg.season = { id, startsOn, endsOn } (venue dates,
+     inclusive). Outside those dates nothing seasonal renders: no code change
+     needed to switch it off.
+     ==================================================================== */
+  function seasonOn() {
+    var s = cfg && cfg.season;
+    if (!s || s.enabled === false) return false;
+    var d = dateStr(nowV());
+    return (!s.startsOn || d >= s.startsOn) && (!s.endsOn || d <= s.endsOn);
+  }
+  var lightsBuilt = false;
+  function applySeason() {
+    var on = seasonOn(), has = /(^|\s)season(\s|$)/.test(body.className);
+    if (on && !has) body.className += " season";
+    if (!on && has) body.className = body.className.replace(/\s*\bseason\b/g, "");
+    body.setAttribute("data-season", on ? ((cfg.season && cfg.season.id) || "on") : "");
+    if (on && !lightsBuilt) { buildLights(); lightsBuilt = true; }
+  }
+  /* A swag of bistro bulbs along the top edge of the stage, like the string lights under the
+     courtyard pergola. One SVG, ~30 circles; a few bulbs breathe (opacity only). */
+  function buildLights() {
+    var holder = document.getElementById("lights");
+    if (!holder) return;
+    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 1920 96"); svg.setAttribute("width", "1920"); svg.setAttribute("height", "96");
+    svg.setAttribute("aria-hidden", "true");
+    var defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = '<radialGradient id="bulb-glow"><stop offset="0" stop-color="#ffe7c2" stop-opacity=".55"/><stop offset=".45" stop-color="#f4b97d" stop-opacity=".22"/><stop offset="1" stop-color="#f4b97d" stop-opacity="0"/></radialGradient>';
+    svg.appendChild(defs);
+    // two catenary-ish swags hung from three points just above the frame
+    var spans = [[2, 700, 30], [700, 1340, 22], [1340, 1918, 26]], d = "", bulbs = [];
+    spans.forEach(function (sp) {
+      var x0 = sp[0], x1 = sp[1], dip = sp[2], y0 = 4;
+      d += "M" + x0 + " " + y0 + " Q" + ((x0 + x1) / 2) + " " + (y0 + dip * 2) + " " + x1 + " " + y0 + " ";
+      var n = Math.round((x1 - x0) / 76);
+      for (var i = 1; i < n; i++) {
+        var t = i / n, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x1) / 2) + t * t * x1;
+        var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + dip * 2) + t * t * y0;
+        if (x > 8 && x < 1912) bulbs.push([x, y]);
+      }
+    });
+    var wire = document.createElementNS(NS, "path");
+    wire.setAttribute("d", d); wire.setAttribute("fill", "none"); wire.setAttribute("stroke", "#c9c2b8"); wire.setAttribute("stroke-width", "1.6");
+    wire.setAttribute("stroke-opacity", ".45");
+    svg.appendChild(wire);
+    bulbs.forEach(function (b, i) {
+      var g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "bulb" + (i % 5 === 2 ? " breathe b" + (i % 3) : ""));
+      g.innerHTML = '<line x1="' + b[0].toFixed(1) + '" y1="' + b[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + (b[1] + 9).toFixed(1) + '" stroke="#c9c2b8" stroke-opacity=".45" stroke-width="1.6"/>' +
+        '<circle class="glow" cx="' + b[0].toFixed(1) + '" cy="' + (b[1] + 17).toFixed(1) + '" r="22" fill="url(#bulb-glow)"/>' +
+        '<circle cx="' + b[0].toFixed(1) + '" cy="' + (b[1] + 17).toFixed(1) + '" r="6.5" fill="#ffe2b8"/>' +
+        '<circle cx="' + (b[0] - 1.8).toFixed(1) + '" cy="' + (b[1] + 15).toFixed(1) + '" r="2.2" fill="#fff6e8"/>';
+      svg.appendChild(g);
+    });
+    holder.appendChild(svg);
+  }
+  /* Snowfall inside one slide (behind its words): at most cfg.season.snowFlakes (≤40)
+     small dots, transform/opacity only. Seeded so QA screenshots repeat. */
+  function snowLayer(kind) {
+    var s = cfg.season || {};
+    if (!seasonOn() || s.snow === false || (s.snowOn || []).indexOf(kind) < 0) return null;
+    var n = Math.max(0, Math.min(40, +s.snowFlakes || 34)), wrap = h("div", "snow"), seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (var i = 0; i < n; i++) {
+      var f = h("i"), size = 4 + Math.round(rnd() * 7), dur = 16 + rnd() * 14;
+      f.style.left = (rnd() * 100).toFixed(2) + "%";
+      f.style.width = f.style.height = size + "px";
+      f.style.opacity = (0.35 + rnd() * 0.45).toFixed(2);
+      f.style.setProperty("--sx", Math.round((rnd() - 0.5) * 120) + "px");
+      f.style.animationDuration = dur.toFixed(1) + "s";
+      f.style.animationDelay = (-rnd() * dur).toFixed(1) + "s";
+      wrap.appendChild(f);
+    }
+    return wrap;
   }
 
   /* ======================================================================
@@ -208,6 +290,10 @@
       } catch (e) {}
       try { text = JSON.stringify(cfg || {}); } catch (e2) {}
       while ((m = re.exec(text))) urls.push(BASE + "photos/" + m[1]);
+      // social post images and QR codes (paths relative to lobby/); videos are never stored
+      var re2 = /"((?:social|qr)\/[A-Za-z0-9_.\/-]+\.(?:jpe?g|png|webp|svg))"/g, st = "";
+      try { st = JSON.stringify(social || {}); } catch (e3) {}
+      while ((m = re2.exec(st))) urls.push(BASE + m[1]);
       for (i = 0; i < urls.length; i++) {
         if (seen[urls[i]]) continue; seen[urls[i]] = 1;
         fetch(urls[i]).catch(function () {});
@@ -310,7 +396,122 @@
   var Music = (function () {
     var player = null, ready = false, vol = 35, pausedByUs = false, apiLoading = false;
     var errTimes = [], recreateTimes = [], lastT = -1, stallCount = 0, giveUpUntil = 0, id = "";
-    var vid = "", listId = "", listFailed = false;
+    var vid = "", listId = "", listFailed = false, ccFor = "";
+    var mode = "";                    // "youtube" | "audio" (music.source)
+    // YouTube shows captions on some devices by default. Never on this screen.
+    function noCaptions() {
+      if (!player) return;
+      try { player.unloadModule("captions"); } catch (e1) {}
+      try { player.unloadModule("cc"); } catch (e2) {}
+      try { player.setOption("captions", "track", {}); } catch (e3) {}
+    }
+    function sourceOf() {
+      if (AUDIO_QA) return "audio";
+      var s = String(((cfg && cfg.music) || {}).source || "youtube").toLowerCase();
+      return s === "audio" ? "audio" : "youtube";
+    }
+
+    /* ---- audio mode: plain <audio>, music.tracks (shuffled, looping) or music.stream ---- */
+    var Au = { el: null, list: [], idx: 0, lastT: -1, stillFor: 0, fails: 0, key: "", retry: null, dog: null };
+    var npLine = document.getElementById("np-line"), npTitle = document.getElementById("np-title");
+    function npShow(t) {
+      npTitle.textContent = t || "";
+      npLine.hidden = !t;
+      if (!t) return;
+      var words = String(t).split(/\s+/);
+      while (overflows(npTitle) && words.length > 1) { words.pop(); npTitle.textContent = words.join(" ").replace(/[\s,;:\-–—|]+$/, "") + "…"; }
+    }
+    function toneWav(freq, secs) {          // QA only: a short generated tone, kept in memory
+      var rate = 8000, n = Math.round(rate * secs), buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf), i;
+      function str(o, s) { for (var k = 0; k < s.length; k++) dv.setUint8(o + k, s.charCodeAt(k)); }
+      str(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+      dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, "data"); dv.setUint32(40, n * 2, true);
+      for (i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * freq * i / rate) * 6000 * Math.min(1, i / 400, (n - i) / 400)), true);
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    }
+    function audioTracks() {
+      var m = (cfg && cfg.music) || {}, out = [];
+      if (AUDIO_QA) {
+        return [
+          { file: toneWav(440, 3), title: "Test tone one, a long title that has to fit on a single quiet line" },
+          { file: URL.createObjectURL(new Blob(["not audio"], { type: "audio/wav" })), title: "Broken test file (must be skipped)" },
+          { file: toneWav(523, 3), title: "Test tone two" }
+        ];
+      }
+      (m.tracks || []).forEach(function (t) {
+        if (typeof t === "string") t = { file: t, title: "" };
+        if (t && t.file) out.push({ file: String(t.file), title: String(t.title || "") });
+      });
+      if (!out.length && m.stream) out.push({ file: String(m.stream), title: String(m.streamTitle || ""), stream: true });
+      return out;
+    }
+    function shuffled(a) {
+      a = a.slice();
+      if (((cfg && cfg.music) || {}).shuffle === false) return a;
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    function audioPlayNext() {
+      clearTimeout(Au.retry);
+      if (!Au.el || resting || pausedByUs) return;
+      if (!Au.list.length) { npShow(""); return; }
+      if (Au.idx >= Au.list.length) { Au.list = shuffled(Au.list); Au.idx = 0; }
+      var t = Au.list[Au.idx++];
+      Au.cur = t; Au.lastT = -1; Au.stillFor = 0;
+      try {
+        Au.el.src = t.file;
+        Au.el.volume = vol / 100;
+        var p = Au.el.play();
+        if (p && p.catch) p.catch(function (err) {
+          if (err && err.name === "NotAllowedError") {           // sound blocked: play muted, unmute on first key
+            try { Au.el.muted = true; Au.el.play().catch(function () {}); armGesture(); } catch (e) {}
+          }
+        });
+      } catch (e) { audioFailed(); }
+      npShow(t.title);
+      body.setAttribute("data-audio", "playing");
+    }
+    function audioFailed() {
+      Au.fails++;
+      body.setAttribute("data-audio", "skipped");
+      if (Au.fails >= Math.max(3, Au.list.length)) {     // nothing plays: rest a minute, then try the list again
+        Au.fails = 0; npShow("");
+        Au.retry = setTimeout(audioPlayNext, 60000);
+        return;
+      }
+      Au.retry = setTimeout(audioPlayNext, 800);
+    }
+    function audioStart() {
+      vol = Math.max(0, Math.min(100, +(cfg && cfg.music && cfg.music.volume) || 35));
+      var tracks = audioTracks();
+      Au.key = JSON.stringify(tracks.map(function (t) { return t.file; }));
+      if (!Au.el) {
+        Au.el = document.createElement("audio");
+        Au.el.preload = "auto";
+        Au.el.setAttribute("aria-hidden", "true");
+        Au.el.addEventListener("ended", function () {
+          Au.fails = 0;
+          if (Au.cur && Au.cur.stream) { Au.idx = 0; Au.retry = setTimeout(audioPlayNext, 3000); } else audioPlayNext();
+        });
+        Au.el.addEventListener("error", function () { if (Au.el.getAttribute("src")) audioFailed(); });
+        Au.el.addEventListener("playing", function () { Au.fails = 0; });
+        document.body.appendChild(Au.el);
+        Au.dog = setInterval(function () {          // stalled (no progress for ~15 s while meant to play): skip
+          if (!Au.el || resting || pausedByUs || !Au.list.length) return;
+          var t = Au.el.currentTime;
+          if (!Au.el.paused && t === Au.lastT) { Au.stillFor += 5; if (Au.stillFor >= 15) { Au.stillFor = 0; audioFailed(); } }
+          else if (Au.el.paused && Au.el.getAttribute("src") && !Au.el.ended) { Au.el.play().catch(function () {}); }
+          else Au.stillFor = 0;
+          Au.lastT = t;
+        }, 5000);
+      }
+      Au.list = shuffled(tracks); Au.idx = 0; Au.fails = 0;
+      if (!Au.list.length) { npShow(""); return; }
+      audioPlayNext();
+    }
+    function audioPause() { try { if (Au.el) Au.el.pause(); } catch (e) {} clearTimeout(Au.retry); }
+    function audioResume() { if (!Au.el) return; try { if (Au.el.getAttribute("src")) Au.el.play().catch(function () {}); else audioPlayNext(); } catch (e) {} }
     // music.url may be any YouTube link (watch?v=...&list=..., youtu.be/..., playlist?list=...);
     // music.playlistId still works. With a video and a list, the list plays; if the list will not
     // load in an embedded player (YouTube "Mix" lists often will not), the one video loops instead.
@@ -340,6 +541,7 @@
     }
     function gesture() {
       if (player && ready) { try { player.unMute(); player.setVolume(vol); } catch (e) {} }
+      if (Au.el) { try { Au.el.muted = false; Au.el.volume = vol / 100; } catch (e4) {} }
       document.removeEventListener("keydown", gesture, true);
       document.removeEventListener("click", gesture, true);
       document.removeEventListener("touchstart", gesture, true);
@@ -356,7 +558,7 @@
       ready = false; lastT = -1; stallCount = 0;
       try {
         var useList = listId && !listFailed;
-        var pv = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1 };
+        var pv = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, loop: 1, modestbranding: 1, cc_load_policy: 0 };
         if (useList) { pv.listType = "playlist"; pv.list = listId; }
         else if (vid) { pv.playlist = vid; }            // one video, looping
         var opts = { width: 356, height: 200, playerVars: pv };
@@ -364,6 +566,7 @@
         opts.events = {
             onReady: function () {
               ready = true;
+              noCaptions();
               try {
                 player.setLoop(true);
                 if (!cfg.music || cfg.music.shuffle !== false) player.setShuffle(true);
@@ -383,11 +586,16 @@
             },
             onStateChange: function (ev) {
               if (ev.data === 1) {
-                try { var d = player.getVideoData(); setTitle(d && d.title); } catch (e) {}
+                try {
+                  var d = player.getVideoData(); setTitle(d && d.title);
+                  if (d && d.video_id !== ccFor) { ccFor = d.video_id; noCaptions(); }
+                } catch (e) {}
               } else if (ev.data === 0) {
                 setTimeout(function () { try { if (player.getPlayerState() === 0) again(); } catch (e) {} }, 1500);
               }
             },
+            // the captions module can load late (per video): switch it off again whenever it does
+            onApiChange: function () { noCaptions(); },
             onError: function () { onErr(); }
         };
         player = new window.YT.Player("yt-player", opts);
@@ -437,6 +645,8 @@
     }
     function start() {
       if (ROOM) return;                               // room mode is silent
+      mode = sourceOf();
+      if (mode === "audio") { showTile(false); audioStart(); return; }
       if (MOCK) {
         var holder = document.getElementById("music-player");
         holder.innerHTML = "";
@@ -456,6 +666,14 @@
     }
     function configChanged() {
       if (ROOM || MOCK) return;
+      if (sourceOf() !== mode) { if (!QA) location.reload(); return; }   // switched YouTube <-> audio: start clean
+      if (mode === "audio") {
+        vol = Math.max(0, Math.min(100, +(cfg && cfg.music && cfg.music.volume) || 35));
+        try { if (Au.el) Au.el.volume = vol / 100; } catch (e5) {}
+        var k = JSON.stringify(audioTracks().map(function (t) { return t.file; }));
+        if (k !== Au.key) audioStart();
+        return;
+      }
       var src = readSource(), nid = src.key === "|" ? "" : src.key;
       vol = Math.max(0, Math.min(100, +(cfg && cfg.music && cfg.music.volume) || 35));
       if (nid === id) { try { if (player && ready) player.setVolume(vol); } catch (e) {} return; }
@@ -466,14 +684,18 @@
     }
     // Diagnostics for whoever is checking the page: what the player is doing right now.
     window.__lobbyMusic = function () {
-      var o = { source: id, video: vid, list: listId, listFailed: listFailed, ready: ready, tile: !tile.hidden };
+      if (mode === "audio") {
+        return { mode: "audio", tracks: Au.list.length, now: Au.cur ? Au.cur.title : "", src: Au.el ? Au.el.currentSrc : "",
+                 paused: Au.el ? Au.el.paused : null, muted: Au.el ? Au.el.muted : null, time: Au.el ? Math.round(Au.el.currentTime) : 0, volume: vol };
+      }
+      var o = { mode: "youtube", source: id, video: vid, list: listId, listFailed: listFailed, ready: ready, tile: !tile.hidden };
       try { if (player && ready) { o.state = player.getPlayerState(); o.muted = player.isMuted(); o.volume = player.getVolume(); o.time = Math.round(player.getCurrentTime()); o.title = (player.getVideoData() || {}).title; o.listLength = (player.getPlaylist() || []).length; } } catch (e) { o.error = String(e); }
       return o;
     };
     return {
       start: start, configChanged: configChanged,
-      pause: function () { pausedByUs = true; try { if (player && ready) player.pauseVideo(); } catch (e) {} },
-      resume: function () { pausedByUs = false; try { if (player && ready) player.playVideo(); } catch (e) {} }
+      pause: function () { pausedByUs = true; if (mode === "audio") { audioPause(); return; } try { if (player && ready) player.pauseVideo(); } catch (e) {} },
+      resume: function () { pausedByUs = false; if (mode === "audio") { audioResume(); return; } try { if (player && ready) player.playVideo(); } catch (e) {} }
     };
   })();
 
@@ -537,6 +759,108 @@
   })();
 
   /* ======================================================================
+     Video (video slides + the offer slide's clip). One <video> in the slides
+     at a time. The poster photo always sits underneath; the video only
+     becomes visible once it is really drawing frames. If it has not within
+     cfg.video.startTimeoutSeconds (4 s), errors, freezes, or draws a blank
+     (all white / all black) picture, it is removed and the poster runs the
+     normal slow photo motion instead. Never a white, black or frozen box.
+     ==================================================================== */
+  function videoOn() { if (MOCK && Q.novideo === "1") return false; var v = cfg && cfg.video; return !(v && v.enabled === false); }
+  var VideoCtl = (function () {
+    var cur = null;     // { v, el, timers[], state }
+    var probe = document.createElement("canvas"); probe.width = 24; probe.height = 14;
+    function setState(s) { if (cur) cur.state = s; body.setAttribute("data-video", s || ""); }
+    function clear(c) {
+      if (!c) return;
+      c.timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+      c.timers = [];
+      var v = c.v;
+      if (v) {
+        try { v.pause(); } catch (e) {}
+        try { v.removeAttribute("src"); v.load(); } catch (e2) {}
+        if (v.parentNode) v.parentNode.removeChild(v);
+      }
+      c.v = null;
+    }
+    function blank(v) {   // true when the frame is one flat colour (white box, black box) or unreadable size
+      try {
+        if (!v.videoWidth) return true;
+        var cx = probe.getContext("2d");
+        cx.drawImage(v, 0, 0, probe.width, probe.height);
+        var d = cx.getImageData(0, 0, probe.width, probe.height).data, n = d.length / 4, sum = 0, sq = 0, i, l;
+        for (i = 0; i < d.length; i += 4) { l = (d[i] * 2 + d[i + 1] * 5 + d[i + 2]) / 8; sum += l; sq += l * l; }
+        var mean = sum / n, varc = sq / n - mean * mean;
+        return varc < 12;
+      } catch (e) { return false; }   // cannot read pixels: trust the playing/progress checks
+    }
+    function fallback(c, why) {
+      if (!c || c.state === "fallback") return;
+      clear(c);
+      c.state = "fallback";
+      if (cur === c) setState("fallback");
+      body.setAttribute("data-video-why", why || "");
+      var img = c.opts.ph.img;
+      if (!STILL) {
+        var kb = c.opts.drift || "left";
+        img.style.setProperty("--kb-x", { left: "-34px", right: "34px" }[kb] || "0px");
+        img.style.setProperty("--kb-y", { up: "-22px", down: "22px" }[kb] || "0px");
+        img.style.setProperty("--kb-dur", (c.opts.fallbackSeconds || 12) + 4 + "s");
+        img.className = "kb";
+      }
+      if (c.opts.onFallback) c.opts.onFallback();
+    }
+    function start(el, opts) {
+      stop();
+      var c = { el: el, opts: opts, timers: [], state: "waiting", v: null };
+      cur = c; setState("waiting");
+      var v = document.createElement("video");
+      v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+      v.playsInline = true; v.autoplay = false; v.preload = "auto"; v.controls = false; v.disablePictureInPicture = true;
+      v.setAttribute("disableremoteplayback", ""); v.setAttribute("aria-hidden", "true");
+      v.loop = !!opts.loop;
+      v.className = "clip";
+      if (opts.focus) v.style.objectPosition = opts.focus;
+      c.v = v;
+      opts.ph.el.parentNode.insertBefore(v, opts.ph.el.nextSibling);
+      var timeout = Math.max(1, +((cfg.video || {}).startTimeoutSeconds) || 4) * 1000;
+      var t0 = -1, frozen = 0, lastT = -1;
+      c.timers.push(setTimeout(function () { if (c.state === "waiting") fallback(c, "no frames in time"); }, timeout));
+      v.addEventListener("error", function () { fallback(c, "error"); });
+      v.addEventListener("playing", function () {
+        if (c.state !== "waiting" || VIDEOFAIL === "stall") return;
+        if (t0 < 0) t0 = v.currentTime;
+        var iv = setInterval(function () {
+          if (c.state !== "waiting") { clearInterval(iv); return; }
+          if (v.currentTime > t0 + 0.08) {          // time is moving: check the picture is real
+            if (VIDEOFAIL === "blank" || blank(v)) return;   // keep waiting; the start timeout decides
+            clearInterval(iv);
+            c.state = "live"; setState("playing");
+            v.className = "clip live";
+          }
+        }, 200);
+        c.timers.push(iv);
+      });
+      // once live: a picture that stops moving (not ended, not paused by us) for 3 s falls back
+      c.timers.push(setInterval(function () {
+        if (c.state !== "live") return;
+        if (v.ended) return;
+        if (v.currentTime === lastT) { frozen++; if (frozen >= 3) fallback(c, "froze"); } else frozen = 0;
+        lastT = v.currentTime;
+      }, 1000));
+      v.addEventListener("ended", function () { if (c.state === "live" && opts.onEnded) opts.onEnded(); });
+      var src = opts.file;
+      if (VIDEOFAIL === "error") src = "data:video/mp4;base64,AAAAAAAAAAAAAAAA";
+      v.src = /^(https?:|data:|blob:|\/)/.test(src) ? src : BASE + src;
+      try { var p = v.play(); if (p && p.catch) p.catch(function () { /* timeout / error decide */ }); } catch (e) {}
+    }
+    function stop() { if (cur) { clear(cur); cur = null; } body.setAttribute("data-video", ""); }
+    function stopFor(el) { if (cur && cur.el === el) stop(); }
+    function state() { return cur ? cur.state : ""; }
+    return { start: start, stop: stop, stopFor: stopFor, state: state };
+  })();
+
+  /* ======================================================================
      Slides
      ==================================================================== */
   function photoLayer(file, focus, kb, durS) {
@@ -564,7 +888,40 @@
       img.addEventListener("error", bad);
     });
   }
-  function dwellOf(kind) { if (DWELL_QA) return Math.max(2, DWELL_QA); var d = (cfg.dwell || {})[kind]; return Math.max(4, +d || 10); }
+  function reelCaption(el, ph, item) {
+    var place = item.place === "top-left" ? "tl" : "bl";
+    add(el, ph.el, h("div", "scrim side"), h("div", "scrim cap-" + place), place === "bl" ? h("div", "scrim top") : null);
+    var cap = h("div", "cap " + place);
+    var lab = h("div", "cap-label"); lab.appendChild(withNums("cap-label-t fit1", item.label || "", "span"));
+    add(cap, lab, rich("cap-line", item.line || ""));
+    el.appendChild(cap);
+  }
+  function platformName(p) { return { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" }[String(p || "").toLowerCase()] || String(p || ""); }
+  /* social.json, or (QA only, ?mock=1&social=N) N fixture posts that reuse property photos */
+  function socialData() {
+    var s = social || {}, out = {};
+    for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) out[k] = s[k];
+    out.posts = (s.posts || []).filter(function (p) { return p && p.image; });
+    if (SOCIAL_QA >= 0) {
+      var fx = [
+        { image: "photos/pool.jpg", caption: "Saturday at the pool. The water is warm and the loungers are out all week.", date: "2026-12-06" },
+        { image: "photos/theater.jpg", caption: "Holiday films on the courtyard screen all month, from It's a Wonderful Life to The Holiday. Check this screen for tonight's start time.", date: "2026-12-04" },
+        { image: "photos/lounge-fireplace.jpg", caption: "The lounge is ready for the Jade Holiday Party.", date: "2026-12-01" }
+      ];
+      out.posts = fx.slice(0, SOCIAL_QA);
+      // fixture images live under photos/, not social/
+    }
+    out.handle = out.handle || "@thejaderesidenceswh";
+    out.qr = out.qr || "qr/instagram.svg";
+    return out;
+  }
+  function dwellOf(kind, item) {
+    if (kind === "video") {        // until the clip ends, capped at maxSeconds (or dwell.video)
+      var cap = +(item && item.maxSeconds) || +((cfg.dwell || {}).video) || 30;
+      return DWELL_QA ? Math.max(DWELL_QA, Math.min(cap, 14)) : Math.max(4, cap);
+    }
+    if (DWELL_QA) return Math.max(2, DWELL_QA); var d = (cfg.dwell || {})[kind]; return Math.max(4, +d || 10);
+  }
 
   /* Upcoming = not yet ended (venue clock). Missing end → start + 2 h. */
   function upcoming(kinds) {
@@ -597,6 +954,8 @@
       case "community": return upcoming(["community"]).length > 0;
       case "weather": return wxFresh() && !!(wx.daily && wx.daily.time && wx.daily.time.length >= 6);
       case "visit": return !!cfg.visit;
+      case "greeting": return seasonOn() && !!(cfg.season && cfg.season.greeting);
+      case "social": return !!social || SOCIAL_QA >= 0;
       default: return true;
     }
   }
@@ -605,18 +964,94 @@
     reel: function (item) {
       var el = h("div", "slide reel" + (item.scrim === "strong" ? " strong" : "")), dur = dwellOf("reel") + (cfg.transitionSeconds || 1.4) * 2;
       var ph = photoLayer(item.photo, item.focus, item.drift || "left", dur);
-      var place = item.place === "top-left" ? "tl" : "bl";
-      add(el, ph.el, h("div", "scrim side"), h("div", "scrim cap-" + place), place === "bl" ? h("div", "scrim top") : null);
-      var cap = h("div", "cap " + place);
-      var lab = h("div", "cap-label"); lab.appendChild(withNums("cap-label-t fit1", item.label || "", "span"));
-      add(cap, lab, rich("cap-line", item.line || ""));
-      el.appendChild(cap);
+      reelCaption(el, ph, item);
       return waitImg(ph.img).then(function () { return el; });
+    },
+
+    /* video slide: the poster photo underneath, the clip on top once it is drawing frames */
+    video: function (item) {
+      var el = h("div", "slide reel videoslide" + (item.scrim === "strong" ? " strong" : ""));
+      var ph = photoLayer(item.poster, item.focus, null);
+      reelCaption(el, ph, item);
+      el.__video = {
+        file: item.file, focus: item.videoFocus || "50% 50%", drift: item.drift || "left", ph: ph, loop: !!HOLD,
+        fallbackSeconds: dwellOf("reel"),
+        onEnded: function () { if (current && current.el === el && !HOLD) { clearTimeout(timer); advance(); } },
+        onFallback: function () {
+          if (!current || current.el !== el || HOLD) return;
+          // hold the poster for an ordinary photo dwell, counted from when the slide appeared
+          var left = dwellOf("reel") * 1000 - (Date.now() - lastAdvance);
+          clearTimeout(timer); timer = setTimeout(advance, Math.max(1500, left - 1200));
+        }
+      };
+      return waitImg(ph.img).then(function () { return el; });
+    },
+
+    greeting: function () {
+      var s = cfg.season || {}, g = s.greeting || {}, el = h("div", "slide greeting");
+      var ph = photoLayer(g.photo || "fire-pits.jpg", g.focus, STILL ? null : "left", dwellOf("greeting") + 3);
+      var b = h("div", "body");
+      add(b, h("div", "rule"), rich("h-display", g.headline || "Happy holidays *from The Jade.*"),
+        g.line ? h("div", "line", g.line) : null);
+      // one dated moment from the calendar (e.g. the holiday party), only while it is still ahead
+      var feat = (s.feature || "").toLowerCase(), ev = feat ? upcoming(["community", "movie", "sports"]).filter(function (e) { return String(e.title).toLowerCase() === feat; })[0] : null;
+      if (ev) {
+        var st = parseWall(ev.start), d = new Date(st), dl = dayLabel(st), t = time12(st);
+        var when = dl.now || dl.text === "Tomorrow" ? dl.text : DAYS[d.getUTCDay()] + ", " + MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+        var f = h("div", "feature"), where = ev.place ? " in the " + ev.place.replace(/^the\s+/i, "") : "";
+        add(f, withNums("feature-when" + (dl.now ? " now" : ""), when + ", " + t.short), h("div", "feature-title", ev.title), where ? withNums("feature-where", where.replace(/^ in the /, "")) : null);
+        b.appendChild(f);
+      }
+      add(el, ph.el, h("div", "panel"), snowLayer("greeting"), h("div", "scrim top"), b);
+      return waitImg(ph.img).then(function () { return el; });
+    },
+
+    social: function () {
+      var sd = socialData(), el = h("div", "slide social" + (sd.posts.length ? " has-posts n" + sd.posts.length : " follow"));
+      var photo = sd.photo || "pickleball.jpg";
+      var ph = photoLayer(photo, sd.focus, STILL ? null : "right", dwellOf("social") + 3);
+      var imgs = [ph.img];
+      var qr = h("div", "qr"), qi = h("img"); qi.alt = ""; qi.src = BASE + sd.qr; qr.appendChild(qi); imgs.push(qi);
+      var also = (sd.also || []).filter(function (a) { return a && (a.handle || a.label); });
+      if (!sd.posts.length) {
+        // day one: "Follow along" — handle, QR, a real property photo
+        var b = h("div", "body");
+        var who = h("div", "who");
+        add(who, h("div", "handle fit1", sd.handle), h("div", "scan", sd.scanLine || "Scan to follow us on Instagram"),
+          also.length ? h("div", "also", "Also on " + also.map(function (a) { return platformName(a.platform) + " as " + (a.handle || a.label); }).join(" and ") + ".") : null);
+        var row = h("div", "qr-row"); add(row, qr, who);
+        add(b, h("div", "rule"), rich("h-display", sd.headline || "Follow along *on Instagram.*"),
+          sd.line ? h("div", "line", sd.line) : null, row);
+        add(el, ph.el, h("div", "panel"), snowLayer("social"), h("div", "scrim top"), b);
+      } else {
+        // posts: an editorial row of the newest 1–3, staggered, captions under each
+        var posts = sd.posts.slice(0, 3), wall = h("div", "posts");
+        posts.forEach(function (p, i) {
+          var fig = h("div", "post p" + i), frame = h("div", "post-img"), im = h("img");
+          im.alt = ""; im.src = BASE + p.image; frame.appendChild(im); imgs.push(im);
+          var dv = p.date ? parseWall(p.date) : NaN, dd = isNaN(dv) ? null : new Date(dv);
+          var txt = h("div", "post-txt"), cap = p.caption ? h("div", "post-cap clamp", p.caption) : null;
+          add(txt, dd ? withNums("post-date", MONTHS[dd.getUTCMonth()] + " " + dd.getUTCDate()) : null, cap);
+          add(fig, frame, txt);
+          wall.appendChild(fig);
+        });
+        var side = h("div", "side");
+        add(side, qr, h("div", "handle fit1", sd.handle), h("div", "scan", sd.scanLine || "Scan to follow us on Instagram"));
+        add(el, h("div", "panel full"), h("div", "scrim top"),
+          rich("h-display posts-h fit1", sd.postsHeadline || "From our *Instagram.*"), wall, side);
+      }
+      return Promise.all(imgs.map(waitImg)).then(function () { return el; });
     },
 
     offer: function () {
       var o = cfg.offer, el = h("div", "slide offer");
-      var ph = photoLayer(o.photo || "offer-pool.jpg", o.focus, STILL ? null : "up", dwellOf("offer") + 3);
+      var clip = o.video && o.video.file && videoOn() ? o.video : null;
+      // with a clip, the poster waits still underneath; it only moves if the clip falls back
+      var ph = photoLayer(o.photo || "cabana-courtyard.jpg", o.focus, (STILL || clip) ? null : "up", dwellOf("offer") + 3);
+      if (clip) {
+        el.className += " with-clip";
+        el.__video = { file: clip.file, focus: clip.focus || "50% 50%", drift: "up", ph: ph, loop: clip.loop !== false, fallbackSeconds: dwellOf("offer") };
+      }
       var panel = h("div", "panel"), b = h("div", "body");
       add(b, h("div", "rule"),
         rich("headline h-display fit1", o.headline),
@@ -631,10 +1066,13 @@
       var c = cfg.bigscreen || {}, el = h("div", "slide bigscreen");
       var ph = photoLayer(c.photo || "theater.jpg", c.focus, null);
       var b = h("div", "body"), rows = h("div", "rows trim");
-      add(b, rich("h-display fit1", c.title || "On the big screen"), h("div", "sub fit1", c.where || ""), rows);
-      upcoming(["movie", "sports"]).slice(0, c.max || 6).forEach(function (e) {
+      var ss = seasonOn() ? (cfg.season || {}) : {}, list = upcoming(["movie", "sports"]).slice(0, c.max || 6);
+      var seasonal = ss.bigscreenTitle && ss.series && list.some(function (e) { return e.series === ss.series; });
+      if (seasonal) el.className += " seasonal";
+      add(b, rich("h-display fit1", seasonal ? ss.bigscreenTitle : (c.title || "On the big screen")), h("div", "sub fit1", c.where || ""), rows);
+      list.forEach(function (e) {
         var s = parseWall(e.start), dl = dayLabel(s), t = time12(s);
-        var row = h("div", "row"), when = h("div", "when"), what = h("div", "what");
+        var row = h("div", "row" + (seasonal && e.series === ss.series ? " in-series" : "")), when = h("div", "when"), what = h("div", "what");
         add(when, withNums("when-day" + (dl.now ? " now" : ""), dl.text), h("div", "when-time num", t.short));
         var meta = e.kind === "movie"
           ? [e.year, e.rating ? (e.rating === "NR" ? "Not rated" : "Rated " + e.rating) : ""].filter(Boolean).join(", ")
@@ -643,17 +1081,18 @@
         add(row, when, what);
         rows.appendChild(row);
       });
-      add(el, ph.el, h("div", "scrim top"), b);
+      add(el, ph.el, seasonal ? snowLayer("bigscreen") : null, h("div", "scrim top"), b);
       return waitImg(ph.img).then(function () { return el; });
     },
 
     community: function () {
       var c = cfg.community || {}, el = h("div", "slide community");
       var ph = photoLayer(c.photo || "lounge-seating.jpg", c.focus, STILL ? null : "left", dwellOf("community") + 3);
-      var evs = h("div", "events trim-x");
+      var evs = h("div", "events trim-x"), cs = seasonOn() ? (cfg.season || {}) : {};
+      var feat = String(cs.feature || "").toLowerCase();
       upcoming(["community"]).slice(0, c.max || 4).forEach(function (e) {
         var s = parseWall(e.start), d = new Date(s), dl = dayLabel(s), t = time12(s);
-        var ev = h("div", "ev"), date = h("div", "ev-date");
+        var ev = h("div", "ev" + (feat && String(e.title).toLowerCase() === feat ? " featured" : "")), date = h("div", "ev-date");
         var mo = h("div", "ev-month");
         add(mo, h("div", null, MONTHS[d.getUTCMonth()]), h("div", "ev-wd" + (dl.now ? " now" : ""), dl.now || dl.text === "Tomorrow" ? dl.text : DAYS[d.getUTCDay()]));
         add(date, h("div", "ev-day num", String(d.getUTCDate())), mo);
@@ -661,7 +1100,8 @@
         add(ev, date, h("div", "ev-title", e.title), withNums("ev-meta", t.short + where));
         evs.appendChild(ev);
       });
-      add(el, ph.el, h("div", "scrim cap-bl"), h("div", "scrim top"), rich("h-display fit1", c.title || "Happening at The Jade"), evs);
+      if (cs.communityTitle) el.className += " seasonal";
+      add(el, ph.el, h("div", "scrim cap-bl"), h("div", "scrim top"), snowLayer("community"), rich("h-display fit1", cs.communityTitle || c.title || "Happening at The Jade"), evs);
       return waitImg(ph.img).then(function () { return el; });
     },
 
@@ -743,6 +1183,14 @@
       var r = list[i];
       while (r.children.length > 1 && (overflows(r) || anyOver(r))) r.removeChild(r.lastChild);
     }
+    list = el.querySelectorAll(".clamp");     // at most data-lines lines: drop words, end with an ellipsis
+    for (i = 0; i < list.length; i++) {
+      var c = list[i], ccs = getComputedStyle(c), lines = parseInt(ccs.getPropertyValue("--lines"), 10) || +c.getAttribute("data-lines") || 3, lh = parseFloat(ccs.lineHeight) || 40;
+      var words = (c.getAttribute("data-full") || c.textContent).split(/\s+/);
+      if (!c.getAttribute("data-full")) c.setAttribute("data-full", c.textContent);
+      c.textContent = words.join(" ");
+      while (c.scrollHeight > lines * lh + 2 && words.length > 1) { words.pop(); c.textContent = words.join(" ").replace(/[\s,;:.\-–—|]+$/, "") + "…"; }
+    }
     list = el.querySelectorAll(".shrink");
     for (i = 0; i < list.length; i++) {
       var s = list[i], col = s.parentNode, fs = parseFloat(getComputedStyle(s).fontSize), n = 0;
@@ -775,10 +1223,21 @@
     if (current && current.spec && current.spec.item === it && items.length > 1) { it = items[(p + 1) % items.length]; reelPtr[key] = p + 2; }
     return it;
   }
+  function videoItems() {
+    if (!videoOn()) return [];
+    return ((cfg.video || {}).slides || []).filter(function (v) { return v && v.file && v.poster && v.enabled !== false; });
+  }
+  function nextVideo() {
+    var items = videoItems(); if (!items.length) return null;
+    var p = reelPtr["video"] || 0; reelPtr["video"] = p + 1;
+    return items[p % items.length];
+  }
   function specFor(id) {
     var m = /^reel-(.+)$/.exec(id);
     if (m) { var it = (cfg.reel || []).filter(function (r) { return r.id === m[1]; })[0]; return it ? { kind: "reel", item: it, id: id } : null; }
-    if (builders[id] && id !== "reel") return available(id) ? { kind: id, id: id } : null;
+    m = /^video-(.+)$/.exec(id);
+    if (m) { var vi = videoItems().filter(function (r) { return r.id === m[1]; })[0]; return vi ? { kind: "video", item: vi, id: id } : null; }
+    if (builders[id] && id !== "reel" && id !== "video") return available(id) ? { kind: id, id: id } : null;
     return null;
   }
   function nextSpec() {
@@ -793,6 +1252,7 @@
       var entry = String(s[seqIdx % s.length]); seqIdx++;
       var parts = entry.split(":"), kind = parts[0];
       if (kind === "reel") { var it = nextReel(parts[1]); if (it) return { kind: "reel", item: it, id: "reel-" + it.id }; continue; }
+      if (kind === "video") { var vi = nextVideo(); if (vi) return { kind: "video", item: vi, id: "video-" + vi.id }; continue; }
       if (builders[kind] && available(kind)) return { kind: kind, id: kind };
     }
     var any = nextReel(); return any ? { kind: "reel", item: any, id: "reel-" + any.id } : null;
@@ -819,7 +1279,9 @@
   }
   function show(el, spec) {
     var prev = current;
+    applySeason();
     el.setAttribute("data-slide", spec.id);
+    if (prev) VideoCtl.stopFor(prev.el);       // its poster shows through the cross-fade; one <video> at a time
     slidesEl.appendChild(el);
     try { settle(el); } catch (e) {}
     // force style flush so the fade runs
@@ -832,8 +1294,9 @@
     if (prev) setTimeout(function () { if (prev.el.parentNode) prev.el.parentNode.removeChild(prev.el); }, STILL ? 0 : x);
     // keep at most two slides in the DOM
     while (slidesEl.children.length > 2) slidesEl.removeChild(slidesEl.firstChild);
+    if (el.__video) { try { VideoCtl.start(el, el.__video); } catch (e2) { body.setAttribute("data-video", "fallback"); } }
     if (HOLD) return;
-    var dwell = dwellOf(spec.kind) * 1000;
+    var dwell = dwellOf(spec.kind, spec.item) * 1000;
     timer = setTimeout(advance, Math.max(1500, dwell - 1200)); // build the next one (photo preload) just before the cut
   }
 
@@ -904,5 +1367,6 @@
   boot();
 
   // QA hook: lets the headless checker know when a held slide has settled.
-  window.__lobby = { nowV: nowV, current: function () { return current && current.spec && current.spec.id; }, mode: MODE };
+  window.__lobby = { nowV: nowV, current: function () { return current && current.spec && current.spec.id; }, mode: MODE,
+                     season: function () { return !!(cfg && seasonOn()); }, video: function () { return VideoCtl.state(); } };
 })();

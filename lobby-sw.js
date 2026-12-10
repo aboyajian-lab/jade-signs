@@ -13,8 +13,12 @@
    - Photos, fonts, logos: stored copy first. To replace a photo, give the new file a new name
      (or raise CACHE below).
    - Other sites (weather, YouTube, cast signaling) are not touched.
+   - Video and audio files (.mp4, .webm, .m4a, .mp3, .wav) and any request with a Range header go
+     straight to the network and are never stored: media players fetch in byte ranges, which a
+     stored whole-file copy breaks. Offline, the page shows each video's poster photo instead.
+     (Added 2026-12-09, cache v2.)
 */
-var CACHE = "jade-lobby-v1";
+var CACHE = "jade-lobby-v2";
 var NET_TIMEOUT_MS = 6000;
 
 self.addEventListener("install", function () { self.skipWaiting(); });
@@ -43,6 +47,7 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (/\.(mp4|webm|m4a|mp3|wav|ogg)$/i.test(url.pathname) || req.headers.has("range")) return;
   var key = keyFor(url, req.mode === "navigate");
   var keepForever = /\.(jpe?g|png|webp|svg|woff2|ico)$/i.test(url.pathname);
 
