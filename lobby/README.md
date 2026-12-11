@@ -16,7 +16,7 @@ The page fetches its content again every 5 minutes, so the TV never has to be to
 | `lobby.html` (repo root) | The page shell |
 | `lobby/lobby.json` | **Everything you edit**: music, offer, slide order and timing, hours, reel photos and lines |
 | `lobby/events.json` | The events calendar, refreshed hourly by `lobby/build_events.py` (see below) |
-| `lobby-preview.html` (repo root) | The preview page (see "Preview page") |
+| `lobby-preview.html` (repo root) | The preview page (see "Preview pages") |
 | `lobby/social.json` | Instagram handle, QR code and (optional) recent posts for the social slide |
 | `lobby/social/` | Photos for the social posts (empty until posts are added) |
 | `lobby/qr/` | Scannable QR codes (SVG) for Instagram, Facebook and TikTok |
@@ -385,8 +385,46 @@ on the TV page links to it.
 - The order and the hidden slides come from `lobby.js` itself: the preview loads it in library mode
   (`window.LOBBY_LIBRARY = true`) and calls `window.__lobbyLib.inventory(at, room)`; the TV page also
   has `window.__lobbyInventory(at, room)`. The page counts of the schedule slides are measured by the
-  screen page in a hidden frame. Thumbnails load as they scroll into view, at most 18 live at once.
+  screen page in a hidden frame. Thumbnails: see "Preview pages" below (pictures since 2026-12-11).
 - QA: `python3 lobby/qa_preview.py`.
+
+## Preview pages (2026-12-11): one switcher, pictures instead of live thumbnails
+
+Three view-only pages share one SCREEN row (`preview-nav.js`): Courtyard TV (`preview.html`), Street
+sign (`street-preview.html`, new), Lobby, Conference room, Coworking, Leasing office
+(`lobby-preview.html`; these four switch in place). A chosen "showing as of" time travels with you
+as `?at=`. None of them changes what a screen shows.
+
+- **Why pictures.** A grid of 40+ live pages could not scroll smoothly on a phone (thumbnails went
+  black and reloaded). Now `tools/build_thumbs.py` renders every lobby, room and street slide to a
+  JPEG (640x360 lobby, 576x384 street) and writes `manifest.json`. The list of lobby slides comes from
+  `lobby-preview.html` itself, so the keys always match; the street list from `var ROTATION` in
+  `street.html`. It fails (and writes nothing) if a screen has no slides, more than 10% fail, or a
+  picture is blank; a single failed slide is left out and shows live.
+- **The job.** `.github/workflows/preview-thumbs.yml` runs hourly at :37, on demand, and on pushes
+  that touch the lobby, the street sign or the script. It force-pushes the pictures as one commit to
+  the branch `preview-thumbs` (no history there, no bot commits on main). If it fails, nothing is
+  pushed and the last good pictures stay.
+- **How the pages use them.** They read
+  `https://raw.githubusercontent.com/aboyajian-lab/jade-signs/preview-thumbs/manifest.json`. A card
+  shows its picture when the manifest is for the venue date being shown, is less than 26 hours old
+  and has that slide; otherwise (another day, a new slide) it loads the real page live: a few at a
+  time, a quiet cover until the slide is drawn, and loaded ones are only dropped when there are more
+  than 24 (10 on a phone). A line above the grid says which.
+- **URL options** (all three pages): `?at=YYYY-MM-DDTHH:MM` (venue time; the street page uses the
+  date, or `?date=YYYY-MM-DD`), `?thumbs=off` (always live), `?thumbs=_thumbs/` (pictures from a
+  same-site folder, for local testing), `?mock=1` (fixture weather, QA). `lobby-preview.html` also
+  takes `?room=` and `?tab=all`.
+- **Local test.**
+  ```bash
+  python3 tools/build_thumbs.py --at "$(TZ=America/New_York date +%F)T12:00" --mock   # into _thumbs/ (git-ignored)
+  python3 tools/qa_all_previews.py      # pictures, live views, switcher, street rule, console
+  python3 lobby/qa_preview.py           # the lobby preview's own checks (live views)
+  ```
+- The street page: a running live view ("On the sign now"; it starts from the first slide, so the
+  wall may be elsewhere), one full pass in order (8 seconds a slide), and the slides left out that
+  day with the reason, using the sign's own rule (a dated slide only through its date; never the same
+  slide twice in a row).
 
 ## v6 (2026-12-10)
 

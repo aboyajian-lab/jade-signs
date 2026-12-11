@@ -1,0 +1,58 @@
+# Pictures for the preview pages (lobby-preview.html, street-preview.html).
+# tools/build_thumbs.py renders every lobby, room and street-sign slide to a small JPEG and writes
+# _thumbs/manifest.json. The folder is published as ONE commit, force-pushed to the branch
+# `preview-thumbs` (no history kept there, and no bot commits on main). The preview pages read
+# https://raw.githubusercontent.com/<owner>/<repo>/preview-thumbs/manifest.json.
+# If the script fails, nothing is pushed: the pages keep the last good pictures, and load live
+# views once those are more than 26 hours old or from another day. Nothing here touches a screen.
+name: Preview thumbnails
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "lobby/**"
+      - "lobby.html"
+      - "lobby-preview.html"
+      - "street.html"
+      - "street/**"
+      - "tools/build_thumbs.py"
+      - ".github/workflows/preview-thumbs.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: preview-thumbs
+  cancel-in-progress: false
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install playwright==1.63.0 pillow
+          python -m playwright install --with-deps chromium
+      - name: Render the pictures
+        run: python tools/build_thumbs.py --out _thumbs
+      - name: Publish to the preview-thumbs branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd _thumbs
+          git init -q -b preview-thumbs
+          git config user.name "jade-signs bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Preview thumbnails for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:preview-thumbs
+          echo "Published $(git ls-files | wc -l) files to preview-thumbs."

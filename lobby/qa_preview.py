@@ -56,8 +56,9 @@ def main():
             errs = []
             page.on("console", lambda m: errs.append(f"console {m.type}: {m.text}") if m.type == "error" else None)
             page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
-            # mock=1: fixture weather (this sandbox cannot reach the forecast service)
-            page.goto(f"{base}/lobby-preview.html?mock=1&at={AT}", wait_until="load")
+            # mock=1: fixture weather (this sandbox cannot reach the forecast service); thumbs=off: live views
+            # (the picture mode and the other preview pages are checked by tools/qa_all_previews.py)
+            page.goto(f"{base}/lobby-preview.html?mock=1&thumbs=off&at={AT}", wait_until="load")
 
             def wait_cards():
                 page.wait_for_function("document.querySelectorAll('#out .slide').length > 0", timeout=40000)
@@ -107,6 +108,7 @@ def main():
             # 3. lazy loading stays bounded while scrolling the whole page (Loop, then All)
             def scroll_through():
                 peak, h = 0, page.evaluate("document.body.scrollHeight")
+                # live views: at most the cap, plus the few still drawing
                 y = 0
                 while y < h:
                     page.evaluate(f"window.scrollTo(0, {y})")
@@ -117,7 +119,7 @@ def main():
                 page.wait_for_timeout(1200)
                 return peak, page.evaluate("document.querySelectorAll('.thumb iframe').length")
             peak, end = scroll_through()
-            mx = page.evaluate("window.__lobbyPreview.maxLive")
+            mx = page.evaluate("window.__lobbyPreview.maxLive + window.__lobbyPreview.live().maxLoading")
             report("preview-lazy-loop", [] if peak <= mx else [f"{peak} live iframes (max {mx})"], f"peak {peak}, at the bottom {end}, of {len(cards)} cards")
             page.evaluate("window.scrollTo(0, 0)")
 
@@ -167,7 +169,7 @@ def main():
             report("preview-lightbox", probs, st[1].split("/")[-1])
 
             # 6. a room
-            page.click('#screens button[data-room="conference"]')
+            page.click('.snav a[data-screen="conference"]')
             wait_cards()
             inv_c = page.evaluate("window.__lobbyPreview.inventory()")
             got = [c.split(":")[0] for c in page.evaluate("[...document.querySelectorAll('#out .slide')].map(c => c.getAttribute('data-slide'))")]
@@ -184,7 +186,7 @@ def main():
             report("preview-room", probs, f"{len(got)} slides; play {play}")
 
             # 7. February: no season, no events
-            page.click('#screens button[data-room=""]')
+            page.click('.snav a[data-screen="lobby"]')
             wait_cards()
             page.fill("#when", "2027-02-01T12:00")
             page.dispatch_event("#when", "change")

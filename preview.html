@@ -152,6 +152,9 @@
     <div class="sub">What the courtyard screen has in rotation at any moment. View-only — this page never changes the screen.</div>
   </header>
 
+  <div id="screennav" data-current="courtyard"></div>
+  <script src="preview-nav.js?v=1"></script>
+
   <div class="tabs">
     <button id="tabTime">Rotation</button>
     <button id="tabAll">All signs</button>
@@ -425,6 +428,13 @@
   document.getElementById("nowbtn").addEventListener("click", function () { whenEl.value = S.nowWall(); render(); });
   document.getElementById("tabTime").addEventListener("click", function () { view = "time"; render(); });
   document.getElementById("tabAll").addEventListener("click", function () { view = "all"; render(); });
+
+  /* one SCREEN switcher for every preview page (preview-nav.js); ?at= carries the chosen time across */
+  var QAT = new URLSearchParams(location.search).get("at") || "", picked = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(QAT);
+  if (picked) whenEl.value = QAT;
+  whenEl.addEventListener("change", function () { picked = true; });
+  document.getElementById("nowbtn").addEventListener("click", function () { picked = false; });
+  if (window.JadePreviewNav) window.JadePreviewNav.configure({ at: function () { return picked ? T() : null; } });
 
   fetch("season.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { return r.json(); }).then(function (s) { season = s; }).catch(function () {})

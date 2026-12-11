@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jade Screen Preview: street sign</title>
+<link rel="icon" href="favicon.ico?v=1" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png?v=1">
+<meta name="theme-color" content="#060809">
+<!-- View-only preview of the front LED street sign (street.html, 576x384 wall, 3:2; both faces show
+     the same thing). Sibling of preview.html (courtyard) and lobby-preview.html (lobby + rooms).
+     It never changes what the sign shows. The rotation is read from street.html itself (its
+     `var ROTATION = [...]` line and `var BUILT`), and filtered with the sign's own rule, so the two
+     cannot drift. Pictures come from the hourly preview-thumbs job (preview-thumbs.js). -->
+<style>
+  :root {
+    --jade:  #5CE1E6;
+    --cream: #EEEBE9;
+    --muted: #93A2A8;
+    --gold:  #E9B949;
+    --bg:    #060809;
+    --card:  #101416;
+    --line:  rgba(238,235,233,.14);
+    --ui: 'Segoe UI', Verdana, Arial, Helvetica, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--cream); font-family:var(--ui); }
+  .wrap { max-width:1240px; margin:0 auto; padding:16px 14px 60px; }
+
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  header img { height:34px; opacity:.9; }
+  header .t { font-size:14px; letter-spacing:.28em; font-weight:700; color:var(--jade); }
+  header .sub { font-size:12px; color:var(--muted); letter-spacing:.06em; width:100%; }
+
+  .timebar { display:flex; align-items:center; gap:10px; margin:14px 0 4px; flex-wrap:wrap; }
+  .timebar .lbl { font-size:10.5px; letter-spacing:.22em; color:var(--muted); font-weight:700; }
+  .timebar input[type=date] {
+    background:var(--card); color:var(--cream); border:1px solid var(--line);
+    border-radius:8px; padding:9px 10px; font-family:var(--ui); font-size:15px; color-scheme:dark; min-height:44px; }
+  .nowlink { background:none; border:0; color:var(--jade); font-size:13px; cursor:pointer;
+             text-decoration:underline; font-family:var(--ui); padding:4px; min-height:44px; }
+  .tz { font-size:11px; color:var(--muted); letter-spacing:.08em; border:1px solid var(--line);
+        border-radius:6px; padding:4px 8px; }
+  .tz b { color:var(--cream); font-weight:600; }
+
+  .modebar { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0 18px;
+             display:flex; gap:10px; align-items:flex-start; background:var(--card); }
+  .modebar .dot { width:10px; height:10px; border-radius:50%; margin-top:5px; flex:0 0 auto; background:var(--jade); }
+  .modebar .k { font-size:12px; letter-spacing:.24em; font-weight:700; color:var(--jade); }
+  .modebar .d { font-size:13px; color:var(--muted); margin-top:3px; line-height:1.45; }
+  .modebar .d b { color:var(--cream); font-weight:600; }
+
+  h2 { font-size:12px; letter-spacing:.26em; color:var(--muted); font-weight:700;
+       margin:22px 0 10px; text-transform:uppercase; }
+  h2 span { color:var(--cream); }
+
+  .now { display:grid; grid-template-columns:minmax(0, 560px) minmax(0, 1fr); gap:16px; align-items:start; }
+  .now .box { position:relative; aspect-ratio:3/2; background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .now .box iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .now .side { font-size:13px; color:var(--muted); line-height:1.55; }
+  .now .side b { color:var(--cream); font-weight:600; }
+  .now .side a { color:var(--jade); }
+  @media (max-width:720px) { .now { grid-template-columns:minmax(0, 1fr); } }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+  @media (max-width:520px) { .grid { grid-template-columns:1fr 1fr; gap:10px; } }
+  .slide { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:zoom-in;
+           color:inherit; text-align:left; padding:0; font-family:var(--ui); display:block; width:100%; }
+  .slide:hover, .slide:focus-visible { border-color:rgba(92,225,230,.5); outline:none; }
+  .thumb { position:relative; aspect-ratio:3/2; background:#000; overflow:hidden; }
+  .thumb img.pic { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; background:#0c1012; }
+  .slide .meta { padding:9px 10px 11px; }
+  .slide .ti { font-size:13.5px; font-weight:700; line-height:1.3; }
+  .slide .th { font-size:11.5px; color:var(--muted); margin-top:3px; }
+  .badge { display:inline-block; font-size:9.5px; letter-spacing:.14em; font-weight:700;
+           padding:2px 7px; border-radius:4px; margin:0 3px 5px 0; background:rgba(147,162,168,.18); color:var(--muted); }
+  .badge.step { background:rgba(92,225,230,.14); color:var(--jade); }
+  .badge.dated { background:rgba(233,185,73,.16); color:var(--gold); }
+
+  .hidden-list { list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .hidden-list li { padding:9px 14px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); line-height:1.45; }
+  .hidden-list li:first-child { border-top:0; }
+  .hidden-list b { color:var(--cream); font-weight:600; }
+
+  #lb { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; z-index:50; cursor:zoom-out;
+        flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; }
+  #lb.open { display:flex; }
+  #lb .lb-box { position:relative; width:min(calc(100vw - 48px), calc((100vh - 110px) * 3 / 2)); aspect-ratio:3/2; background:#000;
+                box-shadow:0 0 0 1px #222, 0 20px 60px #000; cursor:default; }
+  #lb iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #lb .lb-row { display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center; cursor:default; }
+  #lb .lb-ti { font-size:14px; font-weight:700; }
+  #lb a { color:var(--jade); font-size:13px; }
+  #lb .lb-x { position:fixed; top:14px; right:18px; color:var(--muted); font:600 13px/1 var(--ui); letter-spacing:.14em; }
+
+  #out { min-height:100vh; }
+  .empty { color:var(--muted); font-size:13.5px; padding:8px 2px; }
+  .note { color:var(--muted); font-size:11.5px; margin-top:10px; line-height:1.5; }
+  .picnote { color:var(--muted); font-size:12.5px; line-height:1.5; margin:-6px 0 4px; }
+  footer { margin-top:34px; font-size:11px; color:var(--muted); line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/jade_logo_cream.png?v=2" alt="The Jade">
+    <div class="t">SCREEN PREVIEW</div>
+    <div class="sub">Street sign: the LED wall on 3rd St, seen by people driving by. Both faces show the same thing. View-only: this page never changes a screen.</div>
+  </header>
+
+  <div id="screennav" data-current="street"></div>
+  <script src="preview-nav.js?v=1"></script>
+
+  <div class="timebar">
+    <span class="lbl">SHOWING AS OF</span>
+    <input type="date" id="when" aria-label="Showing as of">
+    <button class="nowlink" id="nowbtn">reset to today</button>
+    <span class="tz">Dates: <b>America/New_York</b> (venue)</span>
+  </div>
+
+  <div id="out"><div class="empty">Reading the sign's rotation…</div></div>
+
+  <footer>
+    Reads <code>street.html</code>, the page the sign plays, and uses its own list of slides and its own rule: a slide with an end
+    date shows only through that date, and the sign never shows the same slide twice in a row. Each slide stays up for 8 seconds.
+    Pictures are taken every hour; on another day the slides load live. Tap a slide for a large live view. <span id="build"></span>
+  </footer>
+</div>
+
+<script src="preview-thumbs.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  var BUILD = "street preview v1 · 2026-12-11";
+  var SECS = 8;
+  var JT = window.JadeThumbs;
+  var out = document.getElementById("out"), whenEl = document.getElementById("when");
+  document.getElementById("build").textContent = BUILD + ".";
+  var QS = new URLSearchParams(location.search);
+  // friendly names for the slides (from what each slide says); the sign's own name stays underneath
+  var LABELS = { Logo: "Logo, now leasing", Main: "Your new home starts here", Price1: "1-bed apartments, price", Promo: "New lease special",
+                 Tour: "Book a tour", Movies: "Movie nights", Pool: "Pool and hot tub", Price2: "2-bed apartments, price",
+                 Logo2: "Logo, 1 and 2 bed apartments", Ticker: "Everything included", Office: "Free coworking", Gym: "24/7 gym",
+                 Pets: "Pet parks", Kitchen: "Kitchens", Refer: "Know someone moving?" };
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function today() { return JT.nowWall().slice(0, 10); }
+  function D() { var v = whenEl.value; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : today(); }
+  function short(d) { return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)); }
+  function label(f) { return LABELS[f] || f; }
+
+  /* ---- the sign's rotation, read from street.html ---- */
+  var ROT = null, BUILT = "0000-00-00";
+  function parse(html) {
+    var m = /var ROTATION = (\[[^\n]*?\]);/.exec(html);
+    if (!m) return null;
+    var r = JSON.parse(m[1]);
+    if (!Array.isArray(r) || !r.length || !r.every(function (x) { return x && typeof x.f === "string" && /^[A-Za-z0-9_-]+$/.test(x.f); })) return null;
+    var b = /var BUILT = '(\d{4}-\d{2}-\d{2})'/.exec(html);
+    if (b) BUILT = b[1];
+    return r;
+  }
+  /* the same three steps as street.html's playlist(): dated entries only while date <= until (and the
+     player's clock is set), then never the same slide twice in a row */
+  function pass(d) {
+    var clockOk = d >= BUILT, skipped = [];
+    var list = ROT.filter(function (r) {
+      var ok = !r.until || (clockOk && d <= r.until);
+      if (!ok) skipped.push({ f: r.f, why: d > r.until ? "Shown through " + short(r.until) + " only." : "The sign's clock is not set: dated slides are left out." });
+      return ok;
+    });
+    var shown = list.filter(function (r, i) {
+      var ok = i === 0 || r.f !== list[i - 1].f;
+      if (!ok) skipped.push({ f: r.f, why: "Would show twice in a row here, so the sign skips the second one." });
+      return ok;
+    });
+    return { list: shown, skipped: skipped };
+  }
+
+  function slideUrl(f, still) {
+    return "street.html?slide=" + encodeURIComponent(f) + (still ? "&still=1" : "") + "&fit=contain&date=" + D();
+  }
+  function streetReady(w) {
+    var s = w.document && w.document.getElementById("stage");
+    if (!s || !s.firstElementChild) return false;
+    if (w.document.fonts && w.document.fonts.status !== "loaded") return false;
+    // background pictures of the slide loaded (they are preloaded by the sign page itself)
+    if (!w.__pvBg) {
+      var urls = [];
+      [].forEach.call(s.querySelectorAll("*"), function (el) {
+        var m, bg = w.getComputedStyle(el).backgroundImage, re = /url\("?([^")]+)"?\)/g;
+        while ((m = re.exec(bg))) urls.push(m[1]);
+      });
+      w.__pvBg = urls.map(function (u) { var im = new w.Image(); im.src = u; return im; });
+    }
+    return w.__pvBg.every(function (im) { return im.complete; });
+  }
+  var lv = JT.live({ ready: streetReady }), manifest = null, picsOn = false, picMiss = 0;
+
+  function card(r, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "slide";
+    b.innerHTML = '<div class="thumb"></div><div class="meta"><span class="badge step">' + (i + 1) + '</span>' +
+      (r.until ? '<span class="badge dated">THROUGH ' + esc(short(r.until).toUpperCase()) + '</span>' : '') +
+      '<div class="ti">' + esc(label(r.f)) + '</div><div class="th">Slide: ' + esc(r.f) + '</div></div>';
+    b.__url = slideUrl(r.f, true); b.__full = slideUrl(r.f, false); b.__label = label(r.f);
+    b.setAttribute("data-slide", r.f);
+    b.setAttribute("title", "Open a live view");
+    b.addEventListener("click", function () { openLb(b.__full, b.__label); });
+    var rel = picsOn ? (manifest.street || {})[r.f] : null, src = rel ? JT.pic(manifest, rel) : null;
+    if (src) {
+      var img = document.createElement("img");
+      img.className = "pic"; img.alt = ""; img.width = 576; img.height = 384;
+      img.setAttribute("loading", "lazy"); img.setAttribute("decoding", "async");
+      img.addEventListener("error", function () {
+        if (!b.isConnected || b.getAttribute("data-thumb") !== "pic") return;
+        img.parentNode.removeChild(img); b.setAttribute("data-thumb", "live"); picMiss++; lv.add(b); note();
+      });
+      img.src = src;
+      b.querySelector(".thumb").appendChild(img);
+      b.setAttribute("data-thumb", "pic");
+    } else { b.setAttribute("data-thumb", "live"); if (picsOn) picMiss++; b.__wantLive = true; }
+    return b;
+  }
+  function note() {
+    var el = document.getElementById("picnote"); if (!el) return;
+    var t;
+    if (picsOn) {
+      t = "Pictures taken today at " + JT.clock(manifest.at) + ". Tap a slide for the live view.";
+      if (picMiss) t += " " + picMiss + (picMiss === 1 ? " slide has" : " slides have") + " no picture yet: " + (picMiss === 1 ? "it loads" : "they load") + " live.";
+    } else t = (manifest && manifest.date !== D() ? "Showing another day: these load live, a few at a time." : "These load live, a few at a time.") + " Tap a slide for a large view.";
+    el.textContent = t;
+  }
+
+  var seq = 0;
+  function render() {
+    var my = ++seq, d = D();
+    lv.reset(); picMiss = 0;
+    JT.load().then(function (m) {
+      if (my !== seq) return;
+      manifest = m; picsOn = JT.usable(m, d);
+      var p = pass(d), n = p.list.length, secs = n * SECS;
+      var isToday = d === today();
+      var h = '<div class="modebar"><div class="dot"></div><div>' +
+        '<div class="k">STREET SIGN · ' + esc(JT.dayLabel(d).toUpperCase()) + '</div>' +
+        '<div class="d"><b>' + n + '</b> slides in one pass, <b>' + SECS + ' seconds</b> each, so one pass takes about ' +
+        (secs >= 60 ? Math.floor(secs / 60) + ' min' + (secs % 60 ? ' ' + (secs % 60) + ' s' : '') : secs + ' s') + '.' +
+        (p.skipped.length ? ' <b>' + p.skipped.length + '</b> skipped on this day.' : '') +
+        ' Both faces of the wall show the same thing.</div></div></div>';
+      h += '<h2>' + (isToday ? 'On the sign now' : 'On the sign on ' + esc(JT.dayLabel(d))) + '</h2>' +
+        '<div class="now"><div class="box" id="nowbox"></div><div class="side">The real sign page, running' +
+        (isToday ? '' : ' as on that day') + '. It starts from the first slide, so the wall itself may be on a different slide right now.' +
+        '<br><a target="_blank" rel="noopener" href="' + esc("street.html?fit=contain&date=" + d) + '">open full screen ↗</a></div></div>';
+      h += '<h2>One full pass <span>(' + n + ' slides, in the order they play, ' + SECS + ' seconds each)</span></h2>' +
+        '<div class="picnote" id="picnote"></div><div class="grid" id="grid"></div>';
+      if (p.skipped.length) {
+        h += '<h2>Skipped right now <span>(' + p.skipped.length + ')</span></h2><ul class="hidden-list">' +
+          p.skipped.map(function (x) { return '<li><b>' + esc(label(x.f)) + '</b> (' + esc(x.f) + '): ' + esc(x.why) + '</li>'; }).join("") + '</ul>';
+      }
+      h += '<div class="note">The sign page repeats this loop without a break, day and night.</div>';
+      out.innerHTML = h;
+      var f = document.createElement("iframe");
+      f.title = "The street sign, running"; f.src = "street.html?fit=contain&date=" + d;
+      document.getElementById("nowbox").appendChild(f);
+      var g = document.getElementById("grid");
+      p.list.forEach(function (r, i) { g.appendChild(card(r, i)); });
+      [].forEach.call(g.querySelectorAll(".slide"), function (c) { if (c.__wantLive) { c.__wantLive = false; lv.add(c); } });
+      note();
+    });
+  }
+
+  /* ---- lightbox: a large live view, motion running ---- */
+  var lb = document.createElement("div"); lb.id = "lb";
+  lb.innerHTML = '<div class="lb-box"></div><div class="lb-row"><span class="lb-ti"></span><a class="lb-open" target="_blank" rel="noopener">open full screen ↗</a></div><div class="lb-x">CLICK OR ESC TO CLOSE</div>';
+  document.body.appendChild(lb);
+  var lbBox = lb.querySelector(".lb-box");
+  function openLb(url, lab) {
+    lbBox.innerHTML = "";
+    var f = document.createElement("iframe"); f.src = url; f.title = lab;
+    lbBox.appendChild(f);
+    lb.querySelector(".lb-ti").textContent = lab;
+    lb.querySelector(".lb-open").href = url;
+    lb.classList.add("open");
+  }
+  function closeLb() {
+    if (!lb.classList.contains("open")) return;
+    var f = lbBox.querySelector("iframe"); if (f) { try { f.src = "about:blank"; } catch (e) {} }
+    lbBox.innerHTML = ""; lb.classList.remove("open");
+  }
+  lb.addEventListener("click", function (e) { if (e.target.closest(".lb-box") || e.target.closest(".lb-row")) return; closeLb(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+
+  /* ---- controls ---- */
+  var qat = QS.get("at") || "", qdate = QS.get("date") || "";
+  var start = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(qat) ? qat.slice(0, 10) : /^\d{4}-\d{2}-\d{2}$/.test(qdate) ? qdate : "";
+  var picked = !!start && (start !== today() || !!qat);
+  whenEl.value = start || today();
+  whenEl.addEventListener("change", function () { picked = D() !== today(); render(); });
+  document.getElementById("nowbtn").addEventListener("click", function () { picked = false; whenEl.value = today(); render(); });
+  window.JadePreviewNav.configure({
+    // carry the chosen day to the other pages, at the same time of day it came with (or now)
+    at: function () {
+      if (!picked) return null;
+      var t = /T(\d{2}:\d{2})$/.exec(qat);
+      return D() + "T" + (t ? t[1] : JT.nowWall().slice(11, 16));
+    }
+  });
+
+  // QA hook
+  window.__streetPreview = {
+    rotation: function () { return ROT; }, built: function () { return BUILT; }, pass: function (d) { return pass(d || D()); },
+    live: function () { return lv.stats(); }, date: D,
+    pictures: function () { return { on: picsOn, manifest: manifest ? { date: manifest.date, at: manifest.at, built: manifest.built } : null, missing: picMiss }; }
+  };
+
+  fetch("street.html?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      try { ROT = parse(html); } catch (e) { ROT = null; }
+      if (!ROT) { out.innerHTML = '<div class="empty">Could not read the list of slides from street.html. The sign itself is not affected.</div>'; return; }
+      render();
+    })
+    .catch(function () { out.innerHTML = '<div class="empty">Could not load street.html. The sign itself is not affected.</div>'; });
+})();
+</script>
+</body>
+</html>

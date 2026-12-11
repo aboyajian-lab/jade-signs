@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Jade Lobby Screen — Preview</title>
+<title>Jade Screen Preview: lobby and rooms</title>
 <link rel="icon" href="favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=1">
@@ -80,9 +80,10 @@
            color:inherit; text-align:left; padding:0; font-family:var(--ui); display:block; width:100%; }
   .slide:hover, .slide:focus-visible { border-color:rgba(92,225,230,.5); outline:none; }
   .thumb { position:relative; aspect-ratio:16/9; background:#000; overflow:hidden; }
-  .thumb iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; background:#000; }
-  .thumb .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#3c474c;
-               font-size:11px; letter-spacing:.24em; font-weight:700; }
+  .thumb img.pic { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; background:#0c1012; }
+  #out { min-height:100vh; }   /* reserve the space while the slides are worked out, so nothing below jumps */
+  .picnote { color:var(--muted); font-size:12.5px; line-height:1.5; margin:-6px 0 4px; }
+  .picnote:empty { display:none; }
   .slide .meta { padding:9px 10px 11px; }
   .slide .ti { font-size:13.5px; font-weight:700; line-height:1.3; }
   .slide .th { font-size:11.5px; color:var(--muted); margin-top:3px; }
@@ -120,19 +121,12 @@
 <div class="wrap">
   <header>
     <img src="assets/jade_logo_cream.png?v=2" alt="The Jade">
-    <div class="t">LOBBY SCREEN PREVIEW</div>
-    <div class="sub">What the clubhouse lobby TV and the room screens show at any moment. View-only — this page never changes a screen.</div>
+    <div class="t">SCREEN PREVIEW</div>
+    <div class="sub" id="sub">Lobby TV in the clubhouse. View-only: this page never changes a screen.</div>
   </header>
 
-  <div class="bar">
-    <span class="lbl">SCREEN</span>
-    <div class="tabs screens" id="screens">
-      <button data-room="">Lobby</button>
-      <button data-room="conference">Conference room</button>
-      <button data-room="coworking">Coworking</button>
-      <button data-room="leasing">Leasing office</button>
-    </div>
-  </div>
+  <div id="screennav" data-current="lobby"></div>
+  <script src="preview-nav.js?v=1"></script>
 
   <div class="tabs">
     <button id="tabLoop">Loop</button>
@@ -152,7 +146,8 @@
     Reads the live <code>lobby/lobby.json</code>, <code>lobby/events.json</code> and <code>lobby/social.json</code> (the files the
     screen reads) and asks <code>lobby/lobby.js</code> — the same script the screen runs — which slides play and which are hidden,
     so this page cannot drift from it. <b>All times are venue time (America/New_York)</b>, whatever your device is set to.
-    Thumbnails are the real screen page, scaled down and held still; click one for a large live view.
+    Thumbnails are pictures of the real screen page, taken every hour; on another day, or for a slide with no picture yet,
+    they are the real page itself, scaled down and held still. Click one for a large live view.
     Photos, videos, "More at The Jade", the history slides and the paged schedule slides show one item or page per visit, so
     the Loop tab is one full pass from the top, as the screen plays it after it starts. Weather shows only when the forecast
     can be loaded. <span id="build"></span>
@@ -160,11 +155,12 @@
 </div>
 
 <script>window.LOBBY_LIBRARY = true;</script>
-<script src="lobby/lobby.js?v=11"></script>
+<script src="lobby/lobby.js?v=12"></script>
+<script src="preview-thumbs.js?v=1"></script>
 <script>
 (function () {
   "use strict";
-  var BUILD = "lobby preview v1 · 2026-12-10";
+  var BUILD = "screen preview v2 · 2026-12-11";
   var TZ = "America/New_York";
   var LIB = window.__lobbyLib;
   var out = document.getElementById("out"), whenEl = document.getElementById("when");
@@ -176,6 +172,7 @@
   // QA pass-through only: ?mock=1 (fixture weather) and ?style= reach every slide page
   var PASS = (QS.get("mock") === "1" ? "&mock=1" : "") + (/^(classic|festive|full)$/.test(QS.get("style") || "") ? "&style=" + QS.get("style") : "");
   var ROOM_NAMES = { "": "Lobby", conference: "Conference room", coworking: "Coworking", leasing: "Leasing office" };
+  var SUBS = { "": "Lobby TV in the clubhouse.", conference: "Conference room screen.", coworking: "Coworking room screen.", leasing: "Leasing office screen." };
   var GROUPS = ["Greeting", "Photos", "Events", "Amenity lists", "History", "Instagram", "Video", "Offer", "Weather", "Visit", "Overnight screen"];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -222,72 +219,71 @@
     return pageCache[key];
   }
 
-  /* ---- thumbnails: lazy live iframes; at most a few load at once, far-off ones are unloaded ---- */
-  var MAX_LIVE = 18, MAX_LOADING = 3, loading = 0, queue = [], live = [];
-  function setPh(card, text) { var ph = card.querySelector(".ph"); if (ph) ph.textContent = text; }
-  function load(card) {
-    if (card.__state) return;
-    card.__state = "queued"; queue.push(card); pump();
+  /* ---- thumbnails: pictures from the hourly job when they match the chosen day, else steady live
+     views (preview-thumbs.js). The box is a fixed 16:9, so nothing moves when either arrives. ---- */
+  var JT = window.JadeThumbs, manifest = null, picsOn = false, picMiss = 0;
+  function liveReady(w, c) {
+    var L = w.__lobby, b = w.document && w.document.body;
+    if (!L || !L.current || !b || b.getAttribute("data-booted") !== "1") return false;
+    var want = c.__slide;
+    if (want === "rest") { var r = w.document.getElementById("rest"); return !!(r && !r.hidden); }
+    return L.current() === want;
   }
-  function pump() {
-    while (loading < MAX_LOADING && queue.length) {
-      var card = queue.shift();
-      if (card.__state !== "queued" || !card.isConnected) continue;
-      card.__state = "loading"; loading++;
-      var f = document.createElement("iframe");
-      f.setAttribute("loading", "lazy"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
-      f.setAttribute("scrolling", "no");
-      var finished = false;
-      var fin = function () { if (finished) return; finished = true; loading = Math.max(0, loading - 1); if (card.__state === "loading") card.__state = "live"; pump(); };
-      f.addEventListener("load", function () { setTimeout(fin, 700); });
-      setTimeout(fin, 8000);
-      f.src = card.__url;
-      card.querySelector(".thumb").appendChild(f);
-      card.__frame = f; live.push(card);
-      setPh(card, "");
-      trim();
+  var lv = JT.live({ ready: liveReady });
+  function resetThumbs() { lv.reset(); picMiss = 0; }
+  function goLive(c) {
+    var img = c.querySelector("img.pic"); if (img) img.parentNode.removeChild(img);
+    c.setAttribute("data-thumb", "live"); picMiss++; lv.add(c); updateNote();
+  }
+  function picFor(key) {
+    if (!picsOn) return null;
+    var set = (manifest.lobby || {})[room || "lobby"] || {};
+    return Object.prototype.hasOwnProperty.call(set, key) ? JT.pic(manifest, set[key]) : null;
+  }
+  function updateNote() {
+    var el = document.getElementById("picnote"); if (!el) return;
+    var t = "";
+    if (picsOn) {
+      t = "Pictures taken today at " + JT.clock(manifest.at) + ". The clock in them shows that time. Tap a slide for the live view.";
+      if (picMiss) t += " " + picMiss + (picMiss === 1 ? " slide has" : " slides have") + " no picture yet: " + (picMiss === 1 ? "it loads" : "they load") + " live.";
+    } else {
+      t = (manifest && manifest.date !== AT().slice(0, 10) ? "Showing another day: these load live, a few at a time." : "These load live, a few at a time.") + " Tap a slide for a large view.";
     }
-  }
-  function unload(card) {
-    if (card.__state === "queued") { card.__state = ""; return; }
-    if (!card.__frame) { card.__state = ""; return; }
-    try { card.__frame.src = "about:blank"; } catch (e) {}
-    if (card.__frame.parentNode) card.__frame.parentNode.removeChild(card.__frame);
-    card.__frame = null; card.__state = "";
-    live = live.filter(function (c) { return c !== card; });
-    setPh(card, "PREVIEW");
-  }
-  function trim() {   // over the cap: drop the loaded thumbnails farthest from the middle of the window
-    if (live.length <= MAX_LIVE) return;
-    var mid = innerHeight / 2;
-    live.slice().sort(function (a, b) {
-      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-      return Math.abs(rb.top + rb.height / 2 - mid) - Math.abs(ra.top + ra.height / 2 - mid);
-    }).slice(0, live.length - MAX_LIVE).forEach(unload);
-  }
-  var near = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) load(e.target); }); }, { rootMargin: "250px 0px" });
-  var far = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) unload(e.target); }); }, { rootMargin: "1400px 0px" });
-  function resetThumbs() {
-    near.disconnect(); far.disconnect();
-    live.slice().forEach(unload); live = []; queue = []; loading = 0;
+    el.textContent = t;
   }
 
   function card(it, extra) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "slide";
     var grp = it.group === "Events" ? " events" : it.group === "Offer" ? " offer" : "";
-    b.innerHTML = '<div class="thumb"><div class="ph">PREVIEW</div></div><div class="meta">' +
+    var key = it.slide + (it.page ? ":" + it.page : "");
+    b.innerHTML = '<div class="thumb"></div><div class="meta">' +
       (extra && extra.step ? '<span class="badge step">' + esc(extra.step) + '</span>' : "") +
       '<span class="badge' + grp + '">' + esc(it.group.toUpperCase()) + '</span>' +
       (extra && extra.out ? '<span class="badge out">NOT IN THIS LOOP</span>' : "") +
       '<div class="ti">' + esc(it.label) + '</div>' + (it.note ? '<div class="th">' + esc(it.note) + '</div>' : "") + '</div>';
-    b.__url = slideUrl(it, true); b.__full = slideUrl(it, false); b.__label = it.label;
-    b.setAttribute("data-slide", it.slide + (it.page ? ":" + it.page : ""));
+    b.__url = slideUrl(it, true); b.__full = slideUrl(it, false); b.__label = it.label; b.__slide = it.slide;
+    b.setAttribute("data-slide", key);
     b.setAttribute("title", "Open a live view");
     b.addEventListener("click", function () { openLb(b.__full, b.__label); });
+    var src = picFor(key);
+    if (src) {
+      var img = document.createElement("img");
+      img.className = "pic"; img.alt = ""; img.width = 640; img.height = 360;
+      img.setAttribute("loading", "lazy"); img.setAttribute("decoding", "async");
+      img.addEventListener("error", function () { if (b.isConnected && b.getAttribute("data-thumb") === "pic") goLive(b); });
+      img.src = src;
+      b.querySelector(".thumb").appendChild(img);
+      b.setAttribute("data-thumb", "pic");
+    } else b.__wantLive = true;
     return b;
   }
-  function observe() { [].forEach.call(out.querySelectorAll(".slide"), function (c) { near.observe(c); far.observe(c); }); }
+  function observe() {
+    [].forEach.call(out.querySelectorAll(".slide"), function (c) {
+      if (c.__wantLive) { c.__wantLive = false; c.setAttribute("data-thumb", "live"); if (picsOn) picMiss++; lv.add(c); }
+    });
+    updateNote();
+  }
 
   /* expand an item whose page count is measured into one item per page */
   function pagesOf(it, n) {
@@ -298,7 +294,8 @@
 
   var renderSeq = 0, inv = null, counts = {};
   function render() {
-    [].forEach.call(document.querySelectorAll("#screens button"), function (b) { b.className = b.getAttribute("data-room") === room ? "active" : ""; });
+    window.JadePreviewNav.set(room);
+    document.getElementById("sub").textContent = SUBS[room] + " View-only: this page never changes a screen.";
     document.getElementById("tabLoop").className = view === "loop" ? "active" : "";
     document.getElementById("tabAll").className = view === "all" ? "active" : "";
     var my = ++renderSeq, at = AT();
@@ -306,8 +303,10 @@
     inv = LIB.inventory(at, room);
     var need = inv.measure.slice();
     if (need.length) out.innerHTML = '<div class="empty">Measuring the schedule pages…</div>';
-    Promise.all(need.map(function (k) { return measure(k).then(function (n) { return [k, n]; }); })).then(function (rs) {
+    Promise.all([JT.load()].concat(need.map(function (k) { return measure(k).then(function (n) { return [k, n]; }); }))).then(function (rs) {
       if (my !== renderSeq) return;
+      manifest = rs.shift();
+      picsOn = JT.usable(manifest, at.slice(0, 10));
       counts = {}; rs.forEach(function (r) { counts[r[0]] = r[1] || 1; });
       draw(at);
     });
@@ -330,7 +329,7 @@
       '<a class="play" target="_blank" rel="noopener" href="' + esc(playUrl) + '">Play the whole loop ↗</a></div>';
   }
   function draw(at) {
-    var h = head(at);
+    var h = head(at) + '<div class="picnote" id="picnote"></div>';
     if (view === "loop") {
       if (inv.resting) {
         var rest = inv.all.filter(function (x) { return x.slide === "rest"; });
@@ -398,18 +397,27 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
 
   /* ---- controls ---- */
-  whenEl.value = QS.get("at") && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(QS.get("at")) ? QS.get("at") : nowWall();
-  whenEl.addEventListener("change", render);
-  document.getElementById("nowbtn").addEventListener("click", function () { whenEl.value = nowWall(); render(); });
+  var picked = !!(QS.get("at") && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(QS.get("at")));
+  whenEl.value = picked ? QS.get("at") : nowWall();
+  whenEl.addEventListener("change", function () { picked = true; render(); });
+  document.getElementById("nowbtn").addEventListener("click", function () { picked = false; whenEl.value = nowWall(); render(); });
   document.getElementById("tabLoop").addEventListener("click", function () { if (view !== "loop") { view = "loop"; render(); } });
   document.getElementById("tabAll").addEventListener("click", function () { if (view !== "all") { view = "all"; render(); } });
-  [].forEach.call(document.querySelectorAll("#screens button"), function (b) {
-    b.addEventListener("click", function () { var r = b.getAttribute("data-room"); if (r !== room) { room = r; render(); } });
+  window.JadePreviewNav.configure({
+    at: function () { return picked ? AT() : null; },
+    onRoom: function (r) {
+      if (r === room) return;
+      room = r;
+      try { var u = new URL(location.href); if (r) u.searchParams.set("room", r); else u.searchParams.delete("room"); history.replaceState(null, "", u); } catch (e) {}
+      render();
+    }
   });
 
   // QA hook
   window.__lobbyPreview = {
-    loaded: function () { return live.length; }, loading: function () { return loading; }, maxLive: MAX_LIVE,
+    loaded: function () { return lv.stats().loaded; }, loading: function () { return lv.stats().loading; },
+    live: function () { return lv.stats(); }, maxLive: lv.cap,
+    pictures: function () { return { on: picsOn, manifest: manifest ? { date: manifest.date, at: manifest.at, built: manifest.built } : null, missing: picMiss }; },
     inventory: function () { return inv; }, counts: function () { return counts; }, view: function () { return view; }, room: function () { return room; }
   };
 
