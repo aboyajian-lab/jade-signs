@@ -130,7 +130,7 @@
   </footer>
 </div>
 
-<script src="preview-thumbs.js?v=1"></script>
+<script src="preview-thumbs.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -198,7 +198,7 @@
     }
     return w.__pvBg.every(function (im) { return im.complete; });
   }
-  var lv = JT.live({ ready: streetReady }), manifest = null, picsOn = false, picMiss = 0;
+  var lv = JT.live({ ready: streetReady }), manifest = null, picsOn = false, picsNear = false, picMiss = 0;
 
   function card(r, i) {
     var b = document.createElement("button");
@@ -229,7 +229,7 @@
     var el = document.getElementById("picnote"); if (!el) return;
     var t;
     if (picsOn) {
-      t = "Pictures taken today at " + JT.clock(manifest.at) + ". Tap a slide for the live view.";
+      t = "Pictures taken " + (picsNear ? JT.dayLabel(manifest.date) : "today") + " at " + JT.clock(manifest.at) + ". Tap a slide for the live view.";
       if (picMiss) t += " " + picMiss + (picMiss === 1 ? " slide has" : " slides have") + " no picture yet: " + (picMiss === 1 ? "it loads" : "they load") + " live.";
     } else t = (manifest && manifest.date !== D() ? "Showing another day: these load live, a few at a time." : "These load live, a few at a time.") + " Tap a slide for a large view.";
     el.textContent = t;
@@ -241,7 +241,7 @@
     lv.reset(); picMiss = 0;
     JT.load().then(function (m) {
       if (my !== seq) return;
-      manifest = m; picsOn = JT.usable(m, d);
+      manifest = m; picsNear = !JT.usable(m, d) && JT.near(m, d, 3); picsOn = picsNear || JT.usable(m, d);   // street slides do not change by the day
       var p = pass(d), n = p.list.length, secs = n * SECS;
       var isToday = d === today();
       var h = '<div class="modebar"><div class="dot"></div><div>' +
@@ -313,7 +313,7 @@
   window.__streetPreview = {
     rotation: function () { return ROT; }, built: function () { return BUILT; }, pass: function (d) { return pass(d || D()); },
     live: function () { return lv.stats(); }, date: D,
-    pictures: function () { return { on: picsOn, manifest: manifest ? { date: manifest.date, at: manifest.at, built: manifest.built } : null, missing: picMiss }; }
+    pictures: function () { return { on: picsOn, near: picsNear, manifest: manifest ? { date: manifest.date, at: manifest.at, built: manifest.built } : null, missing: picMiss }; }
   };
 
   fetch("street.html?t=" + Date.now(), { cache: "no-store" })

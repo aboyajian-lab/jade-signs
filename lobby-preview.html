@@ -156,11 +156,11 @@
 
 <script>window.LOBBY_LIBRARY = true;</script>
 <script src="lobby/lobby.js?v=12"></script>
-<script src="preview-thumbs.js?v=1"></script>
+<script src="preview-thumbs.js?v=2"></script>
 <script>
 (function () {
   "use strict";
-  var BUILD = "screen preview v2 · 2026-12-11";
+  var BUILD = "screen preview v3 · 2026-12-11";
   var TZ = "America/New_York";
   var LIB = window.__lobbyLib;
   var out = document.getElementById("out"), whenEl = document.getElementById("when");
@@ -221,7 +221,9 @@
 
   /* ---- thumbnails: pictures from the hourly job when they match the chosen day, else steady live
      views (preview-thumbs.js). The box is a fixed 16:9, so nothing moves when either arrives. ---- */
-  var JT = window.JadeThumbs, manifest = null, picsOn = false, picMiss = 0;
+  var JT = window.JadeThumbs, manifest = null, picsOn = false, picsNear = false, picMiss = 0;
+  /* slides whose content changes by the day or the hour: only a same-day picture will do */
+  var DATED = { "Greeting": 1, "Events": 1, "Weather": 1, "Overnight screen": 1 };
   function liveReady(w, c) {
     var L = w.__lobby, b = w.document && w.document.body;
     if (!L || !L.current || !b || b.getAttribute("data-booted") !== "1") return false;
@@ -235,15 +237,17 @@
     var img = c.querySelector("img.pic"); if (img) img.parentNode.removeChild(img);
     c.setAttribute("data-thumb", "live"); picMiss++; lv.add(c); updateNote();
   }
-  function picFor(key) {
-    if (!picsOn) return null;
+  function picFor(key, group) {
+    if (!picsOn && !(picsNear && !DATED[group])) return null;
     var set = (manifest.lobby || {})[room || "lobby"] || {};
     return Object.prototype.hasOwnProperty.call(set, key) ? JT.pic(manifest, set[key]) : null;
   }
   function updateNote() {
     var el = document.getElementById("picnote"); if (!el) return;
     var t = "";
-    if (picsOn) {
+    if (picsNear) {
+      t = "Pictures taken " + JT.dayLabel(manifest.date) + " at " + JT.clock(manifest.at) + ". The clock and date in them are from then. Slides that change by the day load live. Tap a slide for the live view.";
+    } else if (picsOn) {
       t = "Pictures taken today at " + JT.clock(manifest.at) + ". The clock in them shows that time. Tap a slide for the live view.";
       if (picMiss) t += " " + picMiss + (picMiss === 1 ? " slide has" : " slides have") + " no picture yet: " + (picMiss === 1 ? "it loads" : "they load") + " live.";
     } else {
@@ -266,7 +270,7 @@
     b.setAttribute("data-slide", key);
     b.setAttribute("title", "Open a live view");
     b.addEventListener("click", function () { openLb(b.__full, b.__label); });
-    var src = picFor(key);
+    var src = picFor(key, it.group);
     if (src) {
       var img = document.createElement("img");
       img.className = "pic"; img.alt = ""; img.width = 640; img.height = 360;
@@ -307,6 +311,11 @@
       if (my !== renderSeq) return;
       manifest = rs.shift();
       picsOn = JT.usable(manifest, at.slice(0, 10));
+      picsNear = false;
+      if (!picsOn && JT.near(manifest, at.slice(0, 10), 3)) {
+        // only when the holiday layer is the same on both days, or every picture would look wrong
+        try { var mi = LIB.inventory(manifest.at, room); picsNear = !!mi.season === !!inv.season && mi.style === inv.style; } catch (e) { picsNear = false; }
+      }
       counts = {}; rs.forEach(function (r) { counts[r[0]] = r[1] || 1; });
       draw(at);
     });
@@ -417,7 +426,7 @@
   window.__lobbyPreview = {
     loaded: function () { return lv.stats().loaded; }, loading: function () { return lv.stats().loading; },
     live: function () { return lv.stats(); }, maxLive: lv.cap,
-    pictures: function () { return { on: picsOn, manifest: manifest ? { date: manifest.date, at: manifest.at, built: manifest.built } : null, missing: picMiss }; },
+    pictures: function () { return { on: picsOn, near: picsNear, manifest: manifest ? { date: manifest.date, at: manifest.at, built: manifest.built } : null, missing: picMiss }; },
     inventory: function () { return inv; }, counts: function () { return counts; }, view: function () { return view; }, room: function () { return room; }
   };
 

@@ -58,6 +58,14 @@
     var t = Date.parse(m.built);
     return !isNaN(t) && Date.now() - t < MAX_AGE_MS && Date.now() - t > -3600 * 1000;
   }
+  /* the pictures are from a nearby day (within `days` of the chosen one): good enough for slides
+     that do not change by the day. GitHub often runs the hourly job late or skips it. */
+  function near(m, date, days) {
+    if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(m.date) || !/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return false;
+    var a = Date.UTC(+m.date.slice(0, 4), +m.date.slice(5, 7) - 1, +m.date.slice(8, 10));
+    var b = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10));
+    return Math.abs(a - b) <= (days || 3) * 86400000;
+  }
   function pic(m, rel) {
     if (!m || typeof rel !== "string" || !/^[\w/-]+\.jpg$/.test(rel) || rel.indexOf("..") >= 0 || rel.charAt(0) === "/") return null;
     return SRC.base + rel + "?v=" + String(m.built).replace(/[^0-9]/g, "");
@@ -176,5 +184,5 @@
     };
   }
 
-  window.JadeThumbs = { source: SRC, load: load, usable: usable, pic: pic, live: live, nowWall: nowWall, clock: clock, dayLabel: dayLabel, TZ: TZ };
+  window.JadeThumbs = { source: SRC, load: load, usable: usable, near: near, pic: pic, live: live, nowWall: nowWall, clock: clock, dayLabel: dayLabel, TZ: TZ };
 })();

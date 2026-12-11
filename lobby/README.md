@@ -437,3 +437,11 @@ as `?at=`. None of them changes what a screen shows.
 - Music: `music.urls` holds four single long videos and `music.url` is empty. One is picked at random
   per load; when it ends or will not play, a different one starts (a single video among several no
   longer loops by itself; with only one link it still loops).
+
+Pictures from a nearby day (2026-12-11): GitHub runs the hourly picture job late or skips it (one scheduled run of
+"Lobby events" in its first 21 hours, none of "Preview thumbnails" in its first 6). So when the pictures are from
+another day within 3 days, the lobby and room previews still use them for slides that do not change by the day
+(photos, lists, history, Instagram, video, offer, visit) and load only the dated ones live (greeting, events, weather,
+overnight card); the street preview uses them for every slide. The note above the grid says which day they are from.
+A push that touches the lobby or street files always rebuilds the pictures. Check: `python3 tools/qa_previews_nearby_day.py`
+(needs `_thumbs/` built with `--at 2026-12-11T12:00 --mock`; its dates are fixed to that build).
