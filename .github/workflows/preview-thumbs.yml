@@ -32,7 +32,7 @@ concurrency:
 jobs:
   thumbs:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35   # the apt step alone took 13 min on 2026-12-11 (slow mirror)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
