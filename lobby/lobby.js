@@ -952,6 +952,20 @@
         }, 2500);
       } catch (e) { probing = false; }
     }
+    /* autoplay with sound blocked? start muted, unmute on first key/click (or by the sound probe).
+       v8: also run when the screen wakes in the morning. The nightly 4 AM reload makes the player while
+       the screen is resting, so at 6 AM it has never played, and a kiosk browser can refuse to start it
+       with sound. */
+    function startCheck(p) {
+      setTimeout(function () {
+        try {
+          if (p !== player || !ready || resting || pausedByUs) return;
+          var st = player.getPlayerState();
+          if (st !== 1 && st !== 3 && st !== 0) { player.mute(); player.playVideo(); armGesture(); setTimeout(soundProbe, 8000); }   // 0 = it already played to the end
+          else if (player.isMuted && player.isMuted()) { armGesture(); setTimeout(soundProbe, 8000); }
+        } catch (e) {}
+      }, 3500);
+    }
     function create() {
       if (Date.now() < giveUpUntil) return;
       var holder = document.getElementById("music-player");
@@ -980,13 +994,7 @@
               } catch (e) {}
               if (useList) cueRandom(player, 0);
               showTile(true);
-              setTimeout(function () {   // autoplay with sound blocked? start muted, unmute on first key/click
-                try {
-                  var st = player.getPlayerState();
-                  if (!resting && st !== 1 && st !== 3 && st !== 0) { player.mute(); player.playVideo(); armGesture(); setTimeout(soundProbe, 8000); }   // 0 = it already played to the end
-                  else if (player.isMuted && player.isMuted()) { armGesture(); setTimeout(soundProbe, 8000); }
-                } catch (e) {}
-              }, 3500);
+              startCheck(player);
             },
             onStateChange: function (ev) {
               if (resting && (ev.data === 1 || ev.data === 3)) {   // never play while the screen is resting
@@ -1007,6 +1015,15 @@
             onError: function () { onErr(); }
         };
         player = new window.YT.Player("yt-player", opts);
+        // v8: a player that never becomes ready (YouTube unreachable) is thrown away and made again
+        var mine = player;
+        setTimeout(function () {
+          if (player !== mine || ready) return;
+          notReady++;
+          try { mine.destroy(); } catch (e9) {}
+          player = null; showTile(false);
+          setTimeout(function () { if (!player) create(); }, 15000);
+        }, 45000);
       } catch (e) { showTile(false); }
     }
     /* Once the list is cued: shuffle on (unless music.shuffle is false), then start at a random
@@ -1141,7 +1158,28 @@
       setInterval(watchdog, 20000);
       if (YT_STUB) { installYtStub(); create(); return; }     // QA: a fake YT.Player that records calls
       window.onYouTubeIframeAPIReady = function () { create(); };
-      loadScript("https://www.youtube.com/iframe_api").catch(function () { apiLoading = false; showTile(false); });
+      loadApi();
+    }
+    /* v8 (2026-12-11): YouTube can be unreachable when the page starts (a stick that powers up before
+       its Wi-Fi is connected starts from the offline copy). The script used to be tried once, which
+       left the lobby with no music and no box until the next reload. Now: once a minute until it loads. */
+    var apiTries = 0, notReady = 0;
+    function dropApiScripts() {
+      try {
+        var dead = document.querySelectorAll('script[src*="youtube.com/iframe_api"]');
+        for (var i = 0; i < dead.length; i++) dead[i].parentNode.removeChild(dead[i]);
+      } catch (e) {}
+    }
+    function loadApi() {
+      if (window.YT && window.YT.Player) { if (!player) create(); return; }
+      apiTries++;
+      loadScript("https://www.youtube.com/iframe_api").then(function () {
+        // the first script pulls in a second one; if that never arrives, start over
+        setTimeout(function () { if (!(window.YT && window.YT.Player)) { dropApiScripts(); loadApi(); } }, 30000);
+      }).catch(function () {
+        showTile(false); dropApiScripts();
+        setTimeout(loadApi, 60000);
+      });
     }
     function configChanged() {
       if (ROOM || PREVIEW || LIB || (MOCK && !YT_STUB)) return;
@@ -1169,14 +1207,14 @@
                  paused: Au.el ? Au.el.paused : null, muted: Au.el ? Au.el.muted : null, time: Au.el ? Math.round(Au.el.currentTime) : 0, volume: vol };
       }
       var o = { mode: "youtube", source: id, video: vid, list: listId, listFailed: listFailed, ready: ready, tile: !tile.hidden,
-                lists: srcs.length, listIndex: srcIdx, url: srcIdx >= 0 && srcs[srcIdx] ? srcs[srcIdx].url : "", startIndex: startIdx, switches: switches, soundProbes: probes, soundProbesOk: probeOk };
+                lists: srcs.length, listIndex: srcIdx, url: srcIdx >= 0 && srcs[srcIdx] ? srcs[srcIdx].url : "", startIndex: startIdx, switches: switches, soundProbes: probes, soundProbesOk: probeOk, apiTries: apiTries, notReady: notReady };
       try { if (player && ready) { o.playlistIndex = player.getPlaylistIndex(); o.state = player.getPlayerState(); o.muted = player.isMuted(); o.volume = player.getVolume(); o.time = Math.round(player.getCurrentTime()); o.title = (player.getVideoData() || {}).title; o.listLength = (player.getPlaylist() || []).length; } } catch (e) { o.error = String(e); }
       return o;
     };
     return {
       start: start, configChanged: configChanged,
       pause: function () { pausedByUs = true; if (mode === "audio") { audioPause(); return; } try { if (player && ready) player.pauseVideo(); } catch (e) {} },
-      resume: function () { pausedByUs = false; if (mode === "audio") { audioResume(); return; } try { if (player && ready) player.playVideo(); } catch (e) {} }
+      resume: function () { pausedByUs = false; if (mode === "audio") { audioResume(); return; } try { if (player && ready) { player.playVideo(); startCheck(player); } } catch (e) {} }
     };
   })();
 
