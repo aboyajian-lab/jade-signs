@@ -15,7 +15,27 @@
 @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: block; src: url(street/fonts/poppins-latin-600-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url(street/fonts/poppins-latin-700-normal.woff2) format('woff2'); }
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
-#stage { position: absolute; left: 0; top: 0; width: 1152px; height: 768px; transform-origin: 0 0; overflow: hidden; background: #002c3f; }
+#wall { position: absolute; left: 0; top: 0; width: 1152px; height: 768px; transform-origin: 0 0; overflow: hidden; background: #002c3f; }
+#stage { position: absolute; left: 0; top: 0; width: 1152px; height: 768px; overflow: hidden; background: #002c3f; }
+/* Holiday layer (see SEASON in build_street.js): a garland along the top edge and light snow, drawn over
+   the slides named there, only between its dates. Pictures are painted from this stylesheet (the
+   BrightSign player does not load <img> tags); only opacity and transform are animated. */
+#season { position: absolute; left: 0; top: 0; width: 1152px; height: 768px; overflow: hidden; pointer-events: none; display: none; }
+#season.on { display: block; }
+#season .gar { position: absolute; left: 0; top: 0; width: 1152px; height: 132px; opacity: 0; transition: opacity .5s ease; }
+#season.g .gar { opacity: 1; }
+#season .gar div { position: absolute; left: 0; top: 0; width: 1152px; height: 132px; background: url(street/garland.png) 0 0/1152px 132px no-repeat; }
+#season .gar .g0 { background-image: url(street/garland-g0.png); animation: sz-twinkle 1.7s ease-in-out infinite alternate; }
+#season .gar .g1 { background-image: url(street/garland-g1.png); animation: sz-twinkle 1.7s ease-in-out infinite alternate-reverse; }
+@keyframes sz-twinkle { 0%, 18% { opacity: 1; } 82%, 100% { opacity: 0; } }
+#season .snow { position: absolute; left: 0; top: 0; width: 1152px; height: 768px; opacity: 0; transition: opacity .5s ease; }
+#season.s .snow { opacity: 1; }
+#season .snow i { position: absolute; top: -24px; display: block; border-radius: 50%; background: #fff; animation: sz-fall linear infinite; }
+@keyframes sz-fall { 0% { transform: translate(0, 0); } 100% { transform: translate(var(--sx), 812px); } }
+#season.still .gar, #season.still .snow { transition: none; }
+#season.still .gar .g0 { animation: none; opacity: 1; }
+#season.still .gar .g1 { animation: none; opacity: 0; }
+#season.still .snow i { animation: none; }
 /* ---- Logo ---- */
 .gf{transform-box:fill-box;transform-origin:50% 50%}
 .gem-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.98),rgba(188,211,226,.72) 55%,rgba(188,211,226,0) 100%);-webkit-mask:url(street/gem-cream.png) center/contain no-repeat;mask:url(street/gem-cream.png) center/contain no-repeat}
@@ -56,6 +76,12 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 @keyframes stour-btn{0%,12%{transform:scaleX(0)}20%{transform:scaleX(1)}93%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
 @keyframes stour-pop{0%{transform:translateY(60px) scale(.6);opacity:0}8%{transform:translateY(-8px) scale(1.06);opacity:1}11%{transform:none}93%{transform:none;opacity:1}100%{opacity:0}}
 @keyframes stour-rise3{0%,30%{transform:translateY(40px);opacity:0}38%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+/* ---- Holiday1 ---- */
+@keyframes sholiday1-rise{0%,4%{transform:translateY(60px);opacity:0}13%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday1-rise2{0%,12%{transform:translateY(60px);opacity:0}21%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday1-rise3{0%,26%{transform:translateY(40px);opacity:0}34%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday1-drop{0%{transform:translateY(-560px)}14%{transform:translateY(0)}93%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes sholiday1-swing{0%{transform:rotate(4.5deg)}100%{transform:rotate(-4.5deg)}}
 /* ---- Movies ---- */
 .bg-screen{background:url(street/bigscreen.jpg) center/cover no-repeat}
 @keyframes smovies-kb{0%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -68,6 +94,12 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 @keyframes spool-kb{0%{transform:scale(1.14)}100%{transform:scale(1)}}
 @keyframes spool-swipe{0%,5%{transform:translateX(-105%)}14%{transform:translateX(0)}93%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}
 @keyframes spool-rise{0%,13%{transform:translateY(36px);opacity:0}21%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+/* ---- WalkIn ---- */
+@keyframes swalkin-rise{0%,4%{transform:translateY(48px);opacity:0}12%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes swalkin-btn{0%,12%{transform:scaleX(0)}20%{transform:scaleX(1)}93%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes swalkin-row1{0%,24%{transform:translateX(-70px);opacity:0}32%{transform:translateX(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes swalkin-row2{0%,31%{transform:translateX(-70px);opacity:0}39%{transform:translateX(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes swalkin-beat{0%,44%{transform:scale(1)}48%{transform:scale(1.07)}52%{transform:scale(1)}56%{transform:scale(1.07)}60%,100%{transform:scale(1)}}
 /* ---- Price2 ---- */
 @keyframes sprice2-roll1{0%{transform:translateY(0)}14%{transform:translateY(var(--to))}93%{transform:translateY(var(--to));opacity:1}100%{transform:translateY(var(--to));opacity:0}}
 @keyframes sprice2-roll2{0%{transform:translateY(0)}18%{transform:translateY(var(--to))}93%{transform:translateY(var(--to));opacity:1}100%{transform:translateY(var(--to));opacity:0}}
@@ -76,6 +108,12 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 @keyframes sprice2-rise{0%{transform:translateY(40px);opacity:0}8%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
 @keyframes sprice2-rise3{0%,24%{transform:translateY(40px);opacity:0}32%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
 @keyframes sprice2-sweep{0%,22%{transform:scaleX(0)}32%{transform:scaleX(1)}93%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+/* ---- Specials ---- */
+@keyframes sspecials-rise{0%,4%{transform:translateY(48px);opacity:0}12%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sspecials-pop{0%{transform:translateY(60px) scale(.6);opacity:0}8%{transform:translateY(-8px) scale(1.06);opacity:1}11%{transform:none}93%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes sspecials-spark{0%,30%{transform:scale(0) rotate(0deg);opacity:0}36%{transform:scale(1.25) rotate(40deg);opacity:1}42%{transform:scale(.8) rotate(70deg)}48%{transform:scale(1.1) rotate(90deg)}93%{transform:scale(1) rotate(90deg);opacity:1}100%{opacity:0}}
+@keyframes sspecials-strip{0%,30%{transform:translateY(120px)}38%{transform:translateY(0)}100%{transform:translateY(0)}}
+.star{position:absolute;width:64px;height:64px;background:#fff3c4;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 /* ---- Logo2 ---- */
 .bg-aerial{background:url(street/aerial.jpg) center/cover no-repeat}
 .gf{transform-box:fill-box;transform-origin:50% 50%}
@@ -94,6 +132,13 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 @keyframes sticker-rise{0%{transform:translateY(40px);opacity:0}8%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
 @keyframes sticker-rise2{0%,6%{transform:translateY(40px);opacity:0}14%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
 @keyframes sticker-stamp{0%,24%{transform:scale(1.5);opacity:0}30%{transform:scale(1);opacity:1}93%{opacity:1}100%{opacity:0}}
+/* ---- Holiday2 ---- */
+.bg-pool-hol{background:url(street/pool.jpg) center 30%/cover no-repeat}
+@keyframes sholiday2-kb{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes sholiday2-swipe{0%,4%{transform:translateY(105%)}13%{transform:translateY(0)}93%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes sholiday2-rise{0%,10%{transform:translateY(48px);opacity:0}18%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday2-rise2{0%,18%{transform:translateY(48px);opacity:0}26%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday2-rise3{0%,30%{transform:translateY(40px);opacity:0}38%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
 /* ---- Office ---- */
 .bg-cowork{background:url(street/coworking.jpg) 70% center/cover no-repeat}
 @keyframes soffice-kb{0%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -115,6 +160,20 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 @keyframes spets-rise{0%,6%{transform:translateY(40px);opacity:0}14%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
 @keyframes spets-bounce{0%,14%{transform:translateY(-140px);opacity:0}20%{transform:translateY(0);opacity:1}23%{transform:translateY(-24px)}26%{transform:translateY(0)}93%{opacity:1}100%{opacity:0}}
 @keyframes spets-rise3{0%,26%{transform:translateY(40px);opacity:0}34%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+/* ---- Holiday3 ---- */
+@keyframes sholiday3-drop{0%{transform:translateY(-420px)}16%{transform:translateY(0)}93%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+@keyframes sholiday3-swing{0%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+@keyframes sholiday3-rise{0%,14%{transform:translateY(60px);opacity:0}23%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday3-rise2{0%,24%{transform:translateY(48px);opacity:0}32%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+@keyframes sholiday3-rise3{0%,34%{transform:translateY(40px);opacity:0}42%{transform:translateY(0);opacity:1}93%{opacity:1}100%{opacity:0}}
+.orn{position:absolute;top:0;width:120px;margin-left:-60px}
+.orn .sw{position:absolute;left:0;top:0;width:120px;transform-origin:50% 0}
+.orn .str{position:absolute;left:57px;top:0;width:6px;background:#e3c47e}
+.orn .cap{position:absolute;left:42px;width:36px;height:24px;border-radius:6px 6px 3px 3px;background:#e3c47e}
+.orn .ball{position:absolute;border-radius:50%}
+.o-gold{background:radial-gradient(circle at 34% 30%,#fff2b8 0,#f2bd45 42%,#9a6410 100%)}
+.o-red{background:radial-gradient(circle at 34% 30%,#ff9aa2 0,#d92a3e 45%,#7d0f1f 100%)}
+.o-cream{background:radial-gradient(circle at 34% 30%,#ffffff 0,#edeae8 45%,#9fb4c0 100%)}
 /* ---- Kitchen ---- */
 .bg-kitchen{background:url(street/kitchen.jpg) 20% center/cover no-repeat}
 @keyframes skitchen-kb{0%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -128,11 +187,12 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 /* ---- images (see imgToDiv) ---- */
 .im-jade-wordmark-nogem{background:url(street/jade-wordmark-nogem.png) center/100% 100% no-repeat}
 .im-jade-wordmark-cream{background:url(street/jade-wordmark-cream.png) center/100% 100% no-repeat}
+.im-gem-cream{background:url(street/gem-cream.png) center/100% 100% no-repeat}
 
 </style>
 </head>
 <body>
-<div id="stage"></div>
+<div id="wall"><div id="stage"></div><div id="season"><div class="gar"><div></div><div class="g0"></div><div class="g1"></div></div><div class="snow"></div></div></div>
 <template id="t-Logo"><div class="" style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
   <div role="img" aria-label="The Jade" class="im-jade-wordmark-nogem" style="display: inline-block; flex-shrink: 0; position: absolute; left: 57px; top: 187px; width: 889px; height: 160px; animation: slogo-wipe 8s cubic-bezier(.16,1,.3,1) infinite"></div>
   <div style="position: absolute; left: 991px; top: 188px; width: 103px; height: 157px; transform-origin: 50% 50%; animation: slogo-gemmove 8s cubic-bezier(.16,1,.3,1) infinite">
@@ -363,6 +423,42 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     <div style="margin-top: 22px; font-size: 76px; line-height: 1; font-weight: 600; animation: none">JADEWH.COM</div>
   </div>
 </div></template>
+<template id="t-Holiday1"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: radial-gradient(ellipse at 30% 55%, #0b4560 0, #002c3f 62%)"></div>
+  <div style="position: absolute; left: 866px; top: 0; width: 240px; height: 560px; animation: sholiday1-drop 8s cubic-bezier(.16,1,.3,1) infinite">
+    <div style="position: absolute; left: 0; top: 0; width: 240px; height: 560px; transform-origin: 50% 0; animation: sholiday1-swing 2.6s ease-in-out infinite alternate">
+      <div style="position: absolute; left: 117px; top: 0; width: 6px; height: 232px; background: #e3c47e"></div>
+      <div style="position: absolute; left: 96px; top: 226px; width: 48px; height: 30px; border-radius: 8px 8px 4px 4px; background: #e3c47e"></div>
+      <div style="position: absolute; left: 20px; top: 250px; width: 200px; height: 310px; display: flex; justify-content: center">
+        <div role="img" aria-label="The Jade gem" class="im-gem-cream" style="display: inline-block; flex-shrink: 0; width: 196px; height: 303.4px"></div>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 56px; top: 96px; width: 800px; height: 672px; display: flex; flex-direction: column; justify-content: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 226px; line-height: 0.92; font-weight: 700; white-space: nowrap; animation: sholiday1-rise 8s cubic-bezier(.16,1,.3,1) infinite">Happy</div>
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 226px; line-height: 0.92; font-weight: 700; color: #ffd98a; white-space: nowrap; animation: sholiday1-rise2 8s cubic-bezier(.16,1,.3,1) infinite">Holidays</div>
+    <div style="margin-top: 34px; font-size: 62px; line-height: 1; font-weight: 600; letter-spacing: 0.06em; color: #bcd3e2; white-space: nowrap; animation: sholiday1-rise3 8s cubic-bezier(.16,1,.3,1) infinite">FROM ALL OF US AT</div>
+    <div style="margin-top: 14px; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; animation: sholiday1-rise3 8s cubic-bezier(.16,1,.3,1) infinite">THE JADE APARTMENTS</div>
+  </div>
+</div></template>
+<template id="t-Holiday1-still"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: radial-gradient(ellipse at 30% 55%, #0b4560 0, #002c3f 62%)"></div>
+  <div style="position: absolute; left: 866px; top: 0; width: 240px; height: 560px; animation: none">
+    <div style="position: absolute; left: 0; top: 0; width: 240px; height: 560px; transform-origin: 50% 0; animation: none">
+      <div style="position: absolute; left: 117px; top: 0; width: 6px; height: 232px; background: #e3c47e"></div>
+      <div style="position: absolute; left: 96px; top: 226px; width: 48px; height: 30px; border-radius: 8px 8px 4px 4px; background: #e3c47e"></div>
+      <div style="position: absolute; left: 20px; top: 250px; width: 200px; height: 310px; display: flex; justify-content: center">
+        <div role="img" aria-label="The Jade gem" class="im-gem-cream" style="display: inline-block; flex-shrink: 0; width: 196px; height: 303.4px"></div>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 56px; top: 96px; width: 800px; height: 672px; display: flex; flex-direction: column; justify-content: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 226px; line-height: 0.92; font-weight: 700; white-space: nowrap; animation: none">Happy</div>
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 226px; line-height: 0.92; font-weight: 700; color: #ffd98a; white-space: nowrap; animation: none">Holidays</div>
+    <div style="margin-top: 34px; font-size: 62px; line-height: 1; font-weight: 600; letter-spacing: 0.06em; color: #bcd3e2; white-space: nowrap; animation: none">FROM ALL OF US AT</div>
+    <div style="margin-top: 14px; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; animation: none">THE JADE APARTMENTS</div>
+  </div>
+</div></template>
 <template id="t-Movies"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
   <div class="bg-screen" style="position: absolute; inset: 0; animation: smovies-kb 8s ease-out infinite"></div>
   <div style="position: absolute; inset: 0; background: rgba(0, 44, 63, 0.74)"></div>
@@ -585,6 +681,38 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     <div style="margin-top: 12px; font-size: 36px; font-weight: 600; letter-spacing: 0.1em; color: #bcd3e2; animation: none">STEPS FROM YOUR APARTMENT</div>
   </div>
 </div></template>
+<template id="t-WalkIn"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 92px; width: 1152px; height: 676px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-size: 152px; line-height: 1; font-weight: 700; white-space: nowrap; animation: swalkin-rise 8s cubic-bezier(.16,1,.3,1) infinite">Walk-ins <em style="font-style: italic; font-weight: 600; color: #f4b97d">welcome</em></div>
+    <div style="margin-top: 26px; animation: swalkin-beat 8s ease-in-out infinite">
+      <div style="padding: 16px 60px 20px; background: #f4b97d; color: #002c3f; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%); transform-origin: left center; font-size: 96px; line-height: 1; font-weight: 700; white-space: nowrap; animation: swalkin-btn 8s cubic-bezier(.16,1,.3,1) infinite">7 DAYS A WEEK</div>
+    </div>
+    <div style="margin-top: 34px; display: flex; align-items: baseline; font-size: 92px; line-height: 1; white-space: nowrap; animation: swalkin-row1 8s cubic-bezier(.16,1,.3,1) infinite">
+      <span style="width: 470px; text-align: right; font-weight: 600; color: #bcd3e2">MON–SAT</span>
+      <span style="width: 560px; margin-left: 40px; text-align: left; font-weight: 700">10AM–6PM</span>
+    </div>
+    <div style="margin-top: 16px; display: flex; align-items: baseline; font-size: 92px; line-height: 1; white-space: nowrap; animation: swalkin-row2 8s cubic-bezier(.16,1,.3,1) infinite">
+      <span style="width: 470px; text-align: right; font-weight: 600; color: #bcd3e2">SUNDAY</span>
+      <span style="width: 560px; margin-left: 40px; text-align: left; font-weight: 700">10AM–2PM</span>
+    </div>
+  </div>
+</div></template>
+<template id="t-WalkIn-still"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 92px; width: 1152px; height: 676px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-size: 152px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">Walk-ins <em style="font-style: italic; font-weight: 600; color: #f4b97d">welcome</em></div>
+    <div style="margin-top: 26px; animation: none">
+      <div style="padding: 16px 60px 20px; background: #f4b97d; color: #002c3f; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%); transform-origin: left center; font-size: 96px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">7 DAYS A WEEK</div>
+    </div>
+    <div style="margin-top: 34px; display: flex; align-items: baseline; font-size: 92px; line-height: 1; white-space: nowrap; animation: none">
+      <span style="width: 470px; text-align: right; font-weight: 600; color: #bcd3e2">MON–SAT</span>
+      <span style="width: 560px; margin-left: 40px; text-align: left; font-weight: 700">10AM–6PM</span>
+    </div>
+    <div style="margin-top: 16px; display: flex; align-items: baseline; font-size: 92px; line-height: 1; white-space: nowrap; animation: none">
+      <span style="width: 470px; text-align: right; font-weight: 600; color: #bcd3e2">SUNDAY</span>
+      <span style="width: 560px; margin-left: 40px; text-align: left; font-weight: 700">10AM–2PM</span>
+    </div>
+  </div>
+</div></template>
 <template id="t-Price2"><div style="width: 1152px; height: 768px; background: #edeae8; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #002c3f">
   <div style="position: absolute; left: 40px; top: 30px; display: flex; align-items: center; gap: 22px; font-size: 74px; line-height: 1; font-weight: 700; animation: sprice2-rise 8s cubic-bezier(.16,1,.3,1) infinite">
     <div style="width: 24px; height: 24px; border-radius: 50%; background: #f4b97d"></div>
@@ -640,6 +768,106 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   </div>
   <div style="position: absolute; left: 40px; top: 498px; width: 560px; height: 8px; background: #f4b97d; transform-origin: left center; animation: none"></div>
   <div style="position: absolute; left: 40px; top: 520px; font-family: 'Cormorant', Georgia, serif; font-size: 62px; line-height: 1.2; font-weight: 600; animation: none">The <em style="font-style: italic">Comfy</em> · two baths</div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #002c3f; color: #edeae8; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-sizing: border-box; font-size: 74px; font-weight: 600">
+    <span>JADEWH.COM</span>
+    <span style="color: #f4b97d; font-weight: 700">789-JADE</span>
+  </div>
+</div></template>
+<template id="t-Specials"><div style="width: 1152px; height: 768px; background: #8f1a2b; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: radial-gradient(ellipse at 50% 46%, #b3243a 0, #8f1a2b 58%, #6d1020 100%)"></div>
+  <div style="position: absolute; left: 0; top: 88px; width: 1152px; height: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-size: 122px; line-height: 1; font-weight: 700; white-space: nowrap; animation: sspecials-rise 8s cubic-bezier(.16,1,.3,1) infinite">Ask us about our</div>
+    <div style="margin-top: 10px; display: flex; font-size: 162px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap">
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 0.70s; animation-fill-mode: both">H</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 0.77s; animation-fill-mode: both">O</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 0.84s; animation-fill-mode: both">L</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 0.91s; animation-fill-mode: both">I</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 0.98s; animation-fill-mode: both">D</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.05s; animation-fill-mode: both">A</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.12s; animation-fill-mode: both">Y</span>
+      
+    </div>
+    <div style="margin-top: 4px; display: flex; font-size: 162px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap">
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.20s; animation-fill-mode: both">S</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.27s; animation-fill-mode: both">P</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.34s; animation-fill-mode: both">E</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.41s; animation-fill-mode: both">C</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.48s; animation-fill-mode: both">I</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.55s; animation-fill-mode: both">A</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.62s; animation-fill-mode: both">L</span>
+      
+        <span style="display: inline-block; animation: sspecials-pop 8s cubic-bezier(.16,1,.3,1) infinite; animation-delay: 1.69s; animation-fill-mode: both">S</span>
+      
+    </div>
+  </div>
+  <div class="star" style="left: 70px; top: 300px; animation: sspecials-spark 8s ease-out infinite both"></div>
+  <div class="star" style="left: 1010px; top: 250px; width: 80px; height: 80px; animation: sspecials-spark 8s ease-out infinite both; animation-delay: 0.25s"></div>
+  <div class="star" style="left: 1040px; top: 520px; width: 48px; height: 48px; animation: sspecials-spark 8s ease-out infinite both; animation-delay: 0.5s"></div>
+  <div class="star" style="left: 96px; top: 540px; width: 44px; height: 44px; animation: sspecials-spark 8s ease-out infinite both; animation-delay: 0.4s"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #002c3f; color: #edeae8; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-sizing: border-box; font-size: 74px; font-weight: 600">
+    <span>JADEWH.COM</span>
+    <span style="color: #f4b97d; font-weight: 700">789-JADE</span>
+  </div>
+</div></template>
+<template id="t-Specials-still"><div style="width: 1152px; height: 768px; background: #8f1a2b; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: radial-gradient(ellipse at 50% 46%, #b3243a 0, #8f1a2b 58%, #6d1020 100%)"></div>
+  <div style="position: absolute; left: 0; top: 88px; width: 1152px; height: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-size: 122px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">Ask us about our</div>
+    <div style="margin-top: 10px; display: flex; font-size: 162px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap">
+      
+        <span style="display: inline-block;">H</span>
+      
+        <span style="display: inline-block;">O</span>
+      
+        <span style="display: inline-block;">L</span>
+      
+        <span style="display: inline-block;">I</span>
+      
+        <span style="display: inline-block;">D</span>
+      
+        <span style="display: inline-block;">A</span>
+      
+        <span style="display: inline-block;">Y</span>
+      
+    </div>
+    <div style="margin-top: 4px; display: flex; font-size: 162px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap">
+      
+        <span style="display: inline-block;">S</span>
+      
+        <span style="display: inline-block;">P</span>
+      
+        <span style="display: inline-block;">E</span>
+      
+        <span style="display: inline-block;">C</span>
+      
+        <span style="display: inline-block;">I</span>
+      
+        <span style="display: inline-block;">A</span>
+      
+        <span style="display: inline-block;">L</span>
+      
+        <span style="display: inline-block;">S</span>
+      
+    </div>
+  </div>
+  <div class="star" style="left: 70px; top: 300px; animation: none"></div>
+  <div class="star" style="left: 1010px; top: 250px; width: 80px; height: 80px; animation: none; animation-delay: 0.25s"></div>
+  <div class="star" style="left: 1040px; top: 520px; width: 48px; height: 48px; animation: none; animation-delay: 0.5s"></div>
+  <div class="star" style="left: 96px; top: 540px; width: 44px; height: 44px; animation: none; animation-delay: 0.4s"></div>
   <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #002c3f; color: #edeae8; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-sizing: border-box; font-size: 74px; font-weight: 600">
     <span>JADEWH.COM</span>
     <span style="color: #f4b97d; font-weight: 700">789-JADE</span>
@@ -702,6 +930,32 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     </div>
   </div>
   <div style="position: absolute; left: 40px; top: 574px; padding: 12px 30px; background: #f4b97d; color: #002c3f; font-size: 74px; line-height: 1; font-weight: 700; clip-path: polygon(0 0, 100% 0, 100% 72%, calc(100% - 24px) 100%, 0 100%); transform-origin: left center; animation: none">NO AMENITY FEE</div>
+</div></template>
+<template id="t-Holiday2"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div class="bg-pool-hol" style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; animation: sholiday2-kb 8s ease-out infinite"></div>
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: rgba(0, 44, 63, 0.22)"></div>
+  <div style="position: absolute; left: 0; top: 262px; width: 1152px; height: 506px; background: #002c3f; clip-path: polygon(0 56px, 100% 0, 100% 100%, 0 100%); animation: sholiday2-swipe 8s cubic-bezier(.16,1,.3,1) infinite"></div>
+  <div style="position: absolute; left: 0; top: 318px; width: 1152px; height: 450px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-size: 150px; line-height: 1; font-weight: 700; white-space: nowrap; animation: sholiday2-rise 8s cubic-bezier(.16,1,.3,1) infinite">Happy Holidays,</div>
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 168px; line-height: 1; font-weight: 600; color: #ffd98a; white-space: nowrap; animation: sholiday2-rise2 8s cubic-bezier(.16,1,.3,1) infinite">Winter Haven!</div>
+    <div style="margin-top: 26px; display: flex; align-items: center; gap: 30px; animation: sholiday2-rise3 8s cubic-bezier(.16,1,.3,1) infinite">
+      <div role="img" aria-label="The Jade" class="im-jade-wordmark-cream" style="display: inline-block; flex-shrink: 0; height: 80px; width: 463.8px"></div>
+      <span style="font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: 0.3em; color: #bcd3e2">APARTMENTS</span>
+    </div>
+  </div>
+</div></template>
+<template id="t-Holiday2-still"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div class="bg-pool-hol" style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; animation: none"></div>
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: rgba(0, 44, 63, 0.22)"></div>
+  <div style="position: absolute; left: 0; top: 262px; width: 1152px; height: 506px; background: #002c3f; clip-path: polygon(0 56px, 100% 0, 100% 100%, 0 100%); animation: none"></div>
+  <div style="position: absolute; left: 0; top: 318px; width: 1152px; height: 450px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-size: 150px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">Happy Holidays,</div>
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 168px; line-height: 1; font-weight: 600; color: #ffd98a; white-space: nowrap; animation: none">Winter Haven!</div>
+    <div style="margin-top: 26px; display: flex; align-items: center; gap: 30px; animation: none">
+      <div role="img" aria-label="The Jade" class="im-jade-wordmark-cream" style="display: inline-block; flex-shrink: 0; height: 80px; width: 463.8px"></div>
+      <span style="font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: 0.3em; color: #bcd3e2">APARTMENTS</span>
+    </div>
+  </div>
 </div></template>
 <template id="t-Office"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
   <div class="bg-cowork" style="position: absolute; inset: 0; animation: soffice-kb 8s ease-out infinite"></div>
@@ -769,6 +1023,58 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     <div style="margin-top: 12px; font-size: 74px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">+ PET WASH</div>
   </div>
 </div></template>
+<template id="t-Holiday3"><div style="width: 1152px; height: 768px; background: #0e3a29; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: radial-gradient(ellipse at 50% 60%, #17573c 0, #0e3a29 60%, #082619 100%)"></div>
+  <div class="orn" style="left: 112px; height: 270px; animation: sholiday3-drop 8s cubic-bezier(.34,1.3,.64,1) infinite both; animation-delay: 0s">
+    <div class="sw" style="height: 270px; animation: sholiday3-swing 2.6s ease-in-out infinite alternate; animation-duration: 2.8s"><div class="str" style="height: 120px"></div><div class="cap" style="top: 116px"></div><div class="ball o-gold" style="left: -5px; top: 134px; width: 130px; height: 130px"></div></div>
+  </div>
+  <div class="orn" style="left: 296px; height: 204px; animation: sholiday3-drop 8s cubic-bezier(.34,1.3,.64,1) infinite both; animation-delay: 0.1s">
+    <div class="sw" style="height: 204px; animation: sholiday3-swing 2.6s ease-in-out infinite alternate; animation-duration: 2.3s"><div class="str" style="height: 84px"></div><div class="cap" style="top: 80px"></div><div class="ball o-red" style="left: 10px; top: 98px; width: 100px; height: 100px"></div></div>
+  </div>
+  <div class="orn" style="left: 478px; height: 286px; animation: sholiday3-drop 8s cubic-bezier(.34,1.3,.64,1) infinite both; animation-delay: 0.2s">
+    <div class="sw" style="height: 286px; animation: sholiday3-swing 2.6s ease-in-out infinite alternate; animation-duration: 3.0s"><div class="str" style="height: 150px"></div><div class="cap" style="top: 146px"></div><div class="ball o-cream" style="left: 2px; top: 164px; width: 116px; height: 116px"></div></div>
+  </div>
+  <div class="orn" style="left: 674px; height: 216px; animation: sholiday3-drop 8s cubic-bezier(.34,1.3,.64,1) infinite both; animation-delay: 0.15s">
+    <div class="sw" style="height: 216px; animation: sholiday3-swing 2.6s ease-in-out infinite alternate; animation-duration: 2.5s"><div class="str" style="height: 92px"></div><div class="cap" style="top: 88px"></div><div class="ball o-gold" style="left: 8px; top: 106px; width: 104px; height: 104px"></div></div>
+  </div>
+  <div class="orn" style="left: 856px; height: 284px; animation: sholiday3-drop 8s cubic-bezier(.34,1.3,.64,1) infinite both; animation-delay: 0.05s">
+    <div class="sw" style="height: 284px; animation: sholiday3-swing 2.6s ease-in-out infinite alternate; animation-duration: 2.9s"><div class="str" style="height: 140px"></div><div class="cap" style="top: 136px"></div><div class="ball o-red" style="left: -2px; top: 154px; width: 124px; height: 124px"></div></div>
+  </div>
+  <div class="orn" style="left: 1040px; height: 214px; animation: sholiday3-drop 8s cubic-bezier(.34,1.3,.64,1) infinite both; animation-delay: 0.25s">
+    <div class="sw" style="height: 214px; animation: sholiday3-swing 2.6s ease-in-out infinite alternate; animation-duration: 2.4s"><div class="str" style="height: 86px"></div><div class="cap" style="top: 82px"></div><div class="ball o-cream" style="left: 6px; top: 100px; width: 108px; height: 108px"></div></div>
+  </div>
+  <div style="position: absolute; left: 0; top: 322px; width: 1152px; height: 446px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 178px; line-height: 1; font-weight: 700; white-space: nowrap; animation: sholiday3-rise 8s cubic-bezier(.16,1,.3,1) infinite">Happy Holidays</div>
+    <div style="margin-top: 6px; font-family: 'Cormorant', Georgia, serif; font-size: 112px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap; animation: sholiday3-rise2 8s cubic-bezier(.16,1,.3,1) infinite">&amp; a happy New Year</div>
+    <div style="margin-top: 30px; font-size: 74px; line-height: 1; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; animation: sholiday3-rise3 8s cubic-bezier(.16,1,.3,1) infinite">THE JADE APARTMENTS</div>
+  </div>
+</div></template>
+<template id="t-Holiday3-still"><div style="width: 1152px; height: 768px; background: #0e3a29; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
+  <div style="position: absolute; left: 0; top: 0; width: 1152px; height: 768px; background: radial-gradient(ellipse at 50% 60%, #17573c 0, #0e3a29 60%, #082619 100%)"></div>
+  <div class="orn" style="left: 112px; height: 270px; animation: none; animation-delay: 0s">
+    <div class="sw" style="height: 270px; animation: none; animation-duration: 2.8s"><div class="str" style="height: 120px"></div><div class="cap" style="top: 116px"></div><div class="ball o-gold" style="left: -5px; top: 134px; width: 130px; height: 130px"></div></div>
+  </div>
+  <div class="orn" style="left: 296px; height: 204px; animation: none; animation-delay: 0.1s">
+    <div class="sw" style="height: 204px; animation: none; animation-duration: 2.3s"><div class="str" style="height: 84px"></div><div class="cap" style="top: 80px"></div><div class="ball o-red" style="left: 10px; top: 98px; width: 100px; height: 100px"></div></div>
+  </div>
+  <div class="orn" style="left: 478px; height: 286px; animation: none; animation-delay: 0.2s">
+    <div class="sw" style="height: 286px; animation: none; animation-duration: 3.0s"><div class="str" style="height: 150px"></div><div class="cap" style="top: 146px"></div><div class="ball o-cream" style="left: 2px; top: 164px; width: 116px; height: 116px"></div></div>
+  </div>
+  <div class="orn" style="left: 674px; height: 216px; animation: none; animation-delay: 0.15s">
+    <div class="sw" style="height: 216px; animation: none; animation-duration: 2.5s"><div class="str" style="height: 92px"></div><div class="cap" style="top: 88px"></div><div class="ball o-gold" style="left: 8px; top: 106px; width: 104px; height: 104px"></div></div>
+  </div>
+  <div class="orn" style="left: 856px; height: 284px; animation: none; animation-delay: 0.05s">
+    <div class="sw" style="height: 284px; animation: none; animation-duration: 2.9s"><div class="str" style="height: 140px"></div><div class="cap" style="top: 136px"></div><div class="ball o-red" style="left: -2px; top: 154px; width: 124px; height: 124px"></div></div>
+  </div>
+  <div class="orn" style="left: 1040px; height: 214px; animation: none; animation-delay: 0.25s">
+    <div class="sw" style="height: 214px; animation: none; animation-duration: 2.4s"><div class="str" style="height: 86px"></div><div class="cap" style="top: 82px"></div><div class="ball o-cream" style="left: 6px; top: 100px; width: 108px; height: 108px"></div></div>
+  </div>
+  <div style="position: absolute; left: 0; top: 322px; width: 1152px; height: 446px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+    <div style="font-family: 'Cormorant', Georgia, serif; font-style: italic; font-size: 178px; line-height: 1; font-weight: 700; white-space: nowrap; animation: none">Happy Holidays</div>
+    <div style="margin-top: 6px; font-family: 'Cormorant', Georgia, serif; font-size: 112px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap; animation: none">&amp; a happy New Year</div>
+    <div style="margin-top: 30px; font-size: 74px; line-height: 1; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; animation: none">THE JADE APARTMENTS</div>
+  </div>
+</div></template>
 <template id="t-Kitchen"><div style="width: 1152px; height: 768px; background: #002c3f; position: relative; overflow: hidden; font-family: 'Poppins', Arial, sans-serif; color: #edeae8">
   <div class="bg-kitchen" style="position: absolute; inset: 0; animation: skitchen-kb 8s ease-out infinite"></div>
   <div style="position: absolute; right: 0; top: 0; width: 840px; height: 768px; background: #002c3f; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); animation: skitchen-swipeR 8s cubic-bezier(.16,1,.3,1) infinite; display: flex; flex-direction: column; justify-content: center; padding-left: 150px; box-sizing: border-box">
@@ -822,26 +1128,29 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   //   ?secs=8               seconds per slide
   //   ?probe=60             (card copy only) seconds between checks for the live page
   // ---------------------------------------------------------------------------
-  var ROTATION = [{"f":"Logo"},{"f":"Main","priced":true},{"f":"Price1","priced":true},{"f":"Promo","until":"2026-12-31","priced":true},{"f":"Tour"},{"f":"Movies"},{"f":"Pool"},{"f":"Price2","priced":true},{"f":"Tour"},{"f":"Logo2"},{"f":"Ticker"},{"f":"Office"},{"f":"Gym"},{"f":"Pets"},{"f":"Kitchen"},{"f":"Refer"}];
+  var ROTATION = [{"f":"Logo"},{"f":"Main","priced":true},{"f":"Price1","priced":true},{"f":"Promo","until":"2026-12-31","priced":true},{"f":"Tour"},{"f":"Holiday1","until":"2027-01-01"},{"f":"Movies"},{"f":"Pool"},{"f":"WalkIn"},{"f":"Price2","priced":true},{"f":"Tour"},{"f":"Specials","until":"2027-01-01","priced":true},{"f":"Logo2"},{"f":"Ticker"},{"f":"Holiday2","until":"2027-01-01"},{"f":"Office"},{"f":"Gym"},{"f":"Pets"},{"f":"Holiday3","until":"2027-01-01"},{"f":"Kitchen"},{"f":"Refer"}];
+  var SEASON = {"from":"2026-12-01","until":"2027-01-01","flakes":24,"garland":["Logo","Pool","Office","Gym","Pets","Kitchen","Refer","WalkIn","Specials","Holiday1","Holiday2","Holiday3"],"snow":["Logo","Tour","Logo2","Ticker","Specials","Holiday1","Holiday2","Holiday3"]};
   var q = new URLSearchParams(location.search);
   var SECS = Math.max(3, Number(q.get('secs') || 8));
   var STILL = q.get('still') === '1';
   var ONLY = q.get('slide');
   var RELOAD_MIN = 30;
   var stage = document.getElementById('stage');
+  var wall = document.getElementById('wall');
+  var seasonEl = document.getElementById('season');
 
   function layout() {
     var W = 1152, H = 768, vw = window.innerWidth, vh = window.innerHeight;
     if (q.get('fit') !== 'contain' && !(q.has('w') && q.has('h'))) {
       // Stretch to the whole frame. For players that send a 16:9 frame the LED processor
       // squeezes back onto the 3:2 wall (e.g. Rockbot), so the design lands correctly proportioned.
-      stage.style.transform = 'scale(' + (vw / W) + ',' + (vh / H) + ')';
+      wall.style.transform = 'scale(' + (vw / W) + ',' + (vh / H) + ')';
     } else if (q.has('w') && q.has('h')) {
       var w = +q.get('w'), h = +q.get('h');
-      stage.style.transform = 'translate(' + (+q.get('x') || 0) + 'px,' + (+q.get('y') || 0) + 'px) scale(' + (w / W) + ',' + (h / H) + ')';
+      wall.style.transform = 'translate(' + (+q.get('x') || 0) + 'px,' + (+q.get('y') || 0) + 'px) scale(' + (w / W) + ',' + (h / H) + ')';
     } else {
       var s = Math.min(vw / W, vh / H);
-      stage.style.transform = 'translate(' + ((vw - W * s) / 2) + 'px,' + ((vh - H * s) / 2) + 'px) scale(' + s + ')';
+      wall.style.transform = 'translate(' + ((vw - W * s) / 2) + 'px,' + ((vh - H * s) / 2) + 'px) scale(' + s + ')';
     }
   }
   window.addEventListener('resize', layout);
@@ -854,7 +1163,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
 
   // A date earlier than the day this page was built means the player's clock is not set
   // (it started with no connection). Dated slides are then left out, so an expired offer never shows.
-  var BUILT = '2026-11-20';
+  var BUILT = '2026-12-12';
   function playlist() {
     var d = today();
     var clockOk = d >= BUILT;
@@ -866,10 +1175,44 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
     return list.filter(function (r, i) { return i === 0 || r.f !== list[i - 1].f; });
   }
 
+  // Holiday layer: on only between SEASON.from and SEASON.until (venue dates, inclusive) and only when
+  // the clock is set. ?season=off hides it (testing). Each slide gets the garland and / or the snow
+  // when SEASON lists it; every other slide plays exactly as designed.
+  function seasonOn() {
+    var d = today();
+    return !!SEASON && q.get('season') !== 'off' && location.protocol !== 'file:' && d >= BUILT && d >= SEASON.from && d <= SEASON.until;
+  }
+  var snowBuilt = false;
+  function buildSnow() {
+    if (snowBuilt) return;
+    snowBuilt = true;
+    var box = seasonEl.querySelector('.snow'), seed = 20261212, n = SEASON.flakes || 24, i, f, size, dur;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    for (i = 0; i < n; i++) {
+      f = document.createElement('i');
+      size = 8 + Math.round(rnd() * 8);                 // 4 to 8 real pixels on the wall
+      dur = 6 + rnd() * 6;
+      f.style.left = (rnd() * 100).toFixed(2) + '%';
+      f.style.width = f.style.height = size + 'px';
+      f.style.opacity = (0.6 + rnd() * 0.35).toFixed(2);
+      f.style.setProperty('--sx', Math.round((rnd() - 0.5) * 150) + 'px');
+      if (STILL) f.style.top = Math.round(110 + rnd() * 640) + 'px';
+      else { f.style.animationDuration = dur.toFixed(1) + 's'; f.style.animationDelay = (-rnd() * dur).toFixed(1) + 's'; }
+      box.appendChild(f);
+    }
+  }
+  function season(name) {
+    if (!seasonOn()) { seasonEl.className = ''; return; }
+    var g = SEASON.garland.indexOf(name) >= 0, s = SEASON.snow.indexOf(name) >= 0;
+    if (s) buildSnow();
+    seasonEl.className = 'on' + (g ? ' g' : '') + (s ? ' s' : '') + (STILL ? ' still' : '');
+  }
+
   function show(name) {
     var t = document.getElementById('t-' + name + (STILL ? '-still' : ''));
     stage.innerHTML = '';
     stage.appendChild(t.content.cloneNode(true));   // fresh copy = animations restart
+    season(name);
   }
 
   // Preload every image so slides never pop in half-loaded.
