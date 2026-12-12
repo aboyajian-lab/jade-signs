@@ -1564,9 +1564,20 @@ def v7_suite(browser, base, outdir):
     order = [x[0] for x in seen]
     if order[:len(ids)] != ["share-" + i for i in ids]:
         probs.append("order " + " > ".join(order))
-    sides = ["a" if "side-a" in x[1] else "b" for x in seen]
-    if any(sides[i] == sides[i + 1] for i in range(len(sides) - 1)):
-        probs.append("panel side did not alternate: " + "".join(sides))
+    # where the panel sits on each photo must follow cfg.share (panel + swapEvery), exactly as lobby.js decides it
+    sh_mode = cfg["share"].get("panel", "side")
+    sh_every = max(1, int(round(float(cfg["share"].get("swapEvery", 1) or 1))))
+    def want_place(i):
+        k = i // sh_every
+        if sh_mode == "mix":
+            return ("side" if k % 2 else "band") + ("-b" if (k // 2) % 2 else "-a")
+        return (sh_mode if sh_mode == "band" else "side") + ("-b" if k % 2 else "-a")
+    got_place = [("band" if "band" in x[1].split() else "side") + ("-b" if "side-b" in x[1].split() else "-a") for x in seen]
+    exp_place = [want_place(i) for i in range(len(seen))]
+    if got_place != exp_place:
+        probs.append("panel places " + " ".join(got_place) + " but cfg.share gives " + " ".join(exp_place))
+    if len(set(got_place)) < 2:
+        probs.append("the panel never moved in one pass: " + " ".join(got_place))
     report("v7-loop-conference", probs, " > ".join(order))
     probs = []
     for k in FORBIDDEN_KINDS + ["reel-pool", "video-pool"]:

@@ -143,9 +143,9 @@
   "conference": "share"
  },
  "share": {
-  "_note": "Share layout. panel: \"side\" (panel beside the photo) or \"band\" (panel under/over it). The panel changes side every swapEvery photos. Captions: 2 to 4 words or empty. Photos are existing files in lobby/photos/. The address comes from cast/cast-config.json displayUrl.",
-  "panel": "side",
-  "swapEvery": 1,
+  "_note": "Share layout. panel: \"side\" (panel beside the photo), \"band\" (panel under/over it) or \"mix\" (band below, side right, band above, side left, in turn). The panel moves to its next place every swapEvery photos. Captions: 2 to 4 words or empty. Photos are existing files in lobby/photos/. The address comes from cast/cast-config.json displayUrl.",
+  "panel": "mix",
+  "swapEvery": 3,
   "heading": "Share your *screen.*",
   "step1": "On a laptop, go to",
   "step2": "Enter this code",

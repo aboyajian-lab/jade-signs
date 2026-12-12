@@ -1315,9 +1315,15 @@
     return (cfg.layouts || {})[mode] === "share" && shareItems().length ? "share" : "loop";
   }
   function shareOn() { return layoutFor(invMode || MODE) === "share"; }
-  function sharePanelKind() {
-    var q = Q.panel === "band" || Q.panel === "side" ? Q.panel : "";
-    return q || (shareCfg().panel === "band" ? "band" : "side");
+  /* cfg.share.panel: "side", "band", or "mix" (band below, side right, band above, side left, ...) */
+  function sharePanelMode() {
+    var q = Q.panel === "band" || Q.panel === "side" || Q.panel === "mix" ? Q.panel : "", c = shareCfg().panel;
+    return q || (c === "band" || c === "mix" ? c : "side");
+  }
+  function shareStep(n) { return Math.floor((+n || 0) / Math.max(1, Math.round(+shareCfg().swapEvery || 1))); }
+  function sharePanelKind(n) {
+    var m = sharePanelMode();
+    return m !== "mix" ? m : (shareStep(n) % 2 ? "side" : "band");
   }
   function castUrl() { return (castCfg && castCfg.displayUrl) || (cfg && cfg.cast && cfg.cast.displayUrl) || "jadewh.com/cast"; }
   /* the address in at most two lines, broken after the host (before the first "/") */
@@ -1407,7 +1413,7 @@
   function applyLayout() {
     var on = shareOn();
     toggleClass("layout-share", on);
-    toggleClass("share-band", on && sharePanelKind() === "band");
+    toggleClass("share-band", on && sharePanelMode() === "band");
     if (!LIB) Cast.relayout();
     renderShare();
   }
@@ -1972,8 +1978,8 @@
     },
 
     /* share layout: one photo with the share panel beside it (side) or under it (band) */
-    share: function (item, side) {
-      var el = h("div", "slide share side-" + (side || "a") + " " + sharePanelKind()), dur = dwellOf("share") + (cfg.transitionSeconds || 1.4) * 2;
+    share: function (item, side, panel) {
+      var el = h("div", "slide share side-" + (side || "a") + " " + (panel || sharePanelKind())), dur = dwellOf("share") + (cfg.transitionSeconds || 1.4) * 2;
       var ph = photoLayer(item.photo, item.focus, item.drift || "left", dur);
       if (seasonOn()) { var sn = snowLayer("share"); if (sn) ph.el.appendChild(sn); }
       add(el, ph.el);
@@ -2275,18 +2281,18 @@
   }
   function shareSide(n) {
     if (Q.side === "a" || Q.side === "b") return Q.side;      // QA / preview override
-    var every = Math.max(1, Math.round(+shareCfg().swapEvery || 1));
-    return Math.floor(n / every) % 2 ? "b" : "a";
+    var k = shareStep(n);                                      // mix: the side changes every second step
+    return (sharePanelMode() === "mix" ? Math.floor(k / 2) : k) % 2 ? "b" : "a";
   }
   function nextShare() {
     var items = shareItems(); if (!items.length) return null;
     var p = reelPtr["share"] || 0, it = items[p % items.length]; reelPtr["share"] = p + 1;
-    return { kind: "share", item: it, id: "share-" + it.id, side: shareSide(p) };
+    return { kind: "share", item: it, id: "share-" + it.id, side: shareSide(p), panel: sharePanelKind(p) };
   }
   function specFor(id) {
     if (shareOn()) {          // the share layout shows only its own photos (and the rest screen)
       var sm = /^share-(.+)$/.exec(id), items = shareItems();
-      for (var si = 0; sm && si < items.length; si++) if (items[si].id === sm[1]) return { kind: "share", item: items[si], id: id, side: shareSide(si) };
+      for (var si = 0; sm && si < items.length; si++) if (items[si].id === sm[1]) return { kind: "share", item: items[si], id: id, side: shareSide(si), panel: sharePanelKind(si) };
       return null;
     }
     var m = /^reel-(.+)$/.exec(id);
@@ -2323,7 +2329,7 @@
     var spec = nextSpec();
     if (!spec) { advancing = false; timer = setTimeout(advance, 5000); return; }
     var p;
-    try { p = builders[spec.kind](spec.item, spec.side); } catch (e) { p = Promise.reject(e); }
+    try { p = builders[spec.kind](spec.item, spec.side, spec.panel); } catch (e) { p = Promise.reject(e); }
     p.then(function (el) {
       advancing = false;
       if (resting || casting) return;
@@ -2432,7 +2438,7 @@
       if (shareOn()) {          // share layout: its photos in order, each with the share panel; then the rest screen
         var sl = shareItems().map(function (it, i) {
           return { kind: "share", slide: "share-" + it.id, page: 0, paged: false, visit: 0, group: GROUP_OF.share, inSeq: true,
-                   label: labelOf("share", it, 0), note: "panel " + (shareSide(i) === "a" ? (sharePanelKind() === "band" ? "below" : "right") : (sharePanelKind() === "band" ? "above" : "left")) };
+                   label: labelOf("share", it, 0), note: "panel " + (shareSide(i) === "a" ? (sharePanelKind(i) === "band" ? "below" : "right") : (sharePanelKind(i) === "band" ? "above" : "left")) };
         });
         return {
           at: dateStr(invAt) + "T" + hmStr(invAt), mode: invMode, layout: "share", resting: !hoursOpen(),

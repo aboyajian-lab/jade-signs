@@ -61,8 +61,9 @@ The page fetches its content again every 5 minutes, so the TV never has to be to
   `conference` is `"share"`; switching another room is this one value. The lobby always loops.
   Overnight the rest screen keeps the code on (dimmed, drifting). While someone shares, their screen
   covers everything, as before.
-- `share`: `panel` (`"side"`: panel beside the photo, or `"band"`: a band under/over it; QA
-  override `?panel=`), `swapEvery` (the panel changes side every N photos; 1 = every photo),
+- `share`: `panel` (`"side"`: panel beside the photo; `"band"`: a band under/over it; `"mix"`:
+  band below, side right, band above, side left, in turn; QA override `?panel=`), `swapEvery`
+  (the panel moves to its next place every N photos; 1 = every photo; live value 3 = about once a minute),
   `heading`, `step1`, `step2`, `downLine` / `downSub` (shown when the sharing service cannot be
   reached for 20 s), `photos` (`id`, `photo` in `lobby/photos/`, `caption` 2 to 4 words or empty,
   `focus`, `drift`). Slide ids are `share-<id>`; `dwell.share` is seconds per photo (20).
