@@ -155,7 +155,7 @@
 </div>
 
 <script>window.LOBBY_LIBRARY = true;</script>
-<script src="lobby/lobby.js?v=13"></script>
+<script src="lobby/lobby.js?v=14"></script>
 <script src="preview-thumbs.js?v=2"></script>
 <script>
 (function () {
@@ -334,7 +334,7 @@
       '<div class="k">' + esc(name.toUpperCase()) + ' LOOP · ' + esc(stamp(at)) + '</div>' +
       '<div class="d"><b>' + inv.loop.length + '</b> slides in one pass' + (inv.hidden.length ? ', <b>' + inv.hidden.length + '</b> step' + (inv.hidden.length === 1 ? '' : 's') + ' skipped right now' : '') +
       '. ' + (inv.season ? 'Holiday layer on (' + esc(inv.style) + ').' : 'Holiday layer off.') +
-      (room ? ' Room screens are silent and keep the share-your-screen strip free at the bottom.' : ' Music plays in the corner tile (not in this preview).') + '</div></div>' +
+      (room ? (inv.layout === 'share' ? ' Share layout: a few photos, each beside the share-your-screen panel (sample code in this preview); silent.' : ' Room screens are silent and keep the share-your-screen strip free at the bottom.') : ' Music plays in the corner tile (not in this preview).') + '</div></div>' +
       '<a class="play" target="_blank" rel="noopener" href="' + esc(playUrl) + '">Play the whole loop ↗</a></div>';
   }
   function draw(at) {

@@ -38,7 +38,8 @@
   "games": 16,
   "more": 14,
   "history": 16,
-  "thennow": 12
+  "thennow": 12,
+  "share": 20
  },
  "transitionSeconds": 1.4,
  "sequence": {
@@ -136,6 +137,78 @@
    "reel",
    "community",
    "reel"
+  ]
+ },
+ "layouts": {
+  "_note": "Per room screen: \"share\" = few photos with a large share-your-screen panel (see `share`); \"loop\" or missing = the room's `sequence` above with the share strip. Rooms only; the lobby always runs its loop.",
+  "conference": "share"
+ },
+ "share": {
+  "_note": "Share layout. panel: \"side\" (panel beside the photo) or \"band\" (panel under/over it). The panel changes side every swapEvery photos. Captions: 2 to 4 words or empty. Photos are existing files in lobby/photos/. The address comes from cast/cast-config.json displayUrl.",
+  "panel": "side",
+  "swapEvery": 1,
+  "heading": "Share your *screen.*",
+  "step1": "On a laptop, go to",
+  "step2": "Enter this code",
+  "downLine": "Screen sharing is offline right now.",
+  "downSub": "This screen keeps trying by itself.",
+  "photos": [
+   {
+    "id": "pool",
+    "photo": "pool.jpg",
+    "caption": "Resort pool",
+    "focus": "42% 60%",
+    "drift": "left"
+   },
+   {
+    "id": "courtyards",
+    "photo": "courtyards-above.jpg",
+    "caption": "Two courtyards",
+    "focus": "50% 50%",
+    "drift": "up"
+   },
+   {
+    "id": "fire-pits",
+    "photo": "cabanas-firepits.jpg",
+    "caption": "Cabanas and fire pits",
+    "focus": "40% 70%",
+    "drift": "right"
+   },
+   {
+    "id": "theater",
+    "photo": "theater-lawn.jpg",
+    "caption": "Outdoor theater",
+    "focus": "40% 50%",
+    "drift": "left"
+   },
+   {
+    "id": "lounge",
+    "photo": "lounge.jpg",
+    "caption": "Resident lounge",
+    "focus": "55% 60%",
+    "drift": "right"
+   },
+   {
+    "id": "pickleball",
+    "photo": "pickleball-court.jpg",
+    "caption": "Pickleball",
+    "focus": "55% 55%",
+    "drift": "left"
+   },
+   {
+    "id": "living-room",
+    "photo": "living-room.jpg",
+    "caption": "Inside the homes",
+    "focus": "45% 55%",
+    "drift": "right"
+   },
+   {
+    "id": "fountain",
+    "photo": "fountain.jpg",
+    "caption": "The courtyard",
+    "focus": "55% 55%",
+    "drift": "left"
+   }
   ]
  },
  "reel": [
@@ -618,7 +691,8 @@
    "community",
    "social",
    "tonight",
-   "christmas"
+   "christmas",
+   "share"
   ],
   "greeting": {
    "kicker": "Season’s greetings",

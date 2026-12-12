@@ -37,7 +37,7 @@
   var slidesEl = document.getElementById("slides");
   var body = document.body;
 
-  var cfg = null, events = [], social = null;
+  var cfg = null, events = [], social = null, castCfg = null;
   var current = null;          // { el, spec }
   var seqIdx = 0, reelPtr = {}, timer = null, lastAdvance = Date.now(), advancing = false;
   var casting = false, resting = false;
@@ -165,6 +165,8 @@
     document.getElementById("rest-clock").textContent = t.hm + " " + t.ap;
     var temp = wxFresh() ? Math.round(wx.current.temperature_2m) + "°" : "";
     document.getElementById("clock-temp").textContent = temp;
+    var sc = document.querySelectorAll(".sp-clock");
+    for (var i = 0; i < sc.length; i++) sc[i].textContent = t.hm + " " + t.ap;
   }
   if (!STILL && !LIB) {
     document.querySelector("#chrome .wordmark").className += " drift";
@@ -193,6 +195,7 @@
     if (!on && !resting) {
       resting = true;
       document.getElementById("rest").hidden = false;
+      renderShare();
       clearTimeout(timer);
       VideoCtl.stop();
       Music.pause();
@@ -211,7 +214,9 @@
     var pc = fetchJSON(BASE + "lobby.json").then(function (c) { if (c && c.reel) cfg = c; }).catch(function () {});
     var pe = fetchJSON(BASE + "events.json").then(function (d) { if (d && d.events) events = d.events; }).catch(function () {});
     var ps = fetchJSON(BASE + "social.json").then(function (d) { if (d && (d.handle || d.profileUrl)) social = d; }).catch(function () {});
-    return Promise.all([pc, pe, ps]).then(function () { if (cfg) applySeason(); });
+    // room screens: the share address shown on screen comes from cast/cast-config.json (displayUrl)
+    var pk = ROOM ? fetchJSON("cast/cast-config.json").then(function (d) { if (d && d.displayUrl) castCfg = d; }).catch(function () {}) : null;
+    return Promise.all([pc, pe, ps, pk]).then(function () { if (cfg) applySeason(); });
   }
 
   /* ======================================================================
@@ -1224,6 +1229,7 @@
   var Cast = (function () {
     var strip = document.getElementById("cast-strip"), layer = document.getElementById("cast-layer"), code = "";
     function strip_(on) {
+      on = on && !shareOn();                        // the share layout carries the code in its own panel
       strip.hidden = !on;
       if (on) { if (body.className.indexOf("has-strip") < 0) body.className += " has-strip"; }
       else body.className = body.className.replace(/\s*has-strip/g, "");
@@ -1235,14 +1241,17 @@
         videoEl: document.getElementById("cast-video"),
         onCode: function (c, displayUrl) {
           code = String(c || "").replace(/\D/g, "");
-          if (code.length !== 6) { strip_(false); return; }
+          if (code.length !== 6) { strip_(false); shareSet("wait"); return; }
           document.getElementById("cast-code").textContent = code.slice(0, 3) + " " + code.slice(3);
-          document.getElementById("cast-url").textContent = displayUrl || (cfg && cfg.cast && cfg.cast.displayUrl) || "jadewh.com/cast";
+          document.getElementById("cast-url").textContent = displayUrl || castUrl();
+          Share.code = code; Share.url = displayUrl || "";
+          shareSet("ready");
           strip_(true);
         },
         onStatus: function (state) {
-          if (state === "offline") strip_(false);
-          else if (state === "ready" && code) strip_(true);
+          if (state === "offline") { strip_(false); shareSet("wait"); }
+          else if (state === "connecting") shareSet("wait");
+          else if (state === "ready" && code) { strip_(true); shareSet("ready"); }
         },
         onStart: function () {
           casting = true; clearTimeout(timer);
@@ -1250,17 +1259,27 @@
         },
         onEnd: function () {
           layer.hidden = true;
+          shareSet("wait");                          // the old code is gone; a new one follows
           if (casting) { casting = false; advance(); }
         }
       };
     }
     function init() {
-      if (!ROOM || PREVIEW) return;                 // the preview page never starts a share receiver
+      if (!ROOM) return;
+      if (PREVIEW) {                                // the preview page never starts a share receiver;
+        if (shareOn()) { Share.code = "482913"; shareSet("ready"); }   // its pictures show a sample code
+        return;
+      }
       if (CASTDEMO) {
         window.JadeCast = {
           initReceiver: function (o) {
-            window.__lobbyCastDemo = o;   // QA: call onStart/onEnd to exercise the share layer
-            setTimeout(function () { o.onStatus("ready"); o.onCode("482913", (cfg && cfg.cast && cfg.cast.displayUrl) || "jadewh.com/cast"); }, 30);
+            window.__lobbyCastDemo = o;   // QA: call onStart/onEnd/onStatus/onCode to exercise the share layer
+            var st = Q.caststate || "";   // QA only: "wait" (getting a code) | "down" (service unreachable)
+            setTimeout(function () {
+              if (st === "wait") { o.onStatus("connecting"); return; }
+              if (st === "down") { Share.downMs = 0; o.onStatus("offline"); return; }
+              o.onStatus("ready"); o.onCode("482913", castUrl());
+            }, 30);
           }
         };
         go(); return;
@@ -1268,14 +1287,130 @@
       loadScript("cast/peerjs.min.js")
         .then(function () { return loadScript("cast/cast-receiver.js"); })
         .then(go)
-        .catch(function () { strip_(false); });
+        .catch(function () { strip_(false); shareSet("wait"); });
     }
     function go() {
-      if (!window.JadeCast || typeof window.JadeCast.initReceiver !== "function") { strip_(false); return; }
-      try { window.JadeCast.initReceiver(hooks()); } catch (e) { strip_(false); }
+      if (!window.JadeCast || typeof window.JadeCast.initReceiver !== "function") { strip_(false); shareSet("wait"); return; }
+      try { window.JadeCast.initReceiver(hooks()); } catch (e) { strip_(false); shareSet("wait"); }
     }
-    return { init: init };
+    function relayout() { strip_(!!code && Share.state === "ready"); }
+    return { init: init, relayout: relayout };
   })();
+
+  /* ======================================================================
+     Share layout (v7, 2026-12-12). A room whose cfg.layouts[room] is "share"
+     drops the marketing loop: a slow rotation of cfg.share.photos with a big
+     share-your-screen panel beside (or under) each photo. The panel is built
+     into every slide, so the code never disappears during a cross-fade, and it
+     changes side every cfg.share.swapEvery photos (no fixed pixels all day).
+     Panel states: "ready" (code), "wait" (getting a code), "down" (no code for
+     Share.downMs: the sharing service cannot be reached; the receiver keeps
+     retrying by itself). While someone shares, their screen covers everything.
+     ==================================================================== */
+  var Share = { state: "wait", code: "", url: "", downMs: 20000, downT: null };
+  function shareCfg() { return (cfg && cfg.share) || {}; }
+  function shareItems() { return (shareCfg().photos || []).filter(function (p) { return p && p.id && p.photo; }); }
+  function layoutFor(mode) {
+    if (!cfg || !/^(conference|coworking|leasing)$/.test(mode || "")) return "loop";
+    return (cfg.layouts || {})[mode] === "share" && shareItems().length ? "share" : "loop";
+  }
+  function shareOn() { return layoutFor(invMode || MODE) === "share"; }
+  function sharePanelKind() {
+    var q = Q.panel === "band" || Q.panel === "side" ? Q.panel : "";
+    return q || (shareCfg().panel === "band" ? "band" : "side");
+  }
+  function castUrl() { return (castCfg && castCfg.displayUrl) || (cfg && cfg.cast && cfg.cast.displayUrl) || "jadewh.com/cast"; }
+  /* the address in at most two lines, broken after the host (before the first "/") */
+  function addrLines(u) {
+    u = String(u || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (u.length <= 20) return [u];
+    var i = u.indexOf("/");
+    if (i > 0 && i < u.length - 1) return [u.slice(0, i), u.slice(i)];
+    var d = u.lastIndexOf(".", Math.ceil(u.length / 2) + 4);
+    return d > 0 ? [u.slice(0, d), u.slice(d)] : [u];
+  }
+  function shareSet(st) {
+    clearTimeout(Share.downT); Share.downT = null;
+    if (st === "wait") {
+      if (Share.state === "down") { renderShare(); return; }     // stays "down" until a code arrives
+      Share.state = "wait";
+      Share.downT = setTimeout(function () { if (Share.state === "wait") { Share.state = "down"; renderShare(); } }, Share.downMs);
+      if (!Share.downMs) Share.state = "down";
+    } else Share.state = st;
+    renderShare();
+  }
+  function sharePanel() {
+    var c = shareCfg(), p = h("div", "share-panel"), inn = h("div", "sp-in" + (STILL ? "" : " drift"));
+    var top = h("div", "sp-top"), mark = h("img", "sp-mark");
+    mark.src = BASE + "jade-logo-rect-cream.svg"; mark.alt = "The Jade";
+    add(top, mark, h("div", "sp-clock num"));
+    var main = h("div", "sp-main"), ready = h("div", "sp-ready"), addr = h("div", "sp-addr");
+    add(ready,
+      add(h("div", "sp-step"), add(h("span", "sp-n"), h("span", "num", "1")), h("span", "sp-t", c.step1 || "On a laptop, go to")), addr,
+      add(h("div", "sp-step"), add(h("span", "sp-n"), h("span", "num", "2")), h("span", "sp-t", c.step2 || "Enter this code")),
+      add(h("div", "sp-codebox"), h("div", "sp-code num")));
+    var msg = add(h("div", "sp-msg"), h("div", "sp-msg-1", c.downLine || "Screen sharing is offline right now."),
+      h("div", "sp-msg-2", c.downSub || "This screen keeps trying by itself."));
+    add(main, h("div", "sp-rule"), rich("h-display sp-h", c.heading || "Share your *screen.*"), ready, msg);
+    add(inn, top, main);
+    p.appendChild(inn);
+    fillPanel(p);
+    return p;
+  }
+  function fillPanel(p) {
+    p.setAttribute("data-state", Share.state);
+    var code = Share.code && Share.state === "ready" ? Share.code.slice(0, 3) + " " + Share.code.slice(3) : "";
+    var cEl = p.querySelector(".sp-code");
+    if (cEl) { cEl.textContent = code || "Getting a code\u2026"; cEl.className = "sp-code num" + (code ? "" : " pending"); cEl.style.fontSize = ""; }
+    var a = p.querySelector(".sp-addr");
+    if (a) {
+      var url = Share.url || castUrl(), key = url;
+      if (a.getAttribute("data-url") !== key) {
+        a.innerHTML = ""; a.setAttribute("data-url", key);
+        addrLines(url).forEach(function (l) { a.appendChild(h("span", "sp-addr-l", l)); });
+      }
+    }
+    var ck = p.querySelector(".sp-clock"); if (ck) { var t = time12(nowV()); ck.textContent = t.hm + " " + t.ap; }
+    if (p.parentNode) fitPanel(p);
+  }
+  /* shrink the address (all lines to one size) and the code until they fit the panel width */
+  function fitPanel(p) {
+    var a = p.querySelector(".sp-addr");
+    if (a && a.offsetWidth) {
+      var ls = a.querySelectorAll(".sp-addr-l"), i, fs;
+      for (i = 0; i < ls.length; i++) { ls[i].style.fontSize = ""; ls[i].style.whiteSpace = ""; ls[i].style.wordBreak = ""; }
+      fs = parseFloat(getComputedStyle(ls[0]).fontSize);
+      var over = function () { for (var k = 0; k < ls.length; k++) if (ls[k].scrollWidth > ls[k].clientWidth + 1) return true; return false; };
+      var n = 0;
+      while (over() && fs > 34 && n++ < 60) { fs -= 1; for (i = 0; i < ls.length; i++) ls[i].style.fontSize = fs + "px"; }
+      if (over()) for (i = 0; i < ls.length; i++) { ls[i].style.whiteSpace = "normal"; ls[i].style.wordBreak = "break-all"; }
+    }
+    var c = p.querySelector(".sp-code");
+    if (c && c.offsetWidth) {
+      var f = parseFloat(getComputedStyle(c).fontSize), m = 0;
+      while (c.scrollWidth > c.clientWidth + 1 && f > 60 && m++ < 80) { f -= 2; c.style.fontSize = f + "px"; }
+    }
+  }
+  function renderShare() {
+    var ps = document.querySelectorAll(".share-panel");
+    for (var i = 0; i < ps.length; i++) fillPanel(ps[i]);
+    var r = document.getElementById("rest-share");
+    if (!r) return;
+    var on = shareOn() && Share.state === "ready" && !!Share.code;
+    r.hidden = !on;
+    if (on) {
+      var ru = r.querySelector(".rs-url"); ru.innerHTML = "";
+      addrLines(Share.url || castUrl()).forEach(function (l) { ru.appendChild(h("span", "rs-url-l", l)); });
+      r.querySelector(".rs-code").textContent = Share.code.slice(0, 3) + " " + Share.code.slice(3);
+    }
+  }
+  function applyLayout() {
+    var on = shareOn();
+    toggleClass("layout-share", on);
+    toggleClass("share-band", on && sharePanelKind() === "band");
+    if (!LIB) Cast.relayout();
+    renderShare();
+  }
 
   /* ======================================================================
      Video (video slides + the offer slide's clip). One <video> in the slides
@@ -1449,7 +1584,7 @@
       var cap = +(item && item.maxSeconds) || +((cfg.dwell || {}).video) || 30;
       return DWELL_QA ? Math.max(DWELL_QA, Math.min(cap, 14)) : Math.max(4, cap);
     }
-    if (DWELL_QA) return Math.max(2, DWELL_QA); var d = (cfg.dwell || {})[kind]; return Math.max(4, +d || 10);
+    if (DWELL_QA) return Math.max(2, DWELL_QA); var d = (cfg.dwell || {})[kind]; return Math.max(4, +d || (kind === "share" ? 20 : 10));
   }
 
   /* Upcoming = not yet ended (venue clock). Missing end → start + 2 h. */
@@ -1836,6 +1971,21 @@
       return waitImg(ph.img).then(function () { return el; });
     },
 
+    /* share layout: one photo with the share panel beside it (side) or under it (band) */
+    share: function (item, side) {
+      var el = h("div", "slide share side-" + (side || "a") + " " + sharePanelKind()), dur = dwellOf("share") + (cfg.transitionSeconds || 1.4) * 2;
+      var ph = photoLayer(item.photo, item.focus, item.drift || "left", dur);
+      if (seasonOn()) { var sn = snowLayer("share"); if (sn) ph.el.appendChild(sn); }
+      add(el, ph.el);
+      if (plain(item.caption || "").trim()) {
+        add(el, h("div", "scrim sh-scrim"));
+        var cap = h("div", "sh-cap"); cap.appendChild(h("span", "sh-cap-t", plain(item.caption)));
+        el.appendChild(cap);
+      }
+      el.appendChild(sharePanel());
+      return waitImg(ph.img).then(function () { return el; });
+    },
+
     /* video slide: the poster photo underneath, the clip on top once it is drawing frames */
     video: function (item) {
       var el = h("div", "slide reel videoslide" + (item.scrim === "strong" ? " strong" : ""));
@@ -2059,6 +2209,8 @@
      .trim-x row of columns; drop trailing columns while any column overflows */
   function settle(el) {
     var i, list;
+    list = el.querySelectorAll(".share-panel");
+    for (i = 0; i < list.length; i++) fitPanel(list[i]);
     list = el.querySelectorAll(".fit1");
     for (i = 0; i < list.length; i++) fitOne(list[i]);
     list = el.querySelectorAll(".trim");
@@ -2121,7 +2273,22 @@
     var p = reelPtr["video"] || 0; reelPtr["video"] = p + 1;
     return items[p % items.length];
   }
+  function shareSide(n) {
+    if (Q.side === "a" || Q.side === "b") return Q.side;      // QA / preview override
+    var every = Math.max(1, Math.round(+shareCfg().swapEvery || 1));
+    return Math.floor(n / every) % 2 ? "b" : "a";
+  }
+  function nextShare() {
+    var items = shareItems(); if (!items.length) return null;
+    var p = reelPtr["share"] || 0, it = items[p % items.length]; reelPtr["share"] = p + 1;
+    return { kind: "share", item: it, id: "share-" + it.id, side: shareSide(p) };
+  }
   function specFor(id) {
+    if (shareOn()) {          // the share layout shows only its own photos (and the rest screen)
+      var sm = /^share-(.+)$/.exec(id), items = shareItems();
+      for (var si = 0; sm && si < items.length; si++) if (items[si].id === sm[1]) return { kind: "share", item: items[si], id: id, side: shareSide(si) };
+      return null;
+    }
     var m = /^reel-(.+)$/.exec(id);
     if (m) { var it = (cfg.reel || []).filter(function (r) { return r.id === m[1]; })[0]; return it ? { kind: "reel", item: it, id: id } : null; }
     m = /^video-(.+)$/.exec(id);
@@ -2136,6 +2303,7 @@
       if (held) return held;
       // held slide is not available (expired offer, no events, no weather): show what the loop would
     }
+    if (shareOn()) return nextShare();
     var s = seqList();
     for (var tries = 0; tries < s.length * 2; tries++) {
       var entry = String(s[seqIdx % s.length]); seqIdx++;
@@ -2155,7 +2323,7 @@
     var spec = nextSpec();
     if (!spec) { advancing = false; timer = setTimeout(advance, 5000); return; }
     var p;
-    try { p = builders[spec.kind](spec.item); } catch (e) { p = Promise.reject(e); }
+    try { p = builders[spec.kind](spec.item, spec.side); } catch (e) { p = Promise.reject(e); }
     p.then(function (el) {
       advancing = false;
       if (resting || casting) return;
@@ -2169,9 +2337,11 @@
   function show(el, spec) {
     var prev = current;
     applySeason();
+    applyLayout();
     el.setAttribute("data-slide", spec.id);
     if (prev) VideoCtl.stopFor(prev.el);       // its poster shows through the cross-fade; one <video> at a time
     slidesEl.appendChild(el);
+    if (spec.kind === "share") renderShare();   // the code may have arrived while this slide was being built
     try { settle(el); } catch (e) {}
     // force style flush so the fade runs
     void el.offsetWidth;
@@ -2201,7 +2371,7 @@
      ==================================================================== */
   var GROUP_OF = { greeting: "Greeting", reel: "Photos", tonight: "Events", week: "Events", christmas: "Events", games: "Events",
     bigscreen: "Events", community: "Events", more: "Amenity lists", history: "History", thennow: "History", social: "Instagram",
-    video: "Video", offer: "Offer", weather: "Weather", visit: "Visit", rest: "Overnight screen" };
+    video: "Video", offer: "Offer", weather: "Weather", visit: "Visit", rest: "Overnight screen", share: "Photos" };
   var PAGED = { week: 1, christmas: 1, games: 1 };          // page count known only by laying the slide out
   var LISTED = { more: moreItems, history: historyItems, thennow: thenNowItems };   // one entry per visit
   function bare(t) { return plain(t).replace(/[\s.]+$/, ""); }
@@ -2209,6 +2379,7 @@
     var c = cfg || {}, ss = seasonOn() ? (c.season || {}) : {};
     switch (kind) {
       case "reel": return item ? "Photo: " + bare(item.label || item.id) : "Photos";
+      case "share": return item ? "Share your screen + photo: " + bare(item.caption || item.id) : "Share your screen";
       case "video": return !item ? "Videos" : "Video: " + (String(item.file || "").replace(/^.*\//, "").replace(/\.[A-Za-z0-9]+$/, "").replace(/[-_]+/g, " ") || item.id);
       case "tonight": { var e = todayShowings()[0]; return (e && new Date(parseWall(e.start)).getUTCHours() < 17 ? "Today" : "Tonight") + " on the big screen"; }
       case "week": return bare((c.week || {}).title || "This week on the big screen");
@@ -2258,6 +2429,20 @@
     invAt = at && !isNaN(parseWall(at)) ? parseWall(at) : venueMsOf(Date.now());
     invMode = /^(conference|coworking|leasing)$/.test(room || "") ? room : "lobby";
     try {
+      if (shareOn()) {          // share layout: its photos in order, each with the share panel; then the rest screen
+        var sl = shareItems().map(function (it, i) {
+          return { kind: "share", slide: "share-" + it.id, page: 0, paged: false, visit: 0, group: GROUP_OF.share, inSeq: true,
+                   label: labelOf("share", it, 0), note: "panel " + (shareSide(i) === "a" ? (sharePanelKind() === "band" ? "below" : "right") : (sharePanelKind() === "band" ? "above" : "left")) };
+        });
+        return {
+          at: dateStr(invAt) + "T" + hmStr(invAt), mode: invMode, layout: "share", resting: !hoursOpen(),
+          hours: { on: (cfg.hours || {}).on || "06:00", off: (cfg.hours || {}).off || "22:00" },
+          season: seasonOn(), style: seasonOn() ? seasonStyle() : "", sequence: sl.map(function (x) { return x.slide; }),
+          loop: sl, hidden: [], all: sl.concat([{ kind: "rest", slide: "rest", page: 0, paged: false, visit: 0, group: GROUP_OF.rest, inSeq: true,
+            label: labelOf("rest"), note: "Off hours: " + (((cfg.hours || {}).off) || "22:00") + " to " + (((cfg.hours || {}).on) || "06:00") + "; the share code stays on" }]),
+          measure: []
+        };
+      }
       var seq = seqList(), inSeq = {}, loop = [], hidden = [], hiddenSeen = {}, all = [];
       seq.forEach(function (en) { inSeq[String(en).split(":")[0]] = 1; });
       var ptr = {}, visits = {}, prev = null;
@@ -2319,7 +2504,7 @@
       var measure = [];
       all.forEach(function (x) { if (x.paged && measure.indexOf(x.slide) < 0) measure.push(x.slide); });
       return {
-        at: dateStr(invAt) + "T" + hmStr(invAt), mode: invMode, resting: !hoursOpen(),
+        at: dateStr(invAt) + "T" + hmStr(invAt), mode: invMode, layout: "loop", resting: !hoursOpen(),
         hours: { on: (cfg.hours || {}).on || "06:00", off: (cfg.hours || {}).off || "22:00" },
         season: seasonOn(), style: seasonOn() ? seasonStyle() : "", sequence: seq.slice(),
         loop: loop, hidden: hidden, all: all, measure: measure
@@ -2393,6 +2578,7 @@
       return Promise.all([fontsReady(), loadWeather()]).then(function () {
         tickClock();
         Music.start();
+        applyLayout();
         Cast.init();
         checkHours();
         if (!resting) advance();

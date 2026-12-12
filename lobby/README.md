@@ -55,6 +55,18 @@ The page fetches its content again every 5 minutes, so the TV never has to be to
   (`tonight`, `week`, `christmas`, `games`, `bigscreen`, `community`) so two never run back to back. A slide that has nothing to
   show (offer ended, no upcoming events, weather unavailable, season over, video switched
   off) is skipped.
+- `layouts` (v7): per room screen, `"share"` or `"loop"` (missing = `"loop"`). `"share"` drops
+  the room's `sequence` and shows the `share` photos, each with a large share-your-screen panel
+  (heading, the address from `cast/cast-config.json` `displayUrl`, the 6-digit code). Today only
+  `conference` is `"share"`; switching another room is this one value. The lobby always loops.
+  Overnight the rest screen keeps the code on (dimmed, drifting). While someone shares, their screen
+  covers everything, as before.
+- `share`: `panel` (`"side"`: panel beside the photo, or `"band"`: a band under/over it; QA
+  override `?panel=`), `swapEvery` (the panel changes side every N photos; 1 = every photo),
+  `heading`, `step1`, `step2`, `downLine` / `downSub` (shown when the sharing service cannot be
+  reached for 20 s), `photos` (`id`, `photo` in `lobby/photos/`, `caption` 2 to 4 words or empty,
+  `focus`, `drift`). Slide ids are `share-<id>`; `dwell.share` is seconds per photo (20).
+  QA options: `?castdemo=1&caststate=wait|down`, `?side=a|b`.
 - `reel`: the photo slides, in rotation order. Each has:
   `id` (short name, used in `?slide=reel-<id>`), `photo` (file in `lobby/photos/`),
   `label` (amenity name, use the names in the website's amenity list), `line` (the big

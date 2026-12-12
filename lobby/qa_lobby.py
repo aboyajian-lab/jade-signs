@@ -70,6 +70,8 @@ ROOT = os.path.dirname(HERE)
 BEFORE = "2026-12-10T17:30"      # offer live, yoga tonight, TNF tonight, season on
 AFTER = "2026-12-16T10:00"       # offer ended (endsOn 2026-12-15, inclusive)
 SEASON_OFF = "2027-01-02T10:00"  # season.endsOn 2027-01-01 (inclusive) has passed
+# v7: the conference room runs the share layout, so the strip-mode room cases that used it run in coworking
+STRIP_ROOM = "coworking"
 
 
 def port_open(port):
@@ -122,7 +124,7 @@ def v5_cases():
     at = "2026-12-10T19:00"
     nh, nt = v5_count("history", "slides"), v5_count("thennow", "pairs")
     for st in ["classic", "festive", "full"]:
-        for mode in ["", "conference"]:
+        for mode in ["", STRIP_ROOM]:
             room = ("&room=" + mode + "&castdemo=1") if mode else ""
             tag = (mode or "lobby") + "-" + st
             for kind, n in [("history", nh), ("thennow", nt)]:
@@ -131,7 +133,7 @@ def v5_cases():
                 out.append(dict(name=f"v5-{tag}-{kind}-season-off", q=f"slide={kind}&page=1&mock=1&still=1&at={at}{room}&style={st}&season=off", expect=kind, season=False, style=st))
             for sid in V5_REEL + ["social"]:
                 out.append(dict(name=f"v5-{tag}-{sid}", q=f"slide={sid}&mock=1&still=1&at={at}{room}&style={st}", expect=sid, season=True, style=st))
-    for mode in ["", "conference", "coworking", "leasing"]:
+    for mode in ["", "coworking", "leasing"]:   # conference runs the share layout (v7 suite)
         room = ("&room=" + mode + "&castdemo=1") if mode else ""
         for kind in ["history", "thennow"]:
             out.append(dict(name=f"v5-{mode or 'lobby'}-{kind}-jan", q=f"slide={kind}&page=2&mock=1&still=1&at=2027-02-01T12:00{room}", expect=kind, season=False))
@@ -144,7 +146,7 @@ def v4_cases():
     out = []
     at = "2026-12-10T19:00"
     for st in ["classic", "festive", "full"]:
-        for mode in ["", "conference"]:
+        for mode in ["", STRIP_ROOM]:
             room = ("&room=" + mode + "&castdemo=1") if mode else ""
             tag = (mode or "lobby") + "-" + st
             for sid in NEW + ["social", "video-promo", "video-pool", "reel-pet-park", "reel-ping-pong", "reel-hot-tub"]:
@@ -153,7 +155,7 @@ def v4_cases():
             # the season off on a date with events (QA switch), every new kind
             for sid in NEW + ["social"]:
                 out.append(dict(name=f"v4-{tag}-{sid}-season-off", q=f"slide={sid}&mock=1&still=1&at={at}{room}&style={st}&season=off", expect=sid, season=False, style=st))
-    for mode in ["", "conference"]:
+    for mode in ["", STRIP_ROOM]:
         room = ("&room=" + mode + "&castdemo=1") if mode else ""
         tag = mode or "lobby"
         # tonight with two still ahead, and the 3-film Christmas Day
@@ -184,7 +186,7 @@ def festive_cases():
     out = []
     singles = ["offer", "bigscreen", "community", "weather", "visit", "greeting", "social"]
     for st in ["festive", "full"]:
-        for mode in ["", "conference"]:
+        for mode in ["", STRIP_ROOM]:
             room = ("&room=" + mode + "&castdemo=1") if mode else ""
             tag = (mode or "lobby") + "-" + st
             for sid in reel_ids() + video_ids() + singles:
@@ -214,7 +216,7 @@ def default_style():
 def classic_cases():
     out = []
     singles = ["offer", "bigscreen", "community", "weather", "visit", "greeting", "social"]
-    for mode in ["", "conference", "coworking", "leasing"]:
+    for mode in ["", "coworking", "leasing"]:   # conference runs the share layout (v7 suite)
         room = ("&room=" + mode + "&castdemo=1") if mode else ""
         tag = mode or "lobby"
         for sid in reel_ids() + singles:
@@ -235,7 +237,7 @@ def classic_cases():
     # social: fixture posts (QA only; never shipped)
     for n in [0, 1, 3]:
         out.append(dict(name=f"lobby-social-{n}posts", q=f"slide=social&mock=1&still=1&social={n}&at={BEFORE}", expect="social"))
-        out.append(dict(name=f"conference-social-{n}posts", q=f"slide=social&mock=1&still=1&social={n}&at={BEFORE}&room=conference&castdemo=1", expect="social"))
+        out.append(dict(name=f"{STRIP_ROOM}-social-{n}posts", q=f"slide=social&mock=1&still=1&social={n}&at={BEFORE}&room={STRIP_ROOM}&castdemo=1", expect="social"))
     out.append(dict(name="lobby-social-2posts", q=f"slide=social&mock=1&still=1&social=2&at={BEFORE}", expect="social"))
     # season off: chrome lights gone, plain titles
     out.append(dict(name="lobby-reel-pool-season-off", q=f"slide=reel-pool&mock=1&still=1&at={SEASON_OFF}", expect="reel-pool", season=False))
@@ -243,11 +245,11 @@ def classic_cases():
     # audio mode: "Now playing" line, no YouTube tile; rooms stay silent
     for sid in ["reel-pool", "reel-courtyards", "bigscreen", "weather", "greeting", "social", "visit"]:
         out.append(dict(name=f"lobby-audio-{sid}", q=f"slide={sid}&mock=1&still=1&audiotest=1&at={BEFORE}", expect=sid, audio=True))
-    out.append(dict(name="conference-audio-silent", q=f"slide=reel-pool&mock=1&still=1&audiotest=1&at={BEFORE}&room=conference&castdemo=1", expect="reel-pool", audio_silent=True))
+    out.append(dict(name=f"{STRIP_ROOM}-audio-silent", q=f"slide=reel-pool&mock=1&still=1&audiotest=1&at={BEFORE}&room={STRIP_ROOM}&castdemo=1", expect="reel-pool", audio_silent=True))
     # longest real titles through the big-screen list, both modes
     for at in ["2026-12-11T12:00", "2026-12-24T09:00", "2026-12-26T09:00", "2026-12-18T09:00"]:
         out.append(dict(name=f"lobby-bigscreen-{at[5:10]}", q=f"slide=bigscreen&mock=1&still=1&at={at}", expect="bigscreen"))
-        out.append(dict(name=f"leasing-bigscreen-{at[5:10]}", q=f"slide=bigscreen&mock=1&still=1&at={at}&room=conference&castdemo=1", expect="bigscreen"))
+        out.append(dict(name=f"leasing-bigscreen-{at[5:10]}", q=f"slide=bigscreen&mock=1&still=1&at={at}&room=leasing&castdemo=1", expect="bigscreen"))
     # today's community event ("Tonight") and the holiday party
     out.append(dict(name="lobby-community-12-17", q="slide=community&mock=1&still=1&at=2026-12-17T09:00", expect="community"))
     # explicit rest hold, and a room without castdemo (receiver files may be missing: strip must hide, no error shown)
@@ -535,6 +537,8 @@ def run(base, outdir, only, do_loop):
             failures += v5_suite(browser, base, outdir)
         if not only or "v6" in only:
             failures += v6_suite(browser, base, outdir)
+        if not only or "v7" in only:
+            failures += v7_suite(browser, base, outdir)
 
         if do_loop and (not only or only == "loop"):   # --only loop: just the un-held loop runs
             for label, q, secs, need in [
@@ -792,7 +796,7 @@ def v4_suite(browser, base, outdir):
     report("v4-config", probs)
 
     # 2. paged slides: every page, pages together hold exactly the expected showings, marker right
-    for mode in ["", "&room=conference&castdemo=1"]:
+    for mode in ["", f"&room={STRIP_ROOM}&castdemo=1"]:
         for kind, at in [("week", "2026-12-10T19:00"), ("week", "2026-12-17T19:00"), ("week", "2026-12-24T09:00"), ("week", "2026-12-28T09:00"),
                          ("christmas", "2026-12-10T19:00"), ("christmas", "2026-12-19T12:00"), ("games", "2026-12-10T19:00"), ("games", "2026-12-24T09:00")]:
             errs, seen, probs, n = [], [], [], None
@@ -1205,6 +1209,7 @@ def v6_suite(browser, base, outdir):
         ("v6-preview-flag-video", "mock=1&preview=1&still=1&slide=video-pool&at=2026-12-10T19:00", True),
         ("v6-preview-flag-offer", "mock=1&preview=1&still=1&slide=offer&at=2026-12-10T12:00", True),
         ("v6-preview-flag-room", "mock=1&preview=1&still=1&room=conference&at=2026-12-10T19:00", False),
+        ("v6-preview-flag-strip-room", f"mock=1&preview=1&still=1&room={STRIP_ROOM}&at=2026-12-10T19:00", False),
         ("v6-preview-flag-live-view", "mock=1&preview=1&slide=reel-pool&at=2026-12-10T19:00", False),
     ]:
         c2 = browser.new_context(viewport={"width": 1920, "height": 1080})
@@ -1350,6 +1355,306 @@ def v6_suite(browser, base, outdir):
     ctx.close()
     return fails
 
+
+
+
+# ---------------------------------------------------------------------------------------------
+# v7 (2026-12-12): the share layout (lobby.json layouts.conference = "share")
+# ---------------------------------------------------------------------------------------------
+SHARE_JS = r"""() => {
+  const vis = e => { for (; e && e !== document.body; e = e.parentElement) { if (e.hidden) return false; const c = getComputedStyle(e);
+      if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return true; };
+  const on = [...document.querySelectorAll('#slides .slide.on')].pop();   // the newest slide (two carry .on mid-fade)
+  const panel = on && on.querySelector('.share-panel');
+  const S = document.getElementById('stage').getBoundingClientRect();
+  const sc = S.width / 1920;
+  const rel = e => { const r = e.getBoundingClientRect(); return [(r.left - S.left) / sc, (r.top - S.top) / sc, (r.right - S.left) / sc, (r.bottom - S.top) / sc].map(Math.round); };
+  return {
+    slide: document.body.getAttribute('data-slide'), layoutClass: document.body.classList.contains('layout-share'),
+    band: document.body.classList.contains('share-band'),
+    slideCls: on ? on.className : '', panel: !!panel, state: panel ? panel.getAttribute('data-state') : null,
+    code: panel ? panel.querySelector('.sp-code').textContent : null, pending: panel ? panel.querySelector('.sp-code').classList.contains('pending') : null,
+    codeVis: panel ? vis(panel.querySelector('.sp-code')) : false, readyVis: panel ? vis(panel.querySelector('.sp-ready')) : false,
+    msgVis: panel ? vis(panel.querySelector('.sp-msg')) : false,
+    addr: panel ? [...panel.querySelectorAll('.sp-addr-l')].map(e => e.textContent) : [],
+    addrFs: panel ? [...panel.querySelectorAll('.sp-addr-l')].map(e => parseFloat(getComputedStyle(e).fontSize)) : [],
+    codeFs: panel ? parseFloat(getComputedStyle(panel.querySelector('.sp-code')).fontSize) : 0,
+    panelBox: panel ? rel(panel) : null, photoBox: on && on.querySelector('.photo') ? rel(on.querySelector('.photo')) : null,
+    caption: on && on.querySelector('.sh-cap-t') ? on.querySelector('.sh-cap-t').textContent : '',
+    chrome: vis(document.getElementById('chrome')), strip: vis(document.getElementById('cast-strip')),
+    fest: !!document.getElementById('fest') && vis(document.getElementById('fest')), lights: vis(document.getElementById('lights')) && document.getElementById('lights').children.length > 0,
+    tile: !document.getElementById('music-tile').hidden, audio: document.querySelectorAll('audio').length,
+    snowInPhoto: on ? on.querySelectorAll('.photo .snow i').length : 0, snowOutside: on ? [...on.querySelectorAll('.snow')].filter(e => !e.closest('.photo')).length : 0,
+    rest: !document.getElementById('rest').hidden, restShare: vis(document.getElementById('rest-share')),
+    restCode: document.querySelector('#rest-share .rs-code').textContent,
+    restUrl: [...document.querySelectorAll('#rest-share .rs-url-l')].map(e => e.textContent).join(''),
+    castLayer: !document.getElementById('cast-layer').hidden,
+    words: on ? on.innerText.replace(/\s+/g, ' ').trim() : ''
+  };
+}"""
+
+FORBIDDEN_KINDS = ["offer", "bigscreen", "community", "weather", "visit", "greeting", "social", "tonight", "week",
+                   "christmas", "games", "more", "history", "thennow", "video", "reel"]
+FORBIDDEN_WORDS = ["$", "price", "pizza", "hotel", "holiday inn", "rent", "special", "tour", "apply", "lease"]
+BAD_PHOTOS = ["fire-pits.jpg", "hot-tub.jpg", "package-room.jpg"]   # red primer posts; water level unconfirmed; empty shelves
+
+
+def v7_suite(browser, base, outdir):
+    fails = []
+
+    def report(label, probs, info=""):
+        print(f'{"PASS" if not probs else "FAIL"}  {label:<34} {info}')
+        for pr in probs[:14]:
+            print("      - " + pr)
+        if probs:
+            fails.append(label)
+
+    with open(os.path.join(HERE, "lobby.json")) as f:
+        cfg = json.load(f)
+    with open(os.path.join(ROOT, "cast", "cast-config.json")) as f:
+        disp = json.load(f)["displayUrl"].replace("https://", "").replace("http://", "").rstrip("/")
+    sh = cfg.get("share") or {}
+    photos = sh.get("photos") or []
+    ids = [p["id"] for p in photos]
+
+    # 1. config: conference = share, the other rooms unchanged, photos real and allowed, captions short
+    probs = []
+    lay = cfg.get("layouts") or {}
+    if lay.get("conference") != "share":
+        probs.append("layouts.conference is not 'share'")
+    for r in ["coworking", "leasing", "lobby"]:
+        if lay.get(r) not in (None, "loop"):
+            probs.append(f"layouts.{r} changed: {lay.get(r)}")
+    if not 6 <= len(photos) <= 8:
+        probs.append(f"{len(photos)} share photos (want 6 to 8)")
+    for ph in photos:
+        fp = os.path.join(HERE, "photos", ph["photo"])
+        if not os.path.exists(fp):
+            probs.append("missing photo " + ph["photo"])
+        if ph["photo"] in BAD_PHOTOS or ph["photo"].startswith(("tn-", "hist-", "video-")):
+            probs.append("photo not allowed here: " + ph["photo"])
+        cap = ph.get("caption", "")
+        if len(cap.split()) > 4:
+            probs.append(f"caption over 4 words: {cap}")
+    txt = json.dumps(sh).lower()
+    for w in FORBIDDEN_WORDS:
+        if w in txt.replace('"_note"', ""):
+            if w == "$" or w in " ".join([sh.get(k, "") for k in ("heading", "step1", "step2", "downLine", "downSub")] + [p.get("caption", "") for p in photos]).lower():
+                probs.append(f"forbidden word in share config: {w}")
+    report("v7-config", probs, f"{len(photos)} photos: " + ", ".join(ids))
+
+    # 2. every photo, both panel sides, side and band, three sizes: no overflow, panel + code + address right
+    sizes = [(1920, 1080), (1280, 720), (960, 540)]
+    for panel in ["side", "band"]:
+        for (w, hh) in sizes:
+            ctx = browser.new_context(viewport={"width": w, "height": hh}, device_scale_factor=1)
+            for pid in ids:
+                for side in ["a", "b"]:
+                    if panel == "band" and (w, hh) == (1280, 720) and side == "b":
+                        continue
+                    label = f"v7-{panel}-{w}-{pid}-{side}"
+                    errs = []
+                    page = open_page(ctx, f"{base}/lobby.html?room=conference&castdemo=1&mock=1&still=1&at=2026-12-12T14:00&slide=share-{pid}&side={side}&panel={panel}", errs)
+                    try:
+                        page.wait_for_function("document.querySelector('#slides .slide.on .share-panel[data-state=ready]')", timeout=8000)
+                    except Exception:
+                        errs.append("panel never reached the ready state")
+                    page.wait_for_timeout(200)
+                    res = page.evaluate(CHECK_JS)
+                    st = page.evaluate(SHARE_JS)
+                    probs = list(res["problems"]) + errs
+                    if st["slide"] != f"share-{pid}":
+                        probs.append(f"slide {st['slide']}")
+                    if not st["layoutClass"] or st["band"] != (panel == "band"):
+                        probs.append("layout classes wrong")
+                    if f"side-{side}" not in st["slideCls"] or panel not in st["slideCls"]:
+                        probs.append("slide classes " + st["slideCls"])
+                    if not st["panel"] or st["code"] != "482 913" or not st["codeVis"]:
+                        probs.append(f"code not shown: {st['code']}")
+                    if "".join(st["addr"]) != disp:
+                        probs.append(f"address {st['addr']} != cast-config displayUrl {disp}")
+                    if st["addrFs"] and min(st["addrFs"]) < 40:
+                        probs.append(f"address shrank below 40px: {st['addrFs']}")
+                    if st["codeFs"] < 130:
+                        probs.append(f"code smaller than 140px: {st['codeFs']}")
+                    if st["chrome"] or st["strip"] or st["fest"] or st["lights"] or st["tile"] or st["audio"]:
+                        probs.append(f"lobby chrome/strip/garland/music showing: chrome={st['chrome']} strip={st['strip']} fest={st['fest']} lights={st['lights']} tile={st['tile']}")
+                    pb, ob = st["panelBox"], st["photoBox"]
+                    if panel == "side":
+                        want_right = side == "a"
+                        if (pb[0] >= 1000) != want_right or pb[2] - pb[0] < 800:
+                            probs.append(f"panel box {pb} for side {side}")
+                        if ob and (ob[0] < pb[2] - 1 and ob[2] > pb[0] + 1):
+                            probs.append(f"photo {ob} under the panel {pb}")
+                    else:
+                        if (pb[1] > 500) != (side == "a") or pb[2] - pb[0] < 1900:
+                            probs.append(f"band box {pb} for side {side}")
+                    if (w, hh) == (1920, 1080):
+                        probs += contrast_problems(page, res["texts"])
+                        if pid in ("pool", "courtyards") and side == "a":
+                            page.screenshot(path=os.path.join(outdir, label + ".png"))
+                    page.close()
+                    report(label, probs, f"code {st['codeFs']:.0f}px, address {st['addrFs']}")
+            ctx.close()
+
+    ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
+
+    # 3. receiver states: getting a code, unreachable, sharing, ended with a new code
+    for cs, want in [("wait", "wait"), ("down", "down")]:
+        for panel in ["side", "band"]:
+            errs = []
+            page = open_page(ctx, f"{base}/lobby.html?room=conference&castdemo=1&caststate={cs}&mock=1&still=1&at=2026-12-12T14:00&slide=share-theater&panel={panel}", errs)
+            page.wait_for_timeout(900)
+            res = page.evaluate(CHECK_JS); st = page.evaluate(SHARE_JS)
+            probs = list(res["problems"]) + errs
+            if st["state"] != want:
+                probs.append(f"state {st['state']}, want {want}")
+            if want == "wait" and (not st["pending"] or "Getting a code" not in st["code"] or not st["readyVis"]):
+                probs.append(f"getting-a-code text missing: {st['code']}")
+            if want == "down" and (st["readyVis"] or not st["msgVis"]):
+                probs.append("unreachable message not shown (or steps still shown)")
+            if st["restShare"]:
+                probs.append("rest share block shown without a code")
+            probs += contrast_problems(page, res["texts"])
+            page.close()
+            report(f"v7-state-{cs}-{panel}", probs)
+    errs = []
+    page = open_page(ctx, f"{base}/lobby.html?room=conference&castdemo=1&mock=1&dwell=3&at=2026-12-12T14:00", errs)
+    page.wait_for_function("document.querySelector('#slides .slide.on .share-panel[data-state=ready]')", timeout=10000)
+    probs = list(errs)
+    page.evaluate("window.__lobbyCastDemo.onStart({})")
+    page.wait_for_timeout(300)
+    st = page.evaluate(SHARE_JS)
+    cover = page.evaluate("(() => { const r = document.getElementById('cast-layer').getBoundingClientRect(); const z = +getComputedStyle(document.getElementById('cast-layer')).zIndex; return [r.width, r.height, z]; })()")
+    if not st["castLayer"] or cover[0] < 1919 or cover[1] < 1079:
+        probs.append(f"share layer does not cover the TV: {cover}")
+    s0 = st["slide"]; page.wait_for_timeout(4500)
+    if page.evaluate("document.body.getAttribute('data-slide')") != s0:
+        probs.append("photos kept rotating under a live share")
+    page.evaluate("window.__lobbyCastDemo.onEnd('sender')")
+    page.wait_for_timeout(200)
+    st = page.evaluate(SHARE_JS)
+    if st["castLayer"]:
+        probs.append("share layer still up after the share ended")
+    if st["state"] != "wait":
+        probs.append(f"after a share the old code must go (state {st['state']})")
+    page.evaluate("window.__lobbyCastDemo.onStatus('ready'); window.__lobbyCastDemo.onCode('105377', " + json.dumps(disp) + ")")
+    page.wait_for_timeout(200)
+    st = page.evaluate(SHARE_JS)
+    if st["state"] != "ready" or st["code"] != "105 377":
+        probs.append(f"new code not shown after the share: {st['state']} {st['code']}")
+    page.evaluate("window.__lobbyCastDemo.onStatus('offline')")
+    page.wait_for_timeout(200)
+    if page.evaluate(SHARE_JS)["state"] != "wait":
+        probs.append("offline did not drop the code")
+    page.close()
+    report("v7-share-start-end-newcode", probs)
+
+    # 4. the loop: only share photos, in order, sides alternate; forbidden kinds cannot be held
+    errs = []
+    page = open_page(ctx, f"{base}/lobby.html?room=conference&castdemo=1&mock=1&dwell=2&at=2026-12-12T14:00", errs)
+    seen, t0 = [], time.time()
+    while len(seen) < len(ids) + 2 and time.time() - t0 < 60:
+        s2 = page.evaluate("[document.body.getAttribute('data-slide'), ([...document.querySelectorAll('#slides .slide.on')].pop() || {}).className || '']")
+        if s2[0] and (not seen or seen[-1][0] != s2[0]):
+            seen.append(s2)
+        page.wait_for_timeout(200)
+    page.close()
+    probs = list(errs)
+    order = [x[0] for x in seen]
+    if order[:len(ids)] != ["share-" + i for i in ids]:
+        probs.append("order " + " > ".join(order))
+    sides = ["a" if "side-a" in x[1] else "b" for x in seen]
+    if any(sides[i] == sides[i + 1] for i in range(len(sides) - 1)):
+        probs.append("panel side did not alternate: " + "".join(sides))
+    report("v7-loop-conference", probs, " > ".join(order))
+    probs = []
+    for k in FORBIDDEN_KINDS + ["reel-pool", "video-pool"]:
+        errs = []
+        page = open_page(ctx, f"{base}/lobby.html?room=conference&castdemo=1&mock=1&still=1&at=2026-12-10T19:00&slide={k}", errs)
+        s3 = page.evaluate("document.body.getAttribute('data-slide')")
+        words = page.evaluate(SHARE_JS)["words"].lower()
+        page.close()
+        probs += errs
+        if not s3 or not s3.startswith("share-"):
+            probs.append(f"?slide={k} showed {s3} in the conference room")
+        for w in FORBIDDEN_WORDS:
+            if w in words:
+                probs.append(f"'{w}' on screen with ?slide={k}")
+    report("v7-no-forbidden-kinds", probs)
+
+    # 5. season: snow inside the photo only (Dec), nothing seasonal after Jan 1; flakes <= 40
+    for label, at, want in [("v7-season-dec", "2026-12-12T14:00", True), ("v7-season-jan", "2027-01-05T14:00", False)]:
+        for style in ["", "&style=classic", "&style=full"]:
+            errs = []
+            page = open_page(ctx, f"{base}/lobby.html?room=conference&castdemo=1&mock=1&still=1&at={at}&slide=share-pool{style}", errs)
+            st = page.evaluate(SHARE_JS); res = page.evaluate(CHECK_JS)
+            page.close()
+            probs = list(errs) + list(res["problems"])
+            if want and (st["snowInPhoto"] < 1 or st["snowInPhoto"] > 40):
+                probs.append(f"snow in photo: {st['snowInPhoto']}")
+            if not want and (st["snowInPhoto"] or res["season"]):
+                probs.append("seasonal nodes after the season ended")
+            if st["snowOutside"]:
+                probs.append("snow outside the photo (over the panel)")
+            report(label + (style.replace("&style=", "-") or "-default"), probs, f"flakes {st['snowInPhoto']}")
+
+    # 6. overnight: rest screen with the code (dimmed), inside the stage at every drift extreme; rooms on the loop layout: no code there
+    for room, want in [("conference", True), (STRIP_ROOM, False)]:
+        errs = []
+        page = ctx.new_page()
+        page.on("pageerror", lambda e, errs=errs: errs.append("pageerror: " + str(e)))
+        page.goto(f"{base}/lobby.html?room={room}&castdemo=1&mock=1&still=1&at=2026-12-12T23:15", wait_until="load")
+        page.wait_for_function("document.body.getAttribute('data-booted')==='1'", timeout=15000)
+        page.wait_for_timeout(600)
+        st = page.evaluate(SHARE_JS)
+        probs = list(errs)
+        if not st["rest"]:
+            probs.append("rest screen not shown off hours")
+        if st["restShare"] != want:
+            probs.append(f"rest share block shown={st['restShare']}, want {want}")
+        if want:
+            if st["restCode"] != "482 913" or st["restUrl"] != disp:
+                probs.append(f"rest code/address wrong: {st['restCode']} {st['restUrl']}")
+            ext = page.evaluate("""() => { const d = document.querySelector('.rest-drift'), S = document.getElementById('stage').getBoundingClientRect(), out = [];
+                const kf = [[-420,-190],[400,-140],[180,170],[-360,120],[-60,-200],[430,160]];
+                for (const [x, y] of kf) { d.style.animation = 'none'; d.style.transform = `translate3d(${x}px,${y}px,0)`;
+                  for (const e of d.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < S.left || r.right > S.right || r.top < S.top || r.bottom > S.bottom)) out.push(x + ',' + y + ' ' + e.className); } }
+                return out; }""")
+            probs += ["drift leaves the screen: " + e for e in ext[:5]]
+            page.screenshot(path=os.path.join(outdir, f"v7-rest-{room}.png"))
+        page.close()
+        report(f"v7-rest-{room}", probs)
+
+    # 7. the other screens are untouched by the share layout
+    for room in ["", "coworking", "leasing"]:
+        errs = []
+        q = f"room={room}&castdemo=1&" if room else ""
+        page = open_page(ctx, f"{base}/lobby.html?{q}mock=1&still=1&at=2026-12-12T14:00&slide=reel-pool", errs)
+        st = page.evaluate(SHARE_JS)
+        page.close()
+        probs = list(errs)
+        if st["layoutClass"] or st["panel"] or st["slide"] != "reel-pool" or not st["chrome"]:
+            probs.append(f"layout changed: share={st['layoutClass']} panel={st['panel']} slide={st['slide']} chrome={st['chrome']}")
+        if room and not st["strip"]:
+            probs.append("share strip missing")
+        report(f"v7-unchanged-{room or 'lobby'}", probs)
+
+    # 8. the inventory for the preview page: share photos then the rest screen
+    page = ctx.new_page()
+    page.goto(f"{base}/lobby.html?mock=1&at=2026-12-12T14:00&room=conference&castdemo=1", wait_until="load")
+    page.wait_for_function("document.body.getAttribute('data-booted')==='1'", timeout=15000)
+    inv = page.evaluate("window.__lobbyInventory('2026-12-12T14:00', 'conference')")
+    inv2 = page.evaluate("window.__lobbyInventory('2026-12-12T14:00', 'coworking')")
+    page.close()
+    probs = []
+    if inv.get("layout") != "share" or [x["slide"] for x in inv["loop"]] != ["share-" + i for i in ids] or inv["all"][-1]["slide"] != "rest":
+        probs.append(f"conference inventory: {inv.get('layout')} {[x['slide'] for x in inv['loop']]}")
+    if inv2.get("layout") != "loop" or any(x["kind"] == "share" for x in inv2["loop"]):
+        probs.append("coworking inventory changed")
+    report("v7-inventory", probs)
+    ctx.close()
+    return fails
 
 
 def main():
