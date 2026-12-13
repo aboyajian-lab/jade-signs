@@ -1156,9 +1156,18 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000;
   window.addEventListener('resize', layout);
   layout();
 
+  // Today's date at the property (US Eastern), as YYYY-MM-DD. Worked out by hand from the UTC clock:
+  // the BrightSign player's browser does not write dates the way a desktop browser does, so asking
+  // it to format the date made every dated slide and the holiday layer look "not yet" (found 2026-12-12).
+  // Daylight time: second Sunday of March 2:00 AM to first Sunday of November 2:00 AM.
   function today() {
     if (q.get('date')) return q.get('date');
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var now = Date.now(), y = new Date(now).getUTCFullYear();
+    function sunday(month, nth) { return (7 - new Date(Date.UTC(y, month, 1)).getUTCDay()) % 7 + 1 + 7 * (nth - 1); }
+    var summer = now >= Date.UTC(y, 2, sunday(2, 2), 7) && now < Date.UTC(y, 10, sunday(10, 1), 6);
+    var t = new Date(now + (summer ? -4 : -5) * 3600000);
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    return t.getUTCFullYear() + '-' + two(t.getUTCMonth() + 1) + '-' + two(t.getUTCDate());
   }
 
   // A date earlier than the day this page was built means the player's clock is not set
