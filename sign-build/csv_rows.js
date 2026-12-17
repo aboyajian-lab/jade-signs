@@ -12,7 +12,7 @@ D.movies.forEach(m => add(m.date, m.time, m.csv, m.year, m.rating, 'Movie',
 // one-shot games
 const NET = { '🏈 NFL Thursday Night Football': 'Prime Video', '🏈 NFL Sunday Night Football': 'NBC', '🏈 NFL Monday Night Football': 'ESPN', '🏈 Army–Navy Game': 'CBS', '🏀 NBA Saturday Primetime': 'ABC · replaces the Saturday movie' };
 D.games.forEach(g => add(g.date, g.time, g.csv, '', '', 'Sports', g.theme,
-  [NET[g.theme], g.csv === '49ers at Chargers' ? 'after the Jade Holiday Party' : g.csv === 'Texans at Eagles' ? 'Christmas Eve' : g.csv === 'Ravens at Bengals' ? "New Year's Eve" : ''].filter(Boolean).join(' · ')));
+  [NET[g.theme], g.csv === 'Texans at Eagles' ? 'Christmas Eve' : g.csv === 'Ravens at Bengals' ? "New Year's Eve" : ''].filter(Boolean).join(' · ')));
 // NFL Sunday windows (fold into the NFL Sundays series card)
 const SUN = [
   ['2026-12-06', '1:00 PM', 'Chargers at Buccaneers · Lions at Falcons'], ['2026-12-06', '4:05 PM', 'Dolphins at Broncos · Bills at Patriots 4:25'],
@@ -28,7 +28,8 @@ add('2026-12-30', '7:30 PM', 'Fiesta Bowl: CFP Quarterfinal', '', '', 'Sports', 
 add('2026-12-25', '4:30 PM', 'Bills at Broncos', '', '', 'Sports', '🎄 Christmas Day Football', 'Netflix (not YouTube TV) · Roku Netflix app');
 add('2026-12-25', '8:15 PM', 'Rams at Seahawks', '', '', 'Sports', '🎄 Christmas Day Football', 'FOX');
 // resident event + open item
-add('2026-12-17', '6:00 PM', 'Jade Holiday Party', '', '', 'Event', '🎄 Jade Holiday Party', '6–8 PM · community event');
+add('2026-12-17', '6:30 PM', 'Jade Holiday Party', '', '', 'Event', '🎄 Jade Holiday Party', '6:30–8:30 PM · Resident Lounge · giveaways · ornament decorating · food and drinks');
+add('2026-12-17', '8:45 PM', 'The Christmas Chronicles', 2018, 'PG', 'Movie', '🎄 Jade Christmas Month', 'After the Jade Holiday Party');
 add('2026-12-26', 'TBD', 'Buccaneers at Falcons', '', '', 'Sports', '🏈 NFL Week 16 Flex', 'Sat 12/26 or Sun 12/27 · NFL sets the date');
 const t24 = t => { const m = /(\d+):(\d+) (AM|PM)/.exec(t); if (!m) return '99:99'; let h = +m[1] % 12 + (m[3] === 'PM' ? 12 : 0); return String(h).padStart(2, '0') + ':' + m[2]; };
 rows.sort((a, b) => (a.date + t24(a.time)).localeCompare(b.date + t24(b.time)));

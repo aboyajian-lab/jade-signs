@@ -68,6 +68,7 @@ ALSO_FOLD = {"🏈 NFL Monday Night Football", "🏈 NFL Thursday Night Football
 ALIAS = {
     "Ferris Bueller's Day Off": "ferris_bueller",
     "The Lord of the Rings: The Fellowship of the Ring": "lotr_fellowship",
+    "Jade Holiday Party": "jade_holiday_party_tonight",   # 12/17: new file name so no screen keeps the old 6-8 PM picture
 }
 # stem -> (display title, theme, cadence label as printed on the art, series?)
 SHARED = {

@@ -50,6 +50,222 @@
   ],
   "signs": [
     {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-01",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "the_christmas_chronicles_2026-12-17.png",
+      "title": "The Christmas Chronicles",
+      "theme": "🎄 Jade Christmas Month",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-17",
+      "at": "2026-12-17T20:45"
+    },
+    {
+      "file": "elf_2026-12-18.png",
+      "title": "Elf",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-18",
+      "at": "2026-12-18T19:00"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "a_christmas_story_2026-12-18.png",
+      "title": "A Christmas Story",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-18",
+      "at": "2026-12-18T20:45"
+    },
+    {
+      "file": "the_muppet_christmas_carol_2026-12-19.png",
+      "title": "The Muppet Christmas Carol",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-19",
+      "at": "2026-12-19T19:00"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "how_the_grinch_stole_christmas_2026-12-19.png",
+      "title": "How the Grinch Stole Christmas",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-19",
+      "at": "2026-12-19T20:40"
+    },
+    {
+      "file": "miracle_on_34th_street_2026-12-21.png",
+      "title": "Miracle on 34th Street",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-21",
+      "at": "2026-12-21T18:30"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "the_santa_clause_2026-12-22.png",
+      "title": "The Santa Clause",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "at": "2026-12-22T19:00"
+    },
+    {
+      "file": "scrooged_2026-12-22.png",
+      "title": "Scrooged",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "at": "2026-12-22T20:45"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "white_christmas_2026-12-23.png",
+      "title": "White Christmas",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-23",
+      "at": "2026-12-23T18:45"
+    },
+    {
+      "file": "gremlins_2026-12-23.png",
+      "title": "Gremlins",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-23",
+      "at": "2026-12-23T21:00"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "home_alone_2026-12-24.png",
+      "title": "Home Alone",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-24",
+      "at": "2026-12-24T15:45"
+    },
+    {
+      "file": "home_alone_2_lost_in_new_york_2026-12-24.png",
+      "title": "Home Alone 2: Lost in New York",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-24",
+      "at": "2026-12-24T17:45"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "klaus_2026-12-25.png",
+      "title": "Klaus",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-25",
+      "at": "2026-12-25T13:00"
+    },
+    {
+      "file": "arthur_christmas_2026-12-25.png",
+      "title": "Arthur Christmas",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-25",
+      "at": "2026-12-25T14:45"
+    },
+    {
+      "file": "jade_holiday_party_tonight_2026-12-17.png",
+      "title": "Jade Holiday Party",
+      "theme": "🎄 Jade Holiday Party",
+      "kind": "event",
+      "start": "2026-12-17",
+      "end": "2026-12-17",
+      "at": "2026-12-17T18:30"
+    },
+    {
+      "file": "national_lampoon_s_christmas_vacation_2026-12-26.png",
+      "title": "National Lampoon's Christmas Vacation",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-26",
+      "at": "2026-12-26T19:00"
+    },
+    {
+      "file": "the_holiday_2026-12-26.png",
+      "title": "The Holiday",
+      "theme": "🎄 Jade Christmas Week Marathon",
+      "kind": "movie",
+      "start": "2026-12-01",
+      "end": "2026-12-26",
+      "at": "2026-12-26T20:45"
+    },
+    {
       "file": "chiefs_at_rams_2026-12-03.png",
       "title": "Chiefs at Rams",
       "theme": "🏈 NFL Thursday Night Football",
@@ -170,173 +386,38 @@
       "at": "2026-12-14T20:15"
     },
     {
-      "file": "jade_holiday_party_2026-12-17.png",
-      "title": "Jade Holiday Party",
-      "theme": "🎄 Jade Holiday Party",
-      "kind": "event",
-      "start": "2026-12-01",
-      "end": "2026-12-17",
-      "at": "2026-12-17T18:00"
-    },
-    {
-      "file": "49ers_at_chargers_2026-12-17.png",
-      "title": "49ers at Chargers",
-      "theme": "🏈 NFL Thursday Night Football",
-      "kind": "sports",
-      "start": "2026-12-01",
-      "end": "2026-12-17",
-      "at": "2026-12-17T20:15"
-    },
-    {
-      "file": "elf_2026-12-18.png",
-      "title": "Elf",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-18",
-      "at": "2026-12-18T19:00"
-    },
-    {
-      "file": "a_christmas_story_2026-12-18.png",
-      "title": "A Christmas Story",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-18",
-      "at": "2026-12-18T20:45"
-    },
-    {
-      "file": "the_muppet_christmas_carol_2026-12-19.png",
-      "title": "The Muppet Christmas Carol",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-19",
-      "at": "2026-12-19T19:00"
-    },
-    {
-      "file": "how_the_grinch_stole_christmas_2026-12-19.png",
-      "title": "How the Grinch Stole Christmas",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-19",
-      "at": "2026-12-19T20:40"
-    },
-    {
       "file": "lions_at_vikings_2026-12-20.png",
       "title": "Lions at Vikings",
       "theme": "🏈 NFL Sunday Night Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-20",
       "at": "2026-12-20T20:20"
-    },
-    {
-      "file": "miracle_on_34th_street_2026-12-21.png",
-      "title": "Miracle on 34th Street",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-21",
-      "at": "2026-12-21T18:30"
     },
     {
       "file": "patriots_at_chiefs_2026-12-21.png",
       "title": "Patriots at Chiefs",
       "theme": "🏈 NFL Monday Night Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-21",
       "at": "2026-12-21T20:15"
-    },
-    {
-      "file": "the_santa_clause_2026-12-22.png",
-      "title": "The Santa Clause",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-22",
-      "at": "2026-12-22T19:00"
-    },
-    {
-      "file": "scrooged_2026-12-22.png",
-      "title": "Scrooged",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-22",
-      "at": "2026-12-22T20:45"
-    },
-    {
-      "file": "white_christmas_2026-12-23.png",
-      "title": "White Christmas",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-23",
-      "at": "2026-12-23T18:45"
-    },
-    {
-      "file": "gremlins_2026-12-23.png",
-      "title": "Gremlins",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-23",
-      "at": "2026-12-23T21:00"
-    },
-    {
-      "file": "home_alone_2026-12-24.png",
-      "title": "Home Alone",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-24",
-      "at": "2026-12-24T15:45"
-    },
-    {
-      "file": "home_alone_2_lost_in_new_york_2026-12-24.png",
-      "title": "Home Alone 2: Lost in New York",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-24",
-      "at": "2026-12-24T17:45"
     },
     {
       "file": "texans_at_eagles_2026-12-24.png",
       "title": "Texans at Eagles",
       "theme": "🏈 NFL Thursday Night Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-24",
       "at": "2026-12-24T20:15"
-    },
-    {
-      "file": "klaus_2026-12-25.png",
-      "title": "Klaus",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-25",
-      "at": "2026-12-25T13:00"
-    },
-    {
-      "file": "arthur_christmas_2026-12-25.png",
-      "title": "Arthur Christmas",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-25",
-      "at": "2026-12-25T14:45"
     },
     {
       "file": "christmas_day_at_jade_2026-12-25.png",
       "title": "Christmas Day Football",
       "theme": "🎄 Christmas Day Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-25",
       "airings": [
         "2026-12-25T16:30",
@@ -344,29 +425,11 @@
       ]
     },
     {
-      "file": "national_lampoon_s_christmas_vacation_2026-12-26.png",
-      "title": "National Lampoon's Christmas Vacation",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-26",
-      "at": "2026-12-26T19:00"
-    },
-    {
-      "file": "the_holiday_2026-12-26.png",
-      "title": "The Holiday",
-      "theme": "🎄 Jade Christmas Week Marathon",
-      "kind": "movie",
-      "start": "2026-12-01",
-      "end": "2026-12-26",
-      "at": "2026-12-26T20:45"
-    },
-    {
       "file": "jaguars_at_cowboys_2026-12-27.png",
       "title": "Jaguars at Cowboys",
       "theme": "🏈 NFL Sunday Night Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-27",
       "at": "2026-12-27T20:20"
     },
@@ -375,7 +438,7 @@
       "title": "NFL Sundays @ Jade",
       "theme": "🏈 NFL Sunday @ Jade",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-27",
       "airings": [
         "2026-12-06T13:00",
@@ -395,7 +458,7 @@
       "title": "Giants at Lions",
       "theme": "🏈 NFL Monday Night Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-28",
       "at": "2026-12-28T20:15"
     },
@@ -404,7 +467,7 @@
       "title": "College Football @ Jade",
       "theme": "🏈 College Football Playoff",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-30",
       "airings": [
         "2026-12-19T12:00",
@@ -418,7 +481,7 @@
       "title": "Ravens at Bengals",
       "theme": "🏈 NFL Thursday Night Football",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-31",
       "at": "2026-12-31T20:15"
     },
@@ -427,14 +490,13 @@
       "title": "Thursday & Monday Night Football @ Jade",
       "theme": "🏈 NFL Weekly",
       "kind": "sports",
-      "start": "2026-12-01",
+      "start": "2026-12-18",
       "end": "2026-12-31",
       "airings": [
         "2026-12-03T20:15",
         "2026-12-07T20:15",
         "2026-12-10T20:15",
         "2026-12-14T20:15",
-        "2026-12-17T20:15",
         "2026-12-21T20:15",
         "2026-12-24T20:15",
         "2026-12-28T20:15",
@@ -445,36 +507,63 @@
     }
   ],
   "general_mains": [
-    "big_screen_schedule.png",
+    {
+      "file": "big_screen_schedule.png",
+      "start": "2026-12-18"
+    },
     {
       "file": "jade_christmas_2026-12-01.png",
       "start": "2026-12-01",
-      "end": "2026-12-17"
+      "end": "2026-12-16"
     },
     {
       "file": "jade_christmas_2026-12-18.png",
-      "start": "2026-12-18",
+      "start": "2026-12-17",
       "end": "2026-12-26"
     }
   ],
   "general_banners": [
-    "12.png",
-    "14.png",
-    "2.png",
-    "3.png",
-    "6.png",
-    "8.png",
+    {
+      "file": "12.png",
+      "start": "2026-12-18"
+    },
+    {
+      "file": "14.png",
+      "start": "2026-12-18"
+    },
+    {
+      "file": "2.png",
+      "start": "2026-12-18"
+    },
+    {
+      "file": "3.png",
+      "start": "2026-12-18"
+    },
+    {
+      "file": "6.png",
+      "start": "2026-12-18"
+    },
+    {
+      "file": "8.png",
+      "start": "2026-12-18"
+    },
     {
       "file": "jade_christmas_2026-12-01.png",
       "start": "2026-12-01",
-      "end": "2026-12-17"
+      "end": "2026-12-16"
     },
     {
       "file": "jade_christmas_2026-12-18.png",
-      "start": "2026-12-18",
+      "start": "2026-12-17",
       "end": "2026-12-26"
     },
-    "office_hours.png",
-    "pool_hours.png"
+    {
+      "file": "office_hours.png",
+      "start": "2026-12-18"
+    },
+    {
+      "file": "pool_hours.png",
+      "start": "2026-12-18"
+    }
   ]
 }

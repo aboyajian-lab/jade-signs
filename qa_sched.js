@@ -85,10 +85,12 @@ SETS['2026-12'] = [
   ['2026-12-11T19:00', { mode: 'countdown', cd: 'The Nightmare Before Christmas @ 8:55 PM', chip: 'The Nightmare Before Christmas', kicker: 'TONIGHT' }],
   ['2026-12-12T12:00', { mode: 'countdown', cd: 'Army vs Navy @ 3:00 PM', chip: 'Army vs Navy', kicker: 'TODAY' }],
   ['2026-12-12T16:00', { mode: 'countdown', cd: 'Knicks at Heat @ 8:30 PM', chip: 'Knicks at Heat', kicker: 'TONIGHT' }],
-  ['2026-12-16T06:01', { mode: 'countdown', cd: 'Jade Holiday Party', chip: null }],      /* party is 35h59m out */
-  ['2026-12-17T12:00', { mode: 'countdown', cd: 'Jade Holiday Party @ 6:00 PM', chip: 'Jade Holiday Party', kicker: 'TONIGHT' }],
-  ['2026-12-17T18:30', { mode: 'countdown', cd: '49ers at Chargers @ 8:15 PM', chip: '49ers at Chargers', kicker: 'TONIGHT' }],
-  ['2026-12-17T20:30', { mode: 'showtime',  cd: '49ers at Chargers', chip: '49ers at Chargers', kicker: 'TONIGHT' }],
+  ['2026-12-16T06:29', { mode: 'normal',    cd: null, chip: null }],                       /* party (6:30 PM Thu) is 36h01m out */
+  ['2026-12-16T06:31', { mode: 'countdown', cd: 'Jade Holiday Party', chip: null }],      /* 35h59m out */
+  ['2026-12-17T12:00', { mode: 'countdown', cd: 'Jade Holiday Party @ 6:30 PM', chip: 'Jade Holiday Party', kicker: 'TONIGHT' }],
+  ['2026-12-17T18:30', { mode: 'countdown', cd: 'The Christmas Chronicles @ 8:45 PM', chip: 'The Christmas Chronicles', kicker: 'TONIGHT' }],   /* party has started: the movie after it is next */
+  ['2026-12-17T20:50', { mode: 'showtime',  cd: 'The Christmas Chronicles', chip: 'The Christmas Chronicles', kicker: 'TONIGHT' }],
+  ['2026-12-18T09:00', { mode: 'countdown', cd: 'Elf @ 7:00 PM', chip: 'Elf', kicker: 'TONIGHT' }],
   ['2026-12-19T09:00', { mode: 'countdown', cd: 'College Football @ Jade @ 12:00 PM', chip: 'College Football', kicker: 'TODAY' }],
   ['2026-12-19T13:00', { mode: 'countdown', cd: 'The Muppet Christmas Carol @ 7:00 PM', chip: 'Muppet', kicker: 'TONIGHT' }],
   ['2026-12-21T19:00', { mode: 'countdown', cd: 'Patriots at Chiefs @ 8:15 PM', chip: 'Patriots at Chiefs', kicker: 'TONIGHT' }],

@@ -1,4 +1,4 @@
-// December 2026 sign data — mirrors claude/DECEMBER-2026-DRAFT-SCHEDULE.md (rev 4) + party moved to 6–8 PM.
+// December 2026 sign data — mirrors claude/DECEMBER-2026-DRAFT-SCHEDULE.md (rev 4) + 12/17 as held: party 6:30–8:30 PM in the Resident Lounge, then The Christmas Chronicles 8:45 PM (no 49ers at Chargers).
 const MOVIE_MONTH = 'JADE CHRISTMAS MONTH';
 const MARATHON = 'CHRISTMAS WEEK MARATHON';
 
@@ -66,7 +66,6 @@ const games = [
   { csv: 'Knicks at Heat',      a: 'nyk', h: 'mia', date: '2026-12-12', time: '8:30 PM', k: 'HEAT BASKETBALL', sub: 'SATURDAY PRIMETIME · COURTYARD BIG SCREEN', theme: '🏀 NBA Saturday Primetime' },
   { csv: 'Bills at Packers',    a: 'buf', h: 'gb',  date: '2026-12-13', time: '8:20 PM', k: SNF, theme: '🏈 NFL Sunday Night Football' },
   { csv: 'Steelers at Jaguars', a: 'pit', h: 'jax', date: '2026-12-14', time: '8:15 PM', k: MNF, theme: '🏈 NFL Monday Night Football' },
-  { csv: '49ers at Chargers',   a: 'sf',  h: 'lac', date: '2026-12-17', time: '8:15 PM', k: TNF, theme: '🏈 NFL Thursday Night Football', sub: 'AFTER THE JADE HOLIDAY PARTY · COURTYARD BIG SCREEN' },
   { csv: 'Lions at Vikings',    a: 'det', h: 'min', date: '2026-12-20', time: '8:20 PM', k: SNF, theme: '🏈 NFL Sunday Night Football' },
   { csv: 'Patriots at Chiefs',  a: 'ne',  h: 'kc',  date: '2026-12-21', time: '8:15 PM', k: MNF, theme: '🏈 NFL Monday Night Football' },
   { csv: 'Texans at Eagles',    a: 'hou', h: 'phi', date: '2026-12-24', time: '8:15 PM', k: TNF, theme: '🏈 NFL Thursday Night Football', sub: 'CHRISTMAS EVE · COURTYARD BIG SCREEN' },

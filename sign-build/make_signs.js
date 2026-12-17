@@ -363,31 +363,86 @@ function bokeh(n, x0, x1, y0, y1, seed) {
     h += `<i class="abs" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;border-radius:50%;background:radial-gradient(circle, rgba(${c},.55) 0, rgba(${c},0) 70%)"></i>`; }
   return h;
 }
+/* Line icons for the party's three draws (stroke only, gold). */
+const PICON = {
+  gift: `<svg viewBox="0 0 48 48" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="20" width="36" height="22" rx="2"/><rect x="3" y="12" width="42" height="8" rx="2"/><path d="M24 12v30"/><path d="M24 12c-3-8-13-8-11-2 1 3 6 2 11 2zM24 12c3-8 13-8 11-2-1 3-6 2-11 2z"/></svg>`,
+  ornament: `<svg viewBox="0 0 48 48" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="29" r="15"/><rect x="19.5" y="8" width="9" height="6" rx="1.5"/><path d="M24 8V3"/><path d="M10 25c5 4 9-4 14 0s9-4 14 0"/><path d="M12 35c4 3 8-3 12 0s8-3 12 0"/></svg>`,
+  cup: `<svg viewBox="0 0 48 48" fill="none" stroke="#f6c453" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h26v10c0 8-5 13-13 13S8 36 8 28z"/><path d="M34 21h4a5 5 0 0 1 0 10h-4"/><path d="M15 11c-2-3 2-4 0-7M22 11c-2-3 2-4 0-7M29 11c-2-3 2-4 0-7"/></svg>`
+};
+const PARTY = { time: '6:30 – 8:30 PM', timeS: '6:30 – 8:30 PM', where: 'RESIDENT LOUNGE',
+  draws: [['gift', 'GIVEAWAYS'], ['ornament', 'ORNAMENT<br>DECORATING'], ['cup', 'FOOD &amp;<br>DRINKS']],
+  then: 'THEN ON THE BIG SCREEN · THE CHRISTMAS CHRONICLES 8:45 PM · CHRISTMAS WEEK MARATHON STARTS FRIDAY' };
 function partyMain() {
+  const tile = ([ic, label]) => `<div style="display:flex;align-items:center;gap:20px;padding:18px 30px 18px 24px;border:2px solid rgba(246,196,83,.55);border-radius:18px;background:rgba(0,0,0,.28)">
+    <div style="width:62px;height:62px;flex:none">${PICON[ic]}</div><div class="t" style="font-weight:800;font-size:30px;line-height:1.12;letter-spacing:.08em">${label}</div></div>`;
   const body = `<div class="abs" style="inset:0;${PARTY_BG}"></div>${bokeh(26, 1250, 1900, 40, 900, 99)}${snow(120, 0, 1920, 0, 1080, 1717, [0.08, 0.4], [2, 6])}
-${ornament(1440, 470, 120, '#b3122a', '#ff7a7a', 1)}${ornament(1660, 600, 92, '#c99326', '#ffe7a3', 2)}${ornament(1270, 640, 80, '#11613a', '#7fe0a6', 3)}
-<div class="abs" style="left:150px;top:0;bottom:0;width:1150px;display:flex;flex-direction:column;justify-content:center">
-  <div class="t k gf" style="font-weight:800;font-size:30px;letter-spacing:.22em">JADE CHRISTMAS · COMMUNITY EVENT</div>
-  <div class="t gold dsh" style="font-family:Cinzel;font-weight:900;font-size:176px;line-height:.98;margin-top:14px">HOLIDAY<br>PARTY</div>
-  <div class="t ts" style="font-weight:800;font-size:66px;margin-top:34px">THURSDAY, DECEMBER 17</div>
-  <div class="t gold dsh" style="font-weight:900;font-size:84px;line-height:1.05">6:00 – 8:00 PM</div>
-  <div class="t k" style="font-weight:700;font-size:26px;letter-spacing:.2em;margin-top:30px;color:#e6e6e6">KICKS OFF CHRISTMAS WEEK AT THE JADE</div>
+${ornament(1500, 400, 120, '#b3122a', '#ff7a7a', 1)}${ornament(1716, 520, 88, '#c99326', '#ffe7a3', 2)}${ornament(1330, 548, 76, '#11613a', '#7fe0a6', 3)}
+<div class="abs" style="left:150px;top:0;bottom:56px;width:1250px;display:flex;flex-direction:column;justify-content:center">
+  <div class="t k gf" data-n="kicker" style="font-weight:800;font-size:32px;letter-spacing:.22em">TONIGHT AT THE JADE · ${PARTY.where}</div>
+  <div class="t gold dsh" data-n="title" style="font-family:Cinzel;font-weight:900;font-size:172px;line-height:.98;margin-top:12px">HOLIDAY<br>PARTY</div>
+  <div class="t ts" data-n="date" style="font-weight:800;font-size:58px;margin-top:26px">THURSDAY, DECEMBER 17</div>
+  <div class="t gold dsh" data-n="time" style="font-weight:900;font-size:92px;line-height:1.05">${PARTY.time}</div>
+  <div style="display:flex;gap:22px;margin-top:36px">${PARTY.draws.map(tile).join('')}</div>
 </div>
-<div class="abs t k" style="left:0;right:0;bottom:40px;text-align:center;font-weight:700;font-size:22px;letter-spacing:.26em;color:#d8d8d8">THEN ON THE BIG SCREEN · 49ERS AT CHARGERS 8:15 · MARATHON STARTS FRI DEC 18</div>`;
+<div class="abs t k" data-n="then" style="left:0;right:0;bottom:38px;text-align:center;font-weight:700;font-size:21px;letter-spacing:.2em;color:#d8d8d8">${PARTY.then}</div>`;
   return page(1920, 1080, body);
 }
 function partySide() {
-  const body = `<div class="abs" style="inset:0;${PARTY_BG}"></div>${bokeh(10, 20, 420, 640, 1000, 55)}${snow(50, 0, 442, 0, 1080, 2323, [0.08, 0.4], [2, 5])}
-${ornament(150, 820, 60, '#b3122a', '#ff7a7a', 1)}${ornament(300, 880, 46, '#c99326', '#ffe7a3', 2)}
+  const row = ([ic, label]) => `<div style="display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid rgba(246,196,83,.35)">
+    <div style="width:44px;height:44px;flex:none">${PICON[ic]}</div><div class="t" style="font-weight:800;font-size:21px;line-height:1.15;letter-spacing:.08em;text-align:left">${label.replace('<br>', ' ')}</div></div>`;
+  const body = `<div class="abs" style="inset:0;${PARTY_BG}"></div>${bokeh(10, 20, 420, 760, 1040, 55)}${snow(50, 0, 442, 0, 1080, 2323, [0.08, 0.4], [2, 5])}
 <div class="abs" style="top:92px;left:0;right:0;text-align:center">
-  <div class="t k gf" style="font-weight:800;font-size:14px;letter-spacing:.18em">JADE CHRISTMAS · COMMUNITY EVENT</div>
-  <div class="t gold dsh" style="font-family:Cinzel;font-weight:900;font-size:82px;line-height:.98;margin-top:22px">HOLIDAY<br>PARTY</div>
-  <div class="t" style="font-weight:700;font-size:28px;letter-spacing:.12em;margin-top:40px;color:#e6e6e6">THURSDAY</div>
-  <div class="t" style="font-weight:800;font-size:44px">DECEMBER</div>
-  <div class="t" style="font-weight:800;font-size:110px;line-height:1">${sup(17)}</div>
-  <div class="t gold dsh" style="font-weight:900;font-size:50px;margin-top:6px">6 – 8 PM</div>
+  <div class="t k gf" data-n="kicker" style="font-weight:800;font-size:17px;letter-spacing:.2em">TONIGHT AT THE JADE</div>
+  <div class="t gold dsh" data-n="title" style="font-family:Cinzel;font-weight:900;font-size:82px;line-height:.98;margin-top:20px">HOLIDAY<br>PARTY</div>
+  <div class="t" data-n="date" style="font-weight:700;font-size:25px;letter-spacing:.1em;margin-top:34px;color:#e6e6e6">THURSDAY, DEC 17</div>
+  <div class="t gold dsh" data-n="time" style="font-weight:900;font-size:46px;margin-top:8px;white-space:nowrap">${PARTY.timeS}</div>
+  <div class="t k" data-n="where" style="font-weight:800;font-size:22px;letter-spacing:.2em;margin-top:14px">${PARTY.where}</div>
 </div>
-<div class="abs t k" style="left:0;right:0;bottom:44px;text-align:center;font-weight:700;font-size:13px;letter-spacing:.14em;color:#d8d8d8">KICKS OFF CHRISTMAS WEEK</div>`;
+<div class="abs" style="left:52px;right:36px;top:560px">${PARTY.draws.map(row).join('')}<div style="border-top:1px solid rgba(246,196,83,.35)"></div></div>
+<div class="abs" style="left:0;right:0;bottom:46px;text-align:center">
+  <div class="t k gf" data-n="then1" style="font-weight:800;font-size:13px;letter-spacing:.18em">THEN ON THE BIG SCREEN</div>
+  <div class="t k" data-n="then2" style="font-weight:800;font-size:17px;letter-spacing:.1em;margin-top:8px">THE CHRISTMAS CHRONICLES</div>
+  <div class="t k" data-n="then3" style="font-weight:700;font-size:15px;letter-spacing:.14em;margin-top:5px;color:#d8d8d8">8:45 PM</div>
+</div>`;
+  return page(442, 1080, body);
+}
+
+/* ---------------- The Christmas Chronicles (Thu 12/17, after the party) ----------------
+   Typeset only: added the day of the showing, with no poster art on hand. */
+const CC_BG = `background:radial-gradient(ellipse at 78% 22%, rgba(255,214,140,.22) 0, rgba(0,0,0,0) 44%), radial-gradient(ellipse at 20% -10%, rgba(190,220,255,.20) 0, rgba(0,0,0,0) 46%), linear-gradient(180deg,#10283c 0%,#0a1b2b 50%,#050d16 100%);`;
+function star(x, y, r, op) {
+  return `<svg class="abs" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px;opacity:${op}" viewBox="-12 -12 24 24"><path d="M0-11 2.6-2.6 11 0 2.6 2.6 0 11-2.6 2.6-11 0-2.6-2.6z" fill="#fff2c4"/></svg>`;
+}
+function chroniclesMain() {
+  const body = `<div class="abs" style="inset:0;${CC_BG}"></div>${bokeh(22, 1180, 1900, 60, 940, 41)}${snow(150, 0, 1920, 0, 1080, 4242, [0.1, 0.5], [2, 6])}
+${star(1470, 300, 150, .95)}${star(1720, 520, 70, .8)}${star(1290, 560, 52, .7)}${star(1610, 760, 40, .6)}${star(1800, 220, 34, .55)}
+<div class="abs" style="left:110px;top:0;bottom:0;width:1160px;display:flex;flex-direction:column;justify-content:center">
+  <div class="t k red ts" data-n="k1" style="font-size:34px">JADE CHRISTMAS MONTH</div>
+  <div class="t k teal ts" data-n="k2" style="font-size:30px;margin-top:8px">TONIGHT · AFTER THE HOLIDAY PARTY</div>
+  <div class="t gold dsh" data-n="title" style="font-family:Cinzel;font-weight:900;font-size:128px;line-height:1.02;margin-top:26px;letter-spacing:.01em">The Christmas<br>Chronicles</div>
+  <div class="t ts" data-n="date" style="font-weight:800;font-size:80px;line-height:1.08;margin-top:34px">THURSDAY, DECEMBER ${sup(17)}</div>
+  <div class="t ts" data-n="time" style="font-weight:800;font-size:86px;line-height:1.05">8:45 PM</div>
+  <div class="t ts" data-n="meta" style="font-weight:700;font-size:28px;color:#d6d6d6;margin-top:30px;letter-spacing:.1em">2018<span class="pill">PG</span><span style="margin-left:1.2em;letter-spacing:.2em">COURTYARD BIG SCREEN</span></div>
+</div>`;
+  return page(1920, 1080, body);
+}
+function chroniclesSide() {
+  const body = `<div class="abs" style="inset:0;${CC_BG}"></div>${snow(60, 0, 442, 0, 1080, 777, [0.1, 0.45], [2, 5])}
+${star(221, 300, 86, .95)}${star(96, 420, 30, .7)}${star(352, 196, 26, .6)}${star(340, 430, 20, .55)}
+<div class="abs" style="top:84px;left:16px;right:16px;text-align:center">
+  <div class="t k red" data-n="k1" style="font-size:19px;letter-spacing:.12em">JADE CHRISTMAS MONTH</div>
+  <div class="t k teal" data-n="k2" style="font-size:16px;letter-spacing:.12em;margin-top:8px">AFTER THE HOLIDAY PARTY</div>
+</div>
+<div class="abs" style="top:462px;left:10px;right:10px;text-align:center">
+  <div class="t gold dsh" data-n="title" style="font-family:Cinzel;font-weight:900;font-size:50px;line-height:1.06">The Christmas<br>Chronicles</div>
+</div>
+<div class="abs" style="top:652px;left:0;right:0;text-align:center">
+  <div class="t" data-n="wd" style="font-weight:700;font-size:30px;letter-spacing:.12em;color:#dcdcdc">THURSDAY</div>
+  <div class="t" data-n="mon" style="font-weight:800;font-size:46px;letter-spacing:.04em;margin-top:2px">DECEMBER</div>
+  <div class="t" data-n="day" style="font-weight:800;font-size:112px;line-height:1.02;margin-top:-2px">${sup(17)}</div>
+  <div class="t" data-n="time" style="font-weight:800;font-size:48px;margin-top:2px">8:45 PM</div>
+</div>
+<div class="abs t" data-n="meta" style="bottom:46px;left:0;right:0;text-align:center;font-weight:700;font-size:24px;color:#d6d6d6;letter-spacing:.1em">2018<span class="pill">PG</span></div>`;
   return page(442, 1080, body);
 }
 
@@ -434,10 +489,11 @@ add('main_signs', 'thursday_monday_night_football_at_jade_2026-12-03.png', ptMai
 add('main_signs', 'college_football_at_jade_2026-12-19.png', collegeMain(), 1920, 1080); add('side_banners', 'college_football_at_jade_2026-12-19.png', collegeSide(), 442, 1080);
 add('main_signs', 'championship_saturday_2026-12-05.png', champMain(), 1920, 1080); add('side_banners', 'championship_saturday_2026-12-05.png', champSide(), 442, 1080);
 add('main_signs', 'christmas_day_at_jade_2026-12-25.png', xmasDayMain(), 1920, 1080); add('side_banners', 'christmas_day_at_jade_2026-12-25.png', xmasDaySide(), 442, 1080);
-add('main_signs', 'jade_holiday_party_2026-12-17.png', partyMain(), 1920, 1080); add('side_banners', 'jade_holiday_party_2026-12-17.png', partySide(), 442, 1080);
+add('main_signs', 'jade_holiday_party_tonight_2026-12-17.png', partyMain(), 1920, 1080); add('side_banners', 'jade_holiday_party_tonight_2026-12-17.png', partySide(), 442, 1080);
+add('main_signs', 'the_christmas_chronicles_2026-12-17.png', chroniclesMain(), 1920, 1080); add('side_banners', 'the_christmas_chronicles_2026-12-17.png', chroniclesSide(), 442, 1080);
 const GV = {
-  month: { list: D.movies, sub: '19 CHRISTMAS MOVIES · MARATHON DEC 18–26', foot: 'JADE HOLIDAY PARTY · THURSDAY DEC 17 · 6–8 PM',
-           subS: '19 MOVIES · MARATHON DEC 18–26', footS: `<div class="t k gf" style="font-weight:800;font-size:14px;letter-spacing:.16em">HOLIDAY PARTY</div><div class="t k" style="font-weight:800;font-size:15px;letter-spacing:.12em;margin-top:6px">THU DEC 17 · 6–8 PM</div>` },
+  month: { list: D.movies, sub: '19 CHRISTMAS MOVIES · MARATHON DEC 18–26', foot: 'JADE HOLIDAY PARTY · THURSDAY DEC 17 · 6:30–8:30 PM',
+           subS: '19 MOVIES · MARATHON DEC 18–26', footS: `<div class="t k gf" style="font-weight:800;font-size:14px;letter-spacing:.16em">HOLIDAY PARTY</div><div class="t k" style="font-weight:800;font-size:15px;letter-spacing:.12em;margin-top:6px">THU DEC 17 · 6:30–8:30 PM</div>` },
   marathon: { list: D.movies.filter(m => m.date >= '2026-12-18'), sub: 'CHRISTMAS WEEK MARATHON · 15 MOVIES · DEC 18–26', foot: 'NOW THROUGH SATURDAY, DECEMBER 26 · COURTYARD BIG SCREEN',
            subS: 'CHRISTMAS WEEK MARATHON', footS: `<div class="t k gf" style="font-weight:800;font-size:14px;letter-spacing:.16em">15 MOVIES</div><div class="t k" style="font-weight:800;font-size:15px;letter-spacing:.12em;margin-top:6px">NOW THROUGH DEC 26</div>` }
 };
