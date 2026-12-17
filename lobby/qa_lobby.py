@@ -1317,15 +1317,15 @@ def v6_suite(browser, base, outdir):
     cfg = json.loads(raw)
     want_ids = [u.split("v=")[1] for u in cfg["music"]["urls"]]
     probs, firsts, errs = [], set(), []
-    if cfg["music"].get("url") or len(want_ids) != 4:
+    if cfg["music"].get("url") or len(want_ids) < 2:      # any number of videos from 2 up (was fixed at 4 until 2026-12-17)
         probs.append(f"music config: url={cfg['music'].get('url')!r}, {len(want_ids)} urls")
     for seed in [3, 11, 29, 47, 101, 233]:
         r, e2 = run_cfg(seed, [])
         errs += e2
         f = r["first"]
         news = [c for c in r["calls"] if c["m"] == "new"]
-        if f.get("lists") != 4 or f.get("list"):
-            probs.append(f"seed {seed}: expected 4 single videos, no list: {f}")
+        if f.get("lists") != len(want_ids) or f.get("list"):
+            probs.append(f"seed {seed}: expected {len(want_ids)} single videos, no list: {f}")
         if len(news) != 1 or news[0]["a"][1] not in want_ids or news[0]["a"][0]:
             probs.append(f"seed {seed}: player created with {news}")
         else:
