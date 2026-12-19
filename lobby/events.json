@@ -1,28 +1,8 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-16T01:38",
+ "generated": "2026-12-19T01:24",
  "timezone": "America/New_York",
  "events": [
-  {
-   "start": "2026-12-17T18:30",
-   "end": "2026-12-17T20:30",
-   "title": "Jade Holiday Party",
-   "kind": "community",
-   "series": "Jade Holiday Party",
-   "year": null,
-   "rating": null,
-   "place": "Resident Lounge"
-  },
-  {
-   "start": "2026-12-17T20:45",
-   "end": "2026-12-17T23:15",
-   "title": "The Christmas Chronicles",
-   "kind": "movie",
-   "series": "Jade Christmas Month",
-   "year": 2018,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
   {
    "start": "2026-12-18T19:00",
    "end": "2026-12-18T20:45",
