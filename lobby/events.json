@@ -1,6 +1,6 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-20T01:31",
+ "generated": "2026-12-20T08:29",
  "timezone": "America/New_York",
  "events": [
   {
@@ -284,6 +284,96 @@
    "place": "Outdoor theater"
   },
   {
+   "start": "2027-01-01T12:00",
+   "end": "2027-01-01T15:12",
+   "title": "Cotton Bowl: Notre Dame vs Iowa",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-01T16:00",
+   "end": "2027-01-01T19:12",
+   "title": "Peach Bowl: Georgia vs BYU",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-01T20:00",
+   "end": "2027-01-01T23:12",
+   "title": "Rose Bowl: Wake Forest vs Texas",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-02T16:30",
+   "end": "2027-01-02T19:42",
+   "title": "NFL Saturday: Week 17 Game TBD",
+   "kind": "sports",
+   "series": "NFL Saturday",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-02T20:00",
+   "end": "2027-01-02T23:12",
+   "title": "NFL Saturday Night: Week 17 Game TBD",
+   "kind": "sports",
+   "series": "NFL Saturday",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-03T13:00",
+   "end": "2027-01-03T16:05",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-03T16:05",
+   "end": "2027-01-03T19:17",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-03T20:20",
+   "end": "2027-01-03T23:32",
+   "title": "Eagles at 49ers",
+   "kind": "sports",
+   "series": "NFL Sunday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-04T20:15",
+   "end": "2027-01-04T23:27",
+   "title": "Texans at Packers",
+   "kind": "sports",
+   "series": "NFL Monday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
    "start": "2027-01-07T18:00",
    "end": "2027-01-07T19:00",
    "title": "Free Twilight Yoga",
@@ -292,6 +382,56 @@
    "year": null,
    "rating": null,
    "place": ""
+  },
+  {
+   "start": "2027-01-08T19:00",
+   "end": "2027-01-08T21:30",
+   "title": "National Treasure",
+   "kind": "movie",
+   "series": "Action Night",
+   "year": 2004,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-09T19:00",
+   "end": "2027-01-09T21:30",
+   "title": "The Greatest Showman",
+   "kind": "movie",
+   "series": "Magic & Melody",
+   "year": 2017,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-10T13:00",
+   "end": "2027-01-10T16:12",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-10T16:25",
+   "end": "2027-01-10T19:37",
+   "title": "NFL Sundays 4 Games",
+   "kind": "sports",
+   "series": "NFL Sunday @ Jade",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-10T20:20",
+   "end": "2027-01-10T23:32",
+   "title": "Sunday Night Football: Week 18 TBD",
+   "kind": "sports",
+   "series": "NFL Sunday Night Football",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
   },
   {
    "start": "2027-01-14T18:00",
@@ -304,6 +444,26 @@
    "place": ""
   },
   {
+   "start": "2027-01-14T19:30",
+   "end": "2027-01-14T22:42",
+   "title": "Orange Bowl: CFP Semifinal",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-15T19:30",
+   "end": "2027-01-15T22:42",
+   "title": "Sugar Bowl: CFP Semifinal",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
    "start": "2027-01-21T18:00",
    "end": "2027-01-21T19:00",
    "title": "Free Twilight Yoga",
@@ -314,6 +474,26 @@
    "place": ""
   },
   {
+   "start": "2027-01-22T19:00",
+   "end": "2027-01-22T21:30",
+   "title": "Remember the Titans",
+   "kind": "movie",
+   "series": "MLK Week",
+   "year": 2000,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-25T19:30",
+   "end": "2027-01-25T22:42",
+   "title": "CFP National Championship",
+   "kind": "sports",
+   "series": "College Football Playoff",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
    "start": "2027-01-28T18:00",
    "end": "2027-01-28T19:00",
    "title": "Free Twilight Yoga",
@@ -322,6 +502,36 @@
    "year": null,
    "rating": null,
    "place": ""
+  },
+  {
+   "start": "2027-01-29T19:00",
+   "end": "2027-01-29T21:30",
+   "title": "Cool Runnings",
+   "kind": "movie",
+   "series": "Comedy Night",
+   "year": 1993,
+   "rating": "PG",
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-30T12:30",
+   "end": "2027-01-30T15:42",
+   "title": "76ers at Heat",
+   "kind": "sports",
+   "series": "NBA Saturday",
+   "year": null,
+   "rating": null,
+   "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-01-30T19:00",
+   "end": "2027-01-30T21:30",
+   "title": "Free Guy",
+   "kind": "movie",
+   "series": "Sci-Fi Odyssey",
+   "year": 2021,
+   "rating": "PG-13",
+   "place": "Outdoor theater"
   }
  ]
 }
