@@ -1,38 +1,8 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-20T08:29",
+ "generated": "2026-12-21T04:13",
  "timezone": "America/New_York",
  "events": [
-  {
-   "start": "2026-12-19T12:00",
-   "end": "2026-12-19T15:12",
-   "title": "CFP First Round",
-   "kind": "sports",
-   "series": "College Football Playoff",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-19T19:00",
-   "end": "2026-12-19T20:40",
-   "title": "The Muppet Christmas Carol",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 1992,
-   "rating": "G",
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-19T20:40",
-   "end": "2026-12-19T23:10",
-   "title": "How the Grinch Stole Christmas",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 2000,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
   {
    "start": "2026-12-20T13:00",
    "end": "2026-12-20T16:12",
@@ -532,6 +502,16 @@
    "year": 2021,
    "rating": "PG-13",
    "place": "Outdoor theater"
+  },
+  {
+   "start": "2027-02-04T18:00",
+   "end": "2027-02-04T19:00",
+   "title": "Free Twilight Yoga",
+   "kind": "community",
+   "series": null,
+   "year": null,
+   "rating": null,
+   "place": ""
   }
  ]
 }
