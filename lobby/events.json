@@ -1,28 +1,8 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-24T06:38",
+ "generated": "2026-12-25T01:20",
  "timezone": "America/New_York",
  "events": [
-  {
-   "start": "2026-12-23T18:45",
-   "end": "2026-12-23T21:00",
-   "title": "White Christmas",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 1954,
-   "rating": "NR",
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-23T21:00",
-   "end": "2026-12-23T23:30",
-   "title": "Gremlins",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 1984,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
   {
    "start": "2026-12-24T15:45",
    "end": "2026-12-24T17:45",
