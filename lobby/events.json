@@ -1,38 +1,8 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-25T01:20",
+ "generated": "2026-12-26T02:26",
  "timezone": "America/New_York",
  "events": [
-  {
-   "start": "2026-12-24T15:45",
-   "end": "2026-12-24T17:45",
-   "title": "Home Alone",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 1990,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-24T17:45",
-   "end": "2026-12-24T20:15",
-   "title": "Home Alone 2: Lost in New York",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 1992,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-24T20:15",
-   "end": "2026-12-24T23:27",
-   "title": "Texans at Eagles",
-   "kind": "sports",
-   "series": "NFL Thursday Night Football",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
   {
    "start": "2026-12-25T13:00",
    "end": "2026-12-25T14:45",
