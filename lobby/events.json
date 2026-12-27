@@ -1,48 +1,8 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-26T02:26",
+ "generated": "2026-12-27T00:55",
  "timezone": "America/New_York",
  "events": [
-  {
-   "start": "2026-12-25T13:00",
-   "end": "2026-12-25T14:45",
-   "title": "Klaus",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 2019,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-25T14:45",
-   "end": "2026-12-25T16:30",
-   "title": "Arthur Christmas",
-   "kind": "movie",
-   "series": "Jade Christmas Week Marathon",
-   "year": 2011,
-   "rating": "PG",
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-25T16:30",
-   "end": "2026-12-25T19:42",
-   "title": "Bills at Broncos",
-   "kind": "sports",
-   "series": "Christmas Day Football",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-25T20:15",
-   "end": "2026-12-25T23:27",
-   "title": "Rams at Seahawks",
-   "kind": "sports",
-   "series": "Christmas Day Football",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
   {
    "start": "2026-12-26T19:00",
    "end": "2026-12-26T20:45",
