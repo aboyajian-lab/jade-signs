@@ -1,6 +1,6 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-27T00:55",
+ "generated": "2026-12-27T08:30",
  "timezone": "America/New_York",
  "events": [
   {
@@ -126,7 +126,7 @@
   {
    "start": "2027-01-02T16:30",
    "end": "2027-01-02T19:42",
-   "title": "NFL Saturday: Week 17 Game TBD",
+   "title": "Commanders at Jaguars",
    "kind": "sports",
    "series": "NFL Saturday",
    "year": null,
@@ -136,7 +136,7 @@
   {
    "start": "2027-01-02T20:00",
    "end": "2027-01-02T23:12",
-   "title": "NFL Saturday Night: Week 17 Game TBD",
+   "title": "Chiefs at Chargers",
    "kind": "sports",
    "series": "NFL Saturday",
    "year": null,
@@ -166,7 +166,7 @@
   {
    "start": "2027-01-03T20:20",
    "end": "2027-01-03T23:32",
-   "title": "Eagles at 49ers",
+   "title": "Broncos at Patriots",
    "kind": "sports",
    "series": "NFL Sunday Night Football",
    "year": null,
