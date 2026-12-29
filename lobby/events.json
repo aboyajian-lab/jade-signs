@@ -1,38 +1,8 @@
 {
  "source": "The Jade Winter Haven Events (Google Calendar)",
- "generated": "2026-12-28T06:45",
+ "generated": "2026-12-29T08:39",
  "timezone": "America/New_York",
  "events": [
-  {
-   "start": "2026-12-27T13:00",
-   "end": "2026-12-27T16:12",
-   "title": "NFL Sundays 4 Games",
-   "kind": "sports",
-   "series": "NFL Sunday @ Jade",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-27T16:25",
-   "end": "2026-12-27T19:37",
-   "title": "NFL Sundays 4 Games",
-   "kind": "sports",
-   "series": "NFL Sunday @ Jade",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
-  {
-   "start": "2026-12-27T20:20",
-   "end": "2026-12-27T23:32",
-   "title": "Jaguars at Cowboys",
-   "kind": "sports",
-   "series": "NFL Sunday Night Football",
-   "year": null,
-   "rating": null,
-   "place": "Outdoor theater"
-  },
   {
    "start": "2026-12-28T20:15",
    "end": "2026-12-28T23:27",
